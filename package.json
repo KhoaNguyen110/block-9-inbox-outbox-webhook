@@ -1,0 +1,34 @@
+{
+  "name": "block8-video-summary",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web Nâng Cao, Block 8: dịch vụ tóm tắt video bằng LLM qua message queue (RabbitMQ).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "docker compose up -d --build --wait",
+    "down": "docker compose down",
+    "clean": "docker compose down -v",
+    "ps": "docker compose ps",
+    "logs": "docker compose logs -f --tail 50 api worker1 worker2",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
+    "test:h0": "node --test tests/h0.test.js",
+    "test:retry": "node --test --test-concurrency=1 tests/f2.test.js tests/f3.test.js tests/f4.test.js",
+    "test:f7": "node --test tests/f7.test.js",
+    "b0": "node scripts/b0-measure.js",
+    "demo:h1": "node scripts/demo/h1.js",
+    "demo:f1": "node scripts/demo/f1.js",
+    "demo:f5": "node scripts/demo/f5.js",
+    "demo:f6": "node scripts/demo/f6.js",
+    "demo:f8": "node scripts/demo/f8.js",
+    "evidence:all": "node scripts/run-all.js",
+    "slides:data": "node scripts/build-slides-data.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "express": "^5.1.0",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,413 @@
+{
+  "id": "F4",
+  "title": "LLM trả 503 kéo dài, rồi replay",
+  "kind": "Test tự động",
+  "expected": "Bốn lần TRANSIENT_ERROR, job DEAD_LETTERED, message nằm trong DLQ. Gỡ fault rồi replay cùng message_id: job DONE, một bản tóm tắt, DLQ trống.",
+  "started_at": "2026-11-16T15:05:02.212Z",
+  "finished_at": "2026-11-16T15:05:24.231Z",
+  "steps": [
+    {
+      "at": "2026-11-16T15:05:02.213Z",
+      "text": "Reset"
+    },
+    {
+      "at": "2026-11-16T15:05:06.442Z",
+      "text": "Cài lỗi ở mock-llm: video V1 luôn trả 503"
+    },
+    {
+      "at": "2026-11-16T15:05:06.453Z",
+      "text": "POST /summaries {video_id: \"V1\"}"
+    },
+    {
+      "at": "2026-11-16T15:05:06.472Z",
+      "text": "Chờ 4 lần thử (chờ 1 s, 3 s, 9 s ở giữa) rồi job DEAD_LETTERED"
+    },
+    {
+      "at": "2026-11-16T15:05:22.042Z",
+      "text": "Gỡ lỗi ở mock-llm (nhà cung cấp hoạt động lại)"
+    },
+    {
+      "at": "2026-11-16T15:05:22.049Z",
+      "text": "Replay: POST /admin/dlq/5ee2ef3e-6e60-4205-85bd-f973b59631e7/replay"
+    }
+  ],
+  "commands": [],
+  "metrics": {
+    "retry_gaps_s": [
+      1.01,
+      3.01,
+      9.01
+    ]
+  },
+  "checks": [
+    {
+      "desc": "POST /summaries trả 202",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "Bốn lần TRANSIENT_ERROR",
+      "actual": [
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR"
+      ],
+      "expected": [
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Khoảng chờ xấp xỉ 1 s, 3 s, 9 s",
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Job DEAD_LETTERED",
+      "actual": "DEAD_LETTERED",
+      "expected": "DEAD_LETTERED",
+      "ok": true
+    },
+    {
+      "desc": "DLQ có 1 message",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "mock-llm được gọi 4 lần",
+      "actual": 4,
+      "expected": 4,
+      "ok": true
+    },
+    {
+      "desc": "Header DLQ: x-attempts = 4, lý do MAX_ATTEMPTS",
+      "actual": [
+        4,
+        "MAX_ATTEMPTS"
+      ],
+      "expected": [
+        4,
+        "MAX_ATTEMPTS"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Replay trả 200",
+      "actual": 200,
+      "expected": 200,
+      "ok": true
+    },
+    {
+      "desc": "Lần thứ 5 (sau replay) SUCCEEDED",
+      "actual": [
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "SUCCEEDED"
+      ],
+      "expected": [
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "SUCCEEDED"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Cả 5 lần cùng một message_id (replay giữ nguyên message_id)",
+      "actual": [
+        "5ee2ef3e-6e60-4205-85bd-f973b59631e7"
+      ],
+      "expected": [
+        "5ee2ef3e-6e60-4205-85bd-f973b59631e7"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Bảng replays có 1 dòng",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "Job DONE, 1 bản tóm tắt",
+      "actual": [
+        "DONE",
+        1
+      ],
+      "expected": [
+        "DONE",
+        1
+      ],
+      "ok": true
+    },
+    {
+      "desc": "DLQ trống",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "desc": "mock-llm được gọi tổng 5 lần",
+      "actual": 5,
+      "expected": 5,
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "trước khi replay",
+      "at": "2026-11-16T15:05:21.986Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "DEAD_LETTERED",
+          "last_error_type": "LLM_503",
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "correlation_id": "dca3a45d-e509-44ed-94be-1cf4af9c5ead",
+          "created_at": "2026-11-16T15:05:06.464Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:06.477Z",
+          "finished_at": "2026-11-16T15:05:06.487Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_503"
+        },
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 2,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:07.494Z",
+          "finished_at": "2026-11-16T15:05:07.503Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_503"
+        },
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 3,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:10.511Z",
+          "finished_at": "2026-11-16T15:05:10.522Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_503"
+        },
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 4,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:19.530Z",
+          "finished_at": "2026-11-16T15:05:19.542Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_503"
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 1,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 4,
+        "by_job": {
+          "1": 4
+        }
+      }
+    },
+    {
+      "label": "cuối cùng (sau replay)",
+      "at": "2026-11-16T15:05:24.231Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "correlation_id": "dca3a45d-e509-44ed-94be-1cf4af9c5ead",
+          "created_at": "2026-11-16T15:05:06.464Z",
+          "done_at": "2026-11-16T15:05:22.405Z"
+        }
+      ],
+      "summaries": [
+        {
+          "job_id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V1 (version 1): Bài giảng giới thiệu message broker"
+        }
+      ],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:06.477Z",
+          "finished_at": "2026-11-16T15:05:06.487Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_503"
+        },
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 2,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:07.494Z",
+          "finished_at": "2026-11-16T15:05:07.503Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_503"
+        },
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 3,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:10.511Z",
+          "finished_at": "2026-11-16T15:05:10.522Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_503"
+        },
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 4,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:19.530Z",
+          "finished_at": "2026-11-16T15:05:19.542Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_503"
+        },
+        {
+          "job_id": 1,
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "attempt_no": 5,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:05:22.095Z",
+          "finished_at": "2026-11-16T15:05:22.408Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        }
+      ],
+      "replays": [
+        {
+          "message_id": "5ee2ef3e-6e60-4205-85bd-f973b59631e7",
+          "job_id": 1,
+          "replayed_at": "2026-11-16T15:05:22.078Z"
+        }
+      ],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 1
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 5,
+        "by_job": {
+          "1": 5
+        }
+      }
+    }
+  ],
+  "passed": true
+}

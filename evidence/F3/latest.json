@@ -1,0 +1,198 @@
+{
+  "id": "F3",
+  "title": "Video V9 không có âm thanh",
+  "kind": "Test tự động",
+  "expected": "Một lần PERMANENT_ERROR, không thử lại, LLM không được gọi. Job DEAD_LETTERED. Message trong DLQ có message_id, loại lỗi, số lần xử lý, correlation_id.",
+  "started_at": "2026-11-16T15:04:55.683Z",
+  "finished_at": "2026-11-16T15:05:01.991Z",
+  "steps": [
+    {
+      "at": "2026-11-16T15:04:55.684Z",
+      "text": "Reset"
+    },
+    {
+      "at": "2026-11-16T15:04:59.946Z",
+      "text": "POST /summaries {video_id: \"V9\"} kèm header X-Correlation-Id"
+    }
+  ],
+  "commands": [],
+  "metrics": {
+    "dlq_headers": {
+      "x-attempts": 1,
+      "x-attempts-since-replay": 1,
+      "x-correlation-id": "demo-f3-1794841499946",
+      "x-dead-lettered-at": "2026-11-16T15:05:00.007Z",
+      "x-error-code": "NO_AUDIO",
+      "x-error-detail": "Video V9 không có âm thanh, không tách được audio",
+      "x-error-type": "PERMANENT",
+      "x-reason": "PERMANENT_ERROR",
+      "x-worker-id": "W2"
+    }
+  },
+  "checks": [
+    {
+      "desc": "API vẫn trả 202 (API không kiểm tra âm thanh, đó là việc của worker)",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "Job DEAD_LETTERED",
+      "actual": "DEAD_LETTERED",
+      "expected": "DEAD_LETTERED",
+      "ok": true
+    },
+    {
+      "desc": "Đúng một lần xử lý, PERMANENT_ERROR, không thử lại",
+      "actual": [
+        "PERMANENT_ERROR"
+      ],
+      "expected": [
+        "PERMANENT_ERROR"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Mã lỗi NO_AUDIO",
+      "actual": "NO_AUDIO",
+      "expected": "NO_AUDIO",
+      "ok": true
+    },
+    {
+      "desc": "mock-llm không được gọi",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "desc": "Không có bản tóm tắt",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "desc": "DLQ có 1 message",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "Không có message nào ở queue retry",
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Message trong DLQ giữ đúng message_id",
+      "actual": "e489e020-522f-4137-b34f-5916bcd91eff",
+      "expected": "e489e020-522f-4137-b34f-5916bcd91eff",
+      "ok": true
+    },
+    {
+      "desc": "Header DLQ: loại lỗi",
+      "actual": [
+        "PERMANENT",
+        "NO_AUDIO"
+      ],
+      "expected": [
+        "PERMANENT",
+        "NO_AUDIO"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Header DLQ: số lần xử lý",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "Header DLQ: correlation_id",
+      "actual": "demo-f3-1794841499946",
+      "expected": "demo-f3-1794841499946",
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "cuối cùng",
+      "at": "2026-11-16T15:05:01.932Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V9",
+          "version": 1,
+          "status": "DEAD_LETTERED",
+          "last_error_type": "NO_AUDIO",
+          "message_id": "e489e020-522f-4137-b34f-5916bcd91eff",
+          "correlation_id": "demo-f3-1794841499946",
+          "created_at": "2026-11-16T15:04:59.974Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "e489e020-522f-4137-b34f-5916bcd91eff",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-16T15:04:59.992Z",
+          "finished_at": "2026-11-16T15:05:00.002Z",
+          "outcome": "PERMANENT_ERROR",
+          "error_code": "NO_AUDIO"
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V9",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 1,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 0,
+        "by_job": {}
+      }
+    }
+  ],
+  "passed": true
+}

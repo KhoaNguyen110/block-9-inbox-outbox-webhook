@@ -1,0 +1,107 @@
+# Toàn bộ hệ thống của bài lab. Mọi cổng chỉ mở trên 127.0.0.1 (ràng buộc "chỉ mở cổng loopback").
+name: block8
+
+x-node-service: &node-service
+  build: .
+  image: block8-app:latest
+  init: true            # Node không chạy làm PID 1, nhận tín hiệu tắt đúng cách
+  restart: "no"         # worker bị kill phải nằm yên cho đến khi script bật lại
+  environment: &node-env
+    DATABASE_URL: postgres://app:app@postgres:5432/app
+    AMQP_URL: amqp://app:app@rabbitmq:5672
+    MOCK_LLM_URL: http://mock-llm:4000
+    CONFIRM_TIMEOUT_MS: "5000"
+    LLM_TIMEOUT_MS: "10000"
+    PREFETCH: "1"
+    MAX_ATTEMPTS: "4"
+    RETRY_DELAYS_MS: "1000,3000,9000"
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro     # chạy 001_schema.sql, 002_seed.sql khi volume còn trống
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    hostname: rabbitmq                         # tên node cố định để dữ liệu trên volume được dùng lại
+    ports:
+      - "127.0.0.1:5672:5672"                  # AMQP
+      - "127.0.0.1:15672:15672"                # giao diện quản trị + HTTP API để đếm message
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./rabbitmq/90-block8.conf:/etc/rabbitmq/conf.d/90-block8.conf:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 3s
+      timeout: 10s
+      retries: 40
+
+  mock-llm:
+    <<: *node-service
+    command: ["node", "services/mock-llm/index.js"]
+    environment:
+      PORT: "4000"
+      LATENCY_MS: "300"
+    ports: ["127.0.0.1:4000:4000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *node-service
+    command: ["node", "services/api/index.js"]
+    environment:
+      <<: *node-env
+      PORT: "3000"
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      mock-llm: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  worker1:
+    <<: *node-service
+    command: ["node", "services/worker/index.js"]
+    environment:
+      <<: *node-env
+      WORKER_ID: W1
+      PAUSE_AT: "${W1_PAUSE_AT:-}"             # marker dừng chờ để script kill từ ngoài (F1, F5, F8)
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      mock-llm: { condition: service_healthy }
+
+  worker2:
+    <<: *node-service
+    command: ["node", "services/worker/index.js"]
+    environment:
+      <<: *node-env
+      WORKER_ID: W2
+      PAUSE_AT: "${W2_PAUSE_AT:-}"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      mock-llm: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  rabbitmq-data:
