@@ -1,33 +1,33 @@
 # F6: Broker dừng rồi chạy lại
 
 - Loại: Demo
-- Bắt đầu: 2026-11-16T15:07:25.244Z
-- Kết thúc: 2026-11-16T15:07:54.023Z
+- Bắt đầu: 2026-11-17T17:22:15.607Z
+- Kết thúc: 2026-11-17T17:22:49.561Z
 - Kết quả: **ĐẠT** (15/15 phép kiểm)
 - Kết quả mong đợi (theo đề): Khi broker dừng, POST /summaries trả 503; ghi lại job QUEUED không có message (khoảng hở 1). Với 5 job đã nhận trước khi broker dừng, lúc worker đang tắt: sau khi bật lại broker và worker, cả 5 job DONE.
 
 ## Các bước
 
-- `15:07:25.247` Bước 1: Chuẩn bị: dữ liệu mới; tắt cả hai worker để message nằm chờ trong queue
-- `15:07:30.981` Bước 2: Gửi 5 yêu cầu (V1 … V5) khi worker đang tắt
-- `15:07:32.708` Bước 3: Dừng broker: docker compose stop rabbitmq
-- `15:07:34.760` Bước 4: Gửi yêu cầu thứ 6 (V6) khi broker đang dừng
-- `15:07:35.552` Bước 5: Chạy lại broker: docker compose start rabbitmq
-- `15:07:49.968` Bước 6: Bật lại hai worker: docker compose start worker1 worker2
-- `15:07:52.349` Bước 7: Snapshot cuối cùng
+- `17:22:15.609` Bước 1: Chuẩn bị: dữ liệu mới; tắt cả hai worker để message nằm chờ trong queue
+- `17:22:21.337` Bước 2: Gửi 5 yêu cầu (V1 … V5) khi worker đang tắt
+- `17:22:24.263` Bước 3: Dừng broker: docker compose stop rabbitmq
+- `17:22:26.478` Bước 4: Gửi yêu cầu thứ 6 (V6) khi broker đang dừng
+- `17:22:27.355` Bước 5: Chạy lại broker: docker compose start rabbitmq
+- `17:22:45.461` Bước 6: Bật lại hai worker: docker compose start worker1 worker2
+- `17:22:47.910` Bước 7: Snapshot cuối cùng
 
 ## Lệnh đã chạy
 
-- `15:07:30.980` `docker compose stop worker1 worker2`
-- `15:07:34.749` `docker compose stop rabbitmq`
-- `15:07:36.345` `docker compose start rabbitmq`
-- `15:07:51.308` `docker compose start worker1 worker2`
+- `17:22:21.337` `docker compose stop worker1 worker2`
+- `17:22:26.463` `docker compose stop rabbitmq`
+- `17:22:28.280` `docker compose start rabbitmq`
+- `17:22:46.877` `docker compose start worker1 worker2`
 
 ## Số đo
 
 | chỉ số | giá trị |
 | --- | --- |
-| 503_response_ms | 12.1 |
+| 503_response_ms | 11.4 |
 
 ## Phép kiểm
 
@@ -49,17 +49,17 @@
 | ✅ | KHOẢNG HỞ 1 (ghi nhận, không che): job 6 vẫn QUEUED và không worker nào nhận | ["QUEUED",0] | ["QUEUED",0] |
 | ✅ | Mọi queue trống | true | true |
 
-## Snapshot: 5 job đã nhận, worker đang tắt (15:07:32.706)
+## Snapshot: 5 job đã nhận, worker đang tắt (17:22:24.261)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | QUEUED |  | a3628e31… | 15:07:30.998 |  |
-| 2 | V2 | 1 | QUEUED |  | 90aab48d… | 15:07:31.021 |  |
-| 3 | V3 | 1 | QUEUED |  | 2a48953f… | 15:07:31.035 |  |
-| 4 | V4 | 1 | QUEUED |  | b844f29a… | 15:07:31.047 |  |
-| 5 | V5 | 1 | QUEUED |  | 61c2c025… | 15:07:31.059 |  |
+| 1 | V1 | 1 | QUEUED |  | 0375ff39… | 17:22:21.405 |  |
+| 2 | V2 | 1 | QUEUED |  | c3670677… | 17:22:21.466 |  |
+| 3 | V3 | 1 | QUEUED |  | 19a82f8f… | 17:22:21.492 |  |
+| 4 | V4 | 1 | QUEUED |  | 759e0c36… | 17:22:21.520 |  |
+| 5 | V5 | 1 | QUEUED |  | d42bb1a9… | 17:22:21.552 |  |
 
 **summaries**: 0 bản
 
@@ -91,18 +91,18 @@ _(trống)_
 
 **mock-llm**: tổng 0 lời gọi; theo job: {}
 
-## Snapshot: broker đang dừng (15:07:35.551)
+## Snapshot: broker đang dừng (17:22:27.354)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | QUEUED |  | a3628e31… | 15:07:30.998 |  |
-| 2 | V2 | 1 | QUEUED |  | 90aab48d… | 15:07:31.021 |  |
-| 3 | V3 | 1 | QUEUED |  | 2a48953f… | 15:07:31.035 |  |
-| 4 | V4 | 1 | QUEUED |  | b844f29a… | 15:07:31.047 |  |
-| 5 | V5 | 1 | QUEUED |  | 61c2c025… | 15:07:31.059 |  |
-| 6 | V6 | 1 | QUEUED |  | 8b00bb69… | 15:07:34.769 |  |
+| 1 | V1 | 1 | QUEUED |  | 0375ff39… | 17:22:21.405 |  |
+| 2 | V2 | 1 | QUEUED |  | c3670677… | 17:22:21.466 |  |
+| 3 | V3 | 1 | QUEUED |  | 19a82f8f… | 17:22:21.492 |  |
+| 4 | V4 | 1 | QUEUED |  | 759e0c36… | 17:22:21.520 |  |
+| 5 | V5 | 1 | QUEUED |  | d42bb1a9… | 17:22:21.552 |  |
+| 6 | V6 | 1 | QUEUED |  | 5e2e58cd… | 17:22:26.487 |  |
 
 **summaries**: 0 bản
 
@@ -127,18 +127,18 @@ _(trống)_
 
 **mock-llm**: tổng 0 lời gọi; theo job: {}
 
-## Snapshot: broker vừa chạy lại, worker vẫn tắt (15:07:49.968)
+## Snapshot: broker vừa chạy lại, worker vẫn tắt (17:22:45.460)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | QUEUED |  | a3628e31… | 15:07:30.998 |  |
-| 2 | V2 | 1 | QUEUED |  | 90aab48d… | 15:07:31.021 |  |
-| 3 | V3 | 1 | QUEUED |  | 2a48953f… | 15:07:31.035 |  |
-| 4 | V4 | 1 | QUEUED |  | b844f29a… | 15:07:31.047 |  |
-| 5 | V5 | 1 | QUEUED |  | 61c2c025… | 15:07:31.059 |  |
-| 6 | V6 | 1 | QUEUED |  | 8b00bb69… | 15:07:34.769 |  |
+| 1 | V1 | 1 | QUEUED |  | 0375ff39… | 17:22:21.405 |  |
+| 2 | V2 | 1 | QUEUED |  | c3670677… | 17:22:21.466 |  |
+| 3 | V3 | 1 | QUEUED |  | 19a82f8f… | 17:22:21.492 |  |
+| 4 | V4 | 1 | QUEUED |  | 759e0c36… | 17:22:21.520 |  |
+| 5 | V5 | 1 | QUEUED |  | d42bb1a9… | 17:22:21.552 |  |
+| 6 | V6 | 1 | QUEUED |  | 5e2e58cd… | 17:22:26.487 |  |
 
 **summaries**: 0 bản
 
@@ -171,18 +171,18 @@ _(trống)_
 
 **mock-llm**: tổng 0 lời gọi; theo job: {}
 
-## Snapshot: cuối cùng (15:07:54.018)
+## Snapshot: cuối cùng (17:22:49.558)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | DONE |  | a3628e31… | 15:07:30.998 | 15:07:51.595 |
-| 2 | V2 | 1 | DONE |  | 90aab48d… | 15:07:31.021 | 15:07:51.630 |
-| 3 | V3 | 1 | DONE |  | 2a48953f… | 15:07:31.035 | 15:07:51.922 |
-| 4 | V4 | 1 | DONE |  | b844f29a… | 15:07:31.047 | 15:07:51.949 |
-| 5 | V5 | 1 | DONE |  | 61c2c025… | 15:07:31.059 | 15:07:52.245 |
-| 6 | V6 | 1 | QUEUED |  | 8b00bb69… | 15:07:34.769 |  |
+| 1 | V1 | 1 | DONE |  | 0375ff39… | 17:22:21.405 | 17:22:47.177 |
+| 2 | V2 | 1 | DONE |  | c3670677… | 17:22:21.466 | 17:22:47.203 |
+| 3 | V3 | 1 | DONE |  | 19a82f8f… | 17:22:21.492 | 17:22:47.517 |
+| 4 | V4 | 1 | DONE |  | 759e0c36… | 17:22:21.520 | 17:22:47.527 |
+| 5 | V5 | 1 | DONE |  | d42bb1a9… | 17:22:21.552 | 17:22:47.853 |
+| 6 | V6 | 1 | QUEUED |  | 5e2e58cd… | 17:22:26.487 |  |
 
 **summaries**: 5 bản
 
@@ -198,11 +198,11 @@ _(trống)_
 
 | job | lần | worker | giao lại | bắt đầu | kết thúc | kết quả | mã lỗi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | W2 | có | 15:07:51.241 | 15:07:51.599 | SUCCEEDED |  |
-| 2 | 1 | W1 | có | 15:07:51.266 | 15:07:51.632 | SUCCEEDED |  |
-| 3 | 1 | W2 | có | 15:07:51.611 | 15:07:51.925 | SUCCEEDED |  |
-| 4 | 1 | W1 | có | 15:07:51.640 | 15:07:51.951 | SUCCEEDED |  |
-| 5 | 1 | W2 | có | 15:07:51.935 | 15:07:52.247 | SUCCEEDED |  |
+| 1 | 1 | W1 | có | 17:22:46.795 | 17:22:47.188 | SUCCEEDED |  |
+| 2 | 1 | W2 | có | 17:22:46.833 | 17:22:47.207 | SUCCEEDED |  |
+| 3 | 1 | W1 | có | 17:22:47.204 | 17:22:47.520 | SUCCEEDED |  |
+| 4 | 1 | W2 | có | 17:22:47.217 | 17:22:47.529 | SUCCEEDED |  |
+| 5 | 1 | W1 | có | 17:22:47.542 | 17:22:47.855 | SUCCEEDED |  |
 
 **videos (bản hiện tại)**
 

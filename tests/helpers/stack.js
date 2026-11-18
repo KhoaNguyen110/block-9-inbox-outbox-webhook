@@ -59,7 +59,7 @@ export const mock = {
 // Dùng `rabbitmqctl list_queues` (hỏi thẳng các queue process, số liệu tức thời) thay cho management API:
 // số liệu của management API với queue đang rảnh có thể cũ hàng chục giây, làm snapshot sai.
 export async function queueStats() {
-  const out0 = await compose(['exec', '-T', 'rabbitmq', 'rabbitmqctl', 'list_queues', '-q', '--formatter', 'json',
+  const out0 = await compose(['exec', '-T', '-u', 'rabbitmq', 'rabbitmq', 'rabbitmqctl', 'list_queues', '-q', '--formatter', 'json',
     'name', 'messages_ready', 'messages_unacknowledged', 'consumers']);
   const list = JSON.parse(out0.slice(out0.indexOf('[')));
   const out = {};
@@ -119,7 +119,7 @@ export async function reset({ workers = 2, latencyMs } = {}) {
   await compose(['up', '-d', '--no-deps', 'worker1', 'worker2'], { W1_PAUSE_AT: '', W2_PAUSE_AT: '' });
   await purgeQueues();
   await db.query('TRUNCATE replays, processing_attempts, summaries, jobs, videos RESTART IDENTITY CASCADE');
-  await db.query(await readFile(new URL('../../db/002_seed.sql', import.meta.url), 'utf8'));
+  await db.query(await readFile(new URL('../../data/seed.sql', import.meta.url), 'utf8'));
   await mock.post('/admin/reset');
   if (latencyMs !== undefined) await mock.latency(latencyMs);
   if (workers < 2) await compose(['stop', 'worker2']);

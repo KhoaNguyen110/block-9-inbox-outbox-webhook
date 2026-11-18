@@ -1,0 +1,194 @@
+openapi: 3.1.0
+info:
+  title: Block 8 · mock-llm (LLM giả)
+  version: 1.0.0
+  description: |
+    LLM giả dùng thay cho nhà cung cấp thật (đề không cho gọi LLM thật, không cần API key).
+
+    - Độ trễ cấu hình được (mặc định 300 ms).
+    - Luật lỗi khớp theo `video_id` / `version` / `job_id`: trả 429 N lần, 503 kéo dài, timeout, hoặc chỉ đổi độ trễ.
+    - Đếm **mọi** lời gọi, kể cả lời gọi bị trả lỗi (F2 ra 3, F4 ra 4 rồi 5).
+servers:
+  - url: http://127.0.0.1:4000
+    description: mock-llm (docker compose)
+tags:
+  - name: llm
+  - name: admin
+    description: Dùng cho test và demo
+
+paths:
+  /v1/summarize:
+    post:
+      tags: [llm]
+      operationId: summarize
+      summary: Tóm tắt một đoạn văn bản (worker gọi)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_id: { type: integer }
+                video_id: { type: string }
+                version: { type: integer }
+                text: { type: string }
+                options: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: Bản tóm tắt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  summary: { type: string }
+                  model: { type: string }
+                  tokens: { type: integer }
+        '400': { description: Luật lỗi type=400 (lỗi vĩnh viễn) }
+        '429': { description: Luật lỗi type=429 (vượt hạn mức, lỗi tạm thời) }
+        '500': { description: Luật lỗi type=500 }
+        '503': { description: Luật lỗi type=503 (quá tải, lỗi tạm thời) }
+        '504': { description: Luật lỗi type=timeout, trả về sau hang_ms (mặc định 60 s); worker hủy sau 10 s }
+
+  /admin/calls:
+    get:
+      tags: [admin]
+      operationId: getCalls
+      summary: Số lần được gọi (tổng, theo job, hoặc của một job)
+      parameters:
+        - name: job_id
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Có `job_id` thì trả `{job_id, count}`; không thì trả tổng, theo job và danh sách lời gọi
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    properties:
+                      job_id: { type: integer }
+                      count: { type: integer }
+                  - type: object
+                    properties:
+                      total: { type: integer }
+                      by_job: { type: object, additionalProperties: { type: integer } }
+                      calls: { type: array, items: { type: object } }
+
+  /admin/faults:
+    get:
+      tags: [admin]
+      operationId: listFaults
+      summary: Các luật lỗi đang bật
+      responses:
+        '200':
+          description: Danh sách luật
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FaultRule' }
+    post:
+      tags: [admin]
+      operationId: addFault
+      summary: Thêm một luật lỗi hoặc luật độ trễ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FaultRule' }
+            examples:
+              f2: { summary: 'F2: V1 trả 429 hai lần đầu', value: { match: { video_id: V1 }, type: '429', times: 2 } }
+              f4: { summary: 'F4: V1 luôn trả 503', value: { match: { video_id: V1 }, type: '503', times: always } }
+              f7: { summary: 'F7: V7 version 1 chậm 3 s', value: { match: { video_id: V7, version: 1 }, delay_ms: 3000 } }
+      responses:
+        '201':
+          description: Luật đã thêm
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FaultRule' }
+    delete:
+      tags: [admin]
+      operationId: clearFaults
+      summary: Gỡ mọi luật lỗi
+      responses:
+        '200': { description: Đã gỡ }
+
+  /admin/config:
+    post:
+      tags: [admin]
+      operationId: setConfig
+      summary: Đổi độ trễ mặc định
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                latency_ms: { type: integer, example: 2000 }
+      responses:
+        '200':
+          description: Cấu hình hiện tại
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  latency_ms: { type: integer }
+
+  /admin/reset:
+    post:
+      tags: [admin]
+      operationId: reset
+      summary: Xóa bộ đếm và luật lỗi, đưa độ trễ về mặc định
+      responses:
+        '200': { description: Đã reset }
+
+  /health:
+    get:
+      tags: [admin]
+      operationId: health
+      summary: Tình trạng mock-llm
+      responses:
+        '200':
+          description: Còn sống
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  latency_ms: { type: integer }
+                  calls: { type: integer }
+                  faults: { type: integer }
+
+components:
+  schemas:
+    FaultRule:
+      type: object
+      properties:
+        id: { type: integer, readOnly: true }
+        match:
+          type: object
+          description: Bỏ trống trường nào thì khớp mọi giá trị của trường đó
+          properties:
+            video_id: { type: string }
+            version: { type: integer }
+            job_id: { type: integer }
+        type:
+          type: string
+          enum: ['429', '503', '500', '400', timeout]
+          description: Không có `type` thì luật chỉ đổi độ trễ (`delay_ms`)
+        times:
+          description: Số lần áp dụng, hoặc "always"
+          oneOf:
+            - type: integer
+            - type: string
+              const: always
+        delay_ms: { type: integer }
+        hang_ms: { type: integer, description: Với type=timeout, giữ request bao lâu trước khi trả 504 }
+        used: { type: integer, readOnly: true }

@@ -13,7 +13,7 @@ export async function crashDemo({ id, title, marker, expected, checkWhileDown, c
 
     await d.step(`Chạy lại W1 với marker PAUSE_AT=${marker}`, async () => {
       await d.run(['up', '-d', '--no-deps', 'worker1'], { W1_PAUSE_AT: marker });
-      await waitLog('worker1', `pause_at=${marker}`);
+      await waitLog('worker1', `"pause_at":"${marker}"`);
       await waitFor(async () => (await queueStats()).summaries.consumers === 1, { desc: 'W1 đã kết nối lại vào queue' });
     });
 

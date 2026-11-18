@@ -3,26 +3,26 @@
   "title": "Chạy bình thường",
   "kind": "Test tự động",
   "expected": "Client nhận 202 trước khi xử lý xong. Job DONE, 1 bản tóm tắt, 1 lần SUCCEEDED, LLM 1 lần; queue chính và DLQ trống.",
-  "started_at": "2026-11-16T15:05:34.531Z",
-  "finished_at": "2026-11-16T15:05:41.551Z",
+  "started_at": "2026-11-17T17:20:13.140Z",
+  "finished_at": "2026-11-17T17:20:20.124Z",
   "steps": [
     {
-      "at": "2026-11-16T15:05:34.532Z",
+      "at": "2026-11-17T17:20:13.141Z",
       "text": "Reset: dữ liệu mới, mọi queue trống, mock-llm không có lỗi, 2 worker đang chạy"
     },
     {
-      "at": "2026-11-16T15:05:39.206Z",
+      "at": "2026-11-17T17:20:17.882Z",
       "text": "POST /summaries {video_id: \"V1\"}"
     },
     {
-      "at": "2026-11-16T15:05:39.246Z",
+      "at": "2026-11-17T17:20:17.909Z",
       "text": "Chờ worker xử lý xong"
     }
   ],
   "commands": [],
   "metrics": {
-    "response_ms": 27.8,
-    "created_to_done_ms": 327
+    "response_ms": 17.8,
+    "created_to_done_ms": 323
   },
   "checks": [
     {
@@ -81,7 +81,7 @@
   "snapshots": [
     {
       "label": "cuối cùng",
-      "at": "2026-11-16T15:05:41.550Z",
+      "at": "2026-11-17T17:20:20.121Z",
       "jobs": [
         {
           "id": 1,
@@ -89,10 +89,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "38420087-a108-414d-92df-7257e9b0f7d6",
-          "correlation_id": "109ef46c-bb8c-4e11-9aa4-ccb2e56d468b",
-          "created_at": "2026-11-16T15:05:39.228Z",
-          "done_at": "2026-11-16T15:05:39.555Z"
+          "message_id": "0023c9b5-0b20-4dbf-a23b-79e9ee854d35",
+          "correlation_id": "11813aed-0f81-401e-8c35-b94f25a857a4",
+          "created_at": "2026-11-17T17:20:17.891Z",
+          "done_at": "2026-11-17T17:20:18.214Z"
         }
       ],
       "summaries": [
@@ -106,12 +106,12 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "38420087-a108-414d-92df-7257e9b0f7d6",
+          "message_id": "0023c9b5-0b20-4dbf-a23b-79e9ee854d35",
           "attempt_no": 1,
-          "worker_id": "W2",
+          "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-16T15:05:39.240Z",
-          "finished_at": "2026-11-16T15:05:39.561Z",
+          "started_at": "2026-11-17T17:20:17.901Z",
+          "finished_at": "2026-11-17T17:20:18.220Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         }

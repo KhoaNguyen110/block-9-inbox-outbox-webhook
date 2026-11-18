@@ -1,92 +1,198 @@
-# Block 8 · Tóm tắt video bằng LLM qua message queue
+# Nhóm 07 · Block 8: Message broker và xử lý bất đồng bộ
 
-Bài thực hành môn Web Nâng Cao, Block 8 (message broker và xử lý bất đồng bộ).
-API nhận yêu cầu tóm tắt video, trả `202` sau khi RabbitMQ xác nhận đã lưu message; hai worker xử lý nền, gọi một LLM giả (`mock-llm`), có retry 1 s / 3 s / 9 s, DLQ, replay, và chứng minh 11 tình huống bằng dữ liệu.
+**Dịch vụ tóm tắt video bằng LLM qua message queue.** API nhận yêu cầu, trả `202` sau khi RabbitMQ xác nhận đã lưu message; hai worker xử lý nền, gọi một LLM giả (`mock-llm`); có retry chờ 1 s / 3 s / 9 s, dead letter queue, replay; chứng minh 11 tình huống của đề bằng dữ liệu, kể cả khi worker và broker bị tắt thật.
 
-## Chạy trong 3 lệnh
+Nhóm 07 · 23127045 · 23127102 · 23127159 · 23127183 · 23127393
 
-Cần: Docker Desktop (đang chạy), Node.js 22.
+| Tài liệu | Nội dung |
+| --- | --- |
+| [REPORT.md](REPORT.md) | Báo cáo chi tiết: các lựa chọn của nhóm, chọn gì, không chọn gì, vì sao |
+| [REPORT.html](REPORT.html) | Báo cáo dạng slide (mở bằng trình duyệt, offline): slide thuyết trình + slide giải thích lựa chọn; nút **📖 Đọc tài liệu** |
+| [AUDIT.md](AUDIT.md) | Đối chiếu yêu cầu đề ↔ hiện thực ↔ bằng chứng |
+| [evidence/SUMMARY.md](evidence/SUMMARY.md) | Kết quả 11 tình huống |
+
+## 1. Yêu cầu môi trường
+
+| Thành phần | Phiên bản đã dùng | Ghi chú |
+| --- | --- | --- |
+| Docker Desktop (Docker Engine + Compose v2) | Docker 29.5, Compose 5.1 | Phải đang chạy trước khi triển khai |
+| Node.js / npm | 22.16 / 11.7 | Chỉ cần trên máy để chạy test và script demo; các service chạy trong container |
+| Cổng trống trên máy | 3000, 4000, 5672, 15672, 55432 | Tất cả chỉ mở trên `127.0.0.1` |
+| Hệ điều hành | Windows 11 (đã thử); macOS, Linux dùng được | Mọi script viết bằng Node, không dùng bash hay PowerShell |
+
+Lần đầu triển khai cần mạng để tải image (`postgres:17`, `rabbitmq:4.1-management`, `node:22-slim`) và gói npm. Không cần API key: hệ thống không gọi LLM thật.
+
+## 2. Triển khai
+
+### 2.1 Ba lệnh
 
 ```bash
-npm install
+npm ci
+```
+
+```bash
 npm run up
+```
+
+```bash
 npm run evidence:all
 ```
 
-- `npm run up` build image và chạy 6 service: `postgres`, `rabbitmq`, `mock-llm`, `api`, `worker1`, `worker2`. Mọi cổng chỉ mở trên `127.0.0.1`.
-- `npm run evidence:all` chạy cả 11 ca (5 test tự động, B0, 5 demo ở chế độ tự động), ghi bằng chứng vào `evidence/`, tổng hợp ở [evidence/SUMMARY.md](evidence/SUMMARY.md), rồi cập nhật số liệu cho slide.
+- `npm ci`: cài thư viện trên máy (dùng cho test và script).
+- `npm run up` (= `docker compose up -d --build --wait`): build một image Node dùng chung, chạy 6 service, chờ tất cả healthy. Lần đầu mất vài phút để tải image.
+- `npm run evidence:all`: chạy 16 unit test, 5 test tích hợp, đo B0 và 5 demo ở chế độ tự động (khoảng 3 phút); ghi bằng chứng vào `evidence/`, rồi cập nhật số liệu trong `docs/slides.html` và `REPORT.html`.
 
-| Cổng | Dịch vụ |
-|---|---|
-| `127.0.0.1:3000` | API |
-| `127.0.0.1:4000` | mock-llm |
-| `127.0.0.1:5672` | RabbitMQ (AMQP) |
-| `127.0.0.1:15672` | Giao diện quản trị RabbitMQ (user `app`, mật khẩu `app`) |
-| `127.0.0.1:55432` | PostgreSQL (user `app`, mật khẩu `app`, db `app`) |
+Kết quả đúng: cuối `evidence:all` hiện **11 dòng ✔** và `evidence/test-output.txt` có `ℹ pass 21`, `ℹ fail 0`.
 
-## Chạy từng phần
+### 2.2 Kiểm tra sau khi triển khai
+
+| Địa chỉ | Phải thấy |
+| --- | --- |
+| http://127.0.0.1:3000/health | `"status":"ok"`; `db`, `broker`, `mock_llm` đều `ok`; hai worker `W1`, `W2` đều `ok` |
+| http://127.0.0.1:3000/docs | Swagger UI, chọn được đặc tả "API" và "mock-llm" |
+| http://127.0.0.1:15672 | Giao diện RabbitMQ (user `app`, mật khẩu `app`), tab Queues có 5 queue `summaries*` |
+
+```bash
+docker compose ps
+```
+
+Sáu service `Up`, cột cổng đều bắt đầu bằng `127.0.0.1:`.
+
+### 2.3 Các service
+
+| Service | Image | Cổng | Vai trò |
+| --- | --- | --- | --- |
+| `postgres` | `postgres:17` | `127.0.0.1:55432` | Cơ sở dữ liệu; lần đầu tự tạo bảng (`db/001_schema.sql`) và nạp dữ liệu mẫu (`data/seed.sql`) |
+| `rabbitmq` | `rabbitmq:4.1-management` | `127.0.0.1:5672`, `127.0.0.1:15672` | Message broker + giao diện quản trị |
+| `mock-llm` | `block8-app` | `127.0.0.1:4000` | LLM giả |
+| `api` | `block8-app` | `127.0.0.1:3000` | API + Swagger UI |
+| `worker1`, `worker2` | `block8-app` | (không mở cổng) | Worker W1, W2 |
+
+### 2.4 Tắt và làm sạch
 
 | Lệnh | Việc |
-|---|---|
-| `npm test` | 5 test tự động: H0, F2, F3, F4, F7 |
-| `npm run test:h0` · `npm run test:retry` · `npm run test:f7` | Chạy riêng H0 · F2 + F3 + F4 · F7 (dùng khi demo) |
+| --- | --- |
+| `npm run down` | Tắt các container, giữ dữ liệu |
+| `npm run clean` | Tắt và xóa cả dữ liệu (volume); lần `npm run up` sau tạo lại từ đầu |
+
+## 3. Cấu hình
+
+Cấu hình đặt bằng biến môi trường trong `docker-compose.yml`, đọc ở `shared/config.js`. Giải thích từng giá trị: [docs/CONFIG.md](docs/CONFIG.md).
+
+| Biến | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `PREFETCH` | `1` | Số message tối đa mỗi worker giữ chưa ack |
+| `RETRY_DELAYS_MS` | `1000,3000,9000` | Khoảng chờ sau lần thử 1, 2, 3 (cũng là TTL của 3 queue retry) |
+| `MAX_ATTEMPTS` | `4` | Số lần xử lý tối đa, tính từ lần replay gần nhất |
+| `CONFIRM_TIMEOUT_MS` | `5000` | Thời gian chờ publisher confirm trước khi trả 503 |
+| `LLM_TIMEOUT_MS` | `10000` | Timeout khi gọi mock-llm |
+| `LATENCY_MS` (mock-llm) | `300` | Độ trễ mặc định của LLM giả |
+| `W1_PAUSE_AT`, `W2_PAUSE_AT` | (trống) | Marker để dừng worker cho script kill (`before_llm_call`, `after_llm_before_commit`, `after_commit_before_ack`); script demo tự đặt |
+
+Đổi tham số queue (ví dụ `RETRY_DELAYS_MS`) thì chạy `npm run clean` rồi `npm run up`, vì RabbitMQ không cho khai báo lại queue với tham số khác.
+
+## 4. Dữ liệu
+
+- `data/seed.sql`: 9 video V1…V9; **V7** dùng cho F7 (hai yêu cầu tóm tắt lại), **V9** không có âm thanh (F3). Mô tả: [data/README.md](data/README.md).
+- Lần đầu chạy, PostgreSQL tự nạp schema và seed. Đầu mỗi tình huống, test/demo tự `TRUNCATE` rồi nạp lại seed nên luôn chạy trên dữ liệu mới.
+- Dữ liệu đo được của 11 tình huống: `evidence/<CA>/latest.md` và `latest.json`.
+
+## 5. Sử dụng
+
+Gửi một yêu cầu và xem kết quả (PowerShell):
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:3000/summaries -ContentType 'application/json' -Body '{"video_id":"V1"}'
+```
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:3000/summaries/1
+```
+
+Hoặc dùng "Try it out" trên Swagger UI tại http://127.0.0.1:3000/docs.
+
+Chạy từng tình huống:
+
+| Lệnh | Tình huống |
+| --- | --- |
+| `npm run test:unit` | 16 unit test, **không cần Docker** |
+| `npm test` | Unit test + 5 test tích hợp H0, F2, F3, F4, F7 |
+| `npm run test:h0` · `npm run test:retry` · `npm run test:f7` | Riêng H0 · F2 + F3 + F4 · F7 |
 | `npm run b0` | Đo B0: bản đồng bộ so với bản dùng queue |
-| `npm run demo:h1` | Demo H1: 20 job, hai worker |
-| `npm run demo:f1` | Demo F1: tắt worker tại `before_llm_call` |
-| `npm run demo:f5` | Demo F5: tắt worker tại `after_commit_before_ack` |
-| `npm run demo:f8` | Demo F8: tắt worker tại `after_llm_before_commit` |
-| `npm run demo:f6` | Demo F6: broker dừng rồi chạy lại |
-| `npm run slides:data` | Chèn số liệu của bằng chứng mới nhất vào `docs/slides.html` |
-| `npm run logs` | Xem log của api và hai worker |
-| `npm run clean` | Xóa toàn bộ container và dữ liệu (volume) |
+| `npm run demo:h1` | H1: 20 job, hai worker |
+| `npm run demo:f1` · `demo:f5` · `demo:f8` | Tắt worker thật (SIGKILL) tại `before_llm_call` · `after_commit_before_ack` · `after_llm_before_commit` |
+| `npm run demo:f6` | F6: broker dừng rồi chạy lại |
+| `npm run logs` | Log JSON của api và hai worker |
 
-Mỗi script demo mặc định chạy ở **chế độ trình bày**: dừng trước từng bước, nhấn Enter để chạy. Thêm `-- --auto` để chạy liền một mạch, ví dụ `npm run demo:f5 -- --auto`.
+Script demo mặc định chạy ở **chế độ trình bày**: dừng trước mỗi bước, nhấn Enter để chạy tiếp. Thêm `-- --auto` để chạy liền, ví dụ `npm run demo:f5 -- --auto`.
 
-## API
+## 6. Kiểm tra và tái tạo evidence
+
+| Lệnh | Ghi ra |
+| --- | --- |
+| `npm run evidence:all` | Toàn bộ: `evidence/<CA>/latest.md`, `latest.json`, `evidence/SUMMARY.md`, `evidence/test-output.txt`; cập nhật `docs/slides.html`, `REPORT.html` |
+| Mỗi lệnh test/demo ở mục 5 | `evidence/<CA>/latest.md`, `latest.json` của ca đó |
+| `npm run report` | Chỉ dựng lại `docs/slides.html` (số liệu) và `REPORT.html` từ `evidence/` hiện có |
+
+Mỗi `latest.md` gồm: các bước, lệnh đã chạy kèm giờ, số đo, từng phép kiểm (thực tế so với mong đợi), snapshot các bảng `jobs`, `summaries`, `processing_attempts`, số message ready/unacked của 5 queue, số lần mock-llm được gọi.
+
+## 7. API
+
+Đặc tả đầy đủ: [docs/openapi.yaml](docs/openapi.yaml) (API) và [docs/openapi-mock-llm.yaml](docs/openapi-mock-llm.yaml), xem trực quan tại http://127.0.0.1:3000/docs.
 
 | Route | Ý nghĩa |
-|---|---|
-| `POST /summaries` | Body `{ "video_id": "V1", "options": {} }`. Trả `202` kèm `job_id`, `message_id`, `status_url`; trả `503` nếu broker không xác nhận |
-| `GET /summaries/:job_id` | `QUEUED`, `DONE` hoặc `DEAD_LETTERED`, kèm bản tóm tắt nếu có |
-| `GET /summaries/:job_id/attempts` | Từng lần xử lý: lần thứ mấy, worker, giao lại, giờ, kết quả, mã lỗi; kèm các lần replay |
+| --- | --- |
+| `POST /summaries` | Body `{"video_id":"V1","options":{}}`, header tùy chọn `X-Correlation-Id`. `202 {job_id, message_id, status, version, correlation_id, status_url}`; `503` khi broker không xác nhận |
+| `GET /summaries/:job_id` | `QUEUED` / `DONE` / `DEAD_LETTERED`, kèm bản tóm tắt nếu có |
+| `GET /summaries/:job_id/attempts` | Từng lần xử lý và các lần replay |
 | `GET /videos/:video_id/summary` | Bản tóm tắt hiện tại (version lớn nhất đã DONE) |
-| `GET /admin/dlq` | Xem các message trong DLQ kèm header lỗi (không lấy ra) |
-| `POST /admin/dlq/:message_id/replay` | Đưa đúng message đó từ DLQ về queue chính, giữ nguyên `message_id` |
-| `GET /health` | Health của API, DB, broker, mock-llm và từng worker (nhịp tim) |
-| `POST /v0/summaries` | Bản đồng bộ V0, chỉ dùng để đo B0 |
+| `GET /admin/dlq` | Xem message trong DLQ kèm header lỗi (không lấy ra) |
+| `POST /admin/dlq/:message_id/replay` | Đưa message đó về queue chính, giữ nguyên `message_id` |
+| `GET /health`, `GET /health/live` | Health tổng hợp; liveness cho Docker |
+| `POST /v0/summaries` | Bản đồng bộ V0, chỉ để đo B0 |
+| mock-llm `:4000` | `POST /v1/summarize`, `GET /admin/calls?job_id=`, `POST/GET/DELETE /admin/faults`, `POST /admin/config`, `POST /admin/reset`, `GET /health` |
 
-mock-llm (`127.0.0.1:4000`): `POST /v1/summarize`, `GET /admin/calls?job_id=`, `POST /admin/faults`, `DELETE /admin/faults`, `POST /admin/config`, `POST /admin/reset`, `GET /health`.
-
-## Cấu trúc
+## 8. Kiến trúc tóm tắt
 
 ```
-docker-compose.yml      6 service, cổng 127.0.0.1
-Dockerfile              1 image Node cho api, worker, mock-llm
-rabbitmq/               cấu hình RabbitMQ (user app, chu kỳ thống kê 1 s)
-db/                     001_schema.sql, 002_seed.sql (V1…V9, V9 không có âm thanh)
-shared/                 config, db, amqp (kết nối lại + publisher confirm), topology, errors, llm, log
-services/api/           API + replay
-services/worker/        worker 7 bước + marker
-services/mock-llm/      LLM giả có luật lỗi và bộ đếm
-tests/                  5 test tự động + helpers (reset, snapshot, evidence)
-scripts/                B0, 5 demo, run-all, build-slides-data
-evidence/               bằng chứng từng ca (latest.md, latest.json) + SUMMARY.md
-docs/                   tài liệu, slide, kịch bản thuyết trình
+client → api ──publish + confirm──▶ RabbitMQ: summaries ──▶ worker1, worker2 ──▶ mock-llm
+           │                         summaries.retry.{1s,3s,9s} (TTL → về summaries)
+           │                         summaries.dlq (replay lấy ra)
+           └──── PostgreSQL ◀──────────── commit
 ```
 
-## Tài liệu
+Chi tiết và lý do của từng lựa chọn: [REPORT.md](REPORT.md) §3, §4.
 
-- [docs/NGUYEN-LY-VA-LUA-CHON.md](docs/NGUYEN-LY-VA-LUA-CHON.md): nguyên lý hoạt động và lý do của từng lựa chọn.
-- [docs/HUONG-DAN-DEMO.md](docs/HUONG-DAN-DEMO.md): chuẩn bị và chạy demo trước thầy.
-- [docs/KICH-BAN-THUYET-TRINH.md](docs/KICH-BAN-THUYET-TRINH.md): kịch bản thuyết trình từng đoạn, lời dẫn đầy đủ.
-- [docs/slides.html](docs/slides.html): slide trình chiếu, số liệu lấy từ bằng chứng thật.
-- [docs/SPEC.md](docs/SPEC.md): contract và 8 quy tắc. [docs/CONFIG.md](docs/CONFIG.md): bảng cấu hình. [docs/REPORT.md](docs/REPORT.md): báo cáo kết quả.
+## 9. Cấu trúc thư mục
 
-## Khi gặp sự cố
+```
+docker-compose.yml    6 service, cổng 127.0.0.1
+Dockerfile            1 image Node cho api, worker, mock-llm
+rabbitmq/             cấu hình RabbitMQ (user app, chu kỳ thống kê 1 s)
+db/001_schema.sql     schema PostgreSQL
+data/                 seed.sql (dữ liệu mẫu) + README.md
+shared/               config, db, amqp (nối lại + publisher confirm), topology, errors, llm, log
+services/api/         API, replay DLQ, Swagger UI
+services/worker/      worker 7 bước, marker
+services/mock-llm/    LLM giả: độ trễ, luật lỗi, bộ đếm
+tests/unit/           16 unit test, không cần Docker
+tests/integration/    H0, F2, F3, F4, F7 trên stack thật
+tests/helpers/        reset, snapshot, evidence
+scripts/              b0-measure, demo/ (H1, F1, F5, F6, F8), run-all, build-slides-data, build-report
+report/               slide bổ sung + giải thích cho REPORT.html
+evidence/             bằng chứng 11 tình huống, SUMMARY.md, test-output.txt
+docs/                 OpenAPI, SPEC, CONFIG, nguyên lý, hướng dẫn demo, kịch bản, slides.html
+REPORT.md, REPORT.html, AUDIT.md, SUBMISSION.md
+```
+
+## 10. Khắc phục lỗi thường gặp
 
 | Triệu chứng | Cách xử lý |
-|---|---|
-| `failed to connect to the docker API` | Mở Docker Desktop, chờ biểu tượng chuyển xanh rồi chạy lại |
-| Cổng đã bị dùng | Tắt chương trình đang chiếm cổng, hoặc đổi số bên trái trong `ports:` của `docker-compose.yml` |
-| Đổi tham số queue rồi báo `PRECONDITION_FAILED` | `npm run clean` rồi `npm run up` |
-| Một ca demo dừng giữa chừng | Chạy lại đúng lệnh đó; mỗi ca tự reset dữ liệu ở bước đầu |
+| --- | --- |
+| `failed to connect to the docker API` | Mở Docker Desktop, chờ trạng thái "running" rồi chạy lại |
+| `port is already allocated` | Tắt chương trình đang chiếm cổng (thường là PostgreSQL/RabbitMQ cài sẵn), hoặc đổi số bên trái trong `ports:` của `docker-compose.yml` |
+| RabbitMQ báo `PRECONDITION_FAILED` khi khởi động | Đã đổi tham số queue: `npm run clean` rồi `npm run up` |
+| Container `rabbitmq` thoát, log có `eacces` và `.erlang.cookie` | Volume còn cookie hỏng từ bản cũ: `npm run clean` rồi `npm run up` (healthcheck hiện tại đã chạy bằng user `rabbitmq` nên không tạo lại lỗi này) |
+| `/health` báo một worker `down` | `docker compose up -d --no-deps worker1 worker2` |
+| Một ca demo dừng giữa chừng | Chạy lại đúng lệnh đó; bước đầu của mọi ca tự reset dữ liệu |
+| Muốn làm lại sạch hoàn toàn | `npm run clean` rồi `npm run up` |

@@ -1,8 +1,8 @@
 // F3 · Video V9 không có âm thanh (test tự động) · quy tắc 6
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, db, reset, snapshot, waitJob, outcomes, llmCalls, qReady } from './helpers/stack.js';
-import { Evidence } from './helpers/evidence.js';
+import { api, db, reset, snapshot, waitJob, outcomes, llmCalls, qReady } from '../helpers/stack.js';
+import { Evidence } from '../helpers/evidence.js';
 
 after(() => db.end());
 

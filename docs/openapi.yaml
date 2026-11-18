@@ -1,0 +1,424 @@
+openapi: 3.1.0
+info:
+  title: Block 8 · API tóm tắt video qua message queue
+  version: 1.0.0
+  description: |
+    API của dịch vụ tóm tắt video bằng LLM (Web Nâng Cao, Block 8, Nhóm 07).
+
+    - `POST /summaries` ghi job `QUEUED`, publish message `SummarizeVideo` vào RabbitMQ (queue `summaries`, durable,
+      message persistent), **chờ publisher confirm** rồi mới trả `202`. Không có confirm trong 5 giây, hoặc mất kết nối
+      broker, thì trả `503` (job vẫn ở `QUEUED` mà không có message: khoảng hở 1, ghi nhận ở ca F6).
+    - Worker xử lý nền, kết quả đọc qua `status_url`.
+    - Mọi cổng chỉ mở trên 127.0.0.1. Đặc tả của LLM giả nằm ở `openapi-mock-llm.yaml`.
+
+    Test `tests/unit/openapi.test.js` so danh sách route trong `services/api/index.js` với đặc tả này:
+    thêm route mà quên tài liệu thì test đỏ.
+servers:
+  - url: http://127.0.0.1:3000
+    description: API (docker compose)
+tags:
+  - name: summaries
+    description: Nhận yêu cầu tóm tắt và đọc trạng thái
+  - name: admin
+    description: Dead letter queue và replay
+  - name: health
+    description: Tình trạng hệ thống
+  - name: v0
+    description: Bản đồng bộ để đo B0 (không dùng queue)
+
+paths:
+  /summaries:
+    post:
+      tags: [summaries]
+      operationId: createSummary
+      summary: Gửi yêu cầu tóm tắt một video (bất đồng bộ)
+      description: |
+        Thứ tự: (1) transaction tăng `videos.last_version` và ghi job `QUEUED` kèm `message_id` mới;
+        (2) publish `SummarizeVideo` persistent trên ConfirmChannel; (3) chờ publisher confirm tối đa 5 s;
+        (4) trả `202`. Không có confirm thì `503`.
+      parameters:
+        - name: X-Correlation-Id
+          in: header
+          required: false
+          description: Mã để lần theo yêu cầu qua API, broker, worker, DLQ. Không gửi thì API tự sinh.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SummaryRequest' }
+            examples:
+              v1: { value: { video_id: V1 } }
+              voiceless: { summary: Video không có âm thanh (lỗi vĩnh viễn ở worker, F3), value: { video_id: V9 } }
+      responses:
+        '202':
+          description: Broker đã xác nhận lưu message. Hỏi kết quả ở `status_url`.
+          headers:
+            Location: { schema: { type: string }, description: Giống `status_url` }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Accepted' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404':
+          description: Không có video này
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Broker không xác nhận (mất kết nối hoặc quá 5 s). Job đã ghi ở `QUEUED` nhưng chưa có message.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BrokerUnavailable' }
+
+  /summaries/{job_id}:
+    get:
+      tags: [summaries]
+      operationId: getSummary
+      summary: Trạng thái job và bản tóm tắt (nếu có)
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Trạng thái hiện tại của job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '404': { $ref: '#/components/responses/JobNotFound' }
+
+  /summaries/{job_id}/attempts:
+    get:
+      tags: [summaries]
+      operationId: getAttempts
+      summary: Từng lần xử lý của job (đọc từ bảng processing_attempts)
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Danh sách lần xử lý theo thứ tự và các lần replay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [job_id, message_id, status, attempts, replays]
+                properties:
+                  job_id: { type: integer }
+                  message_id: { type: string, format: uuid }
+                  status: { $ref: '#/components/schemas/JobStatus' }
+                  attempts:
+                    type: array
+                    items: { $ref: '#/components/schemas/Attempt' }
+                  replays:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        replayed_at: { type: string, format: date-time }
+                        note: { type: [string, 'null'] }
+        '404': { $ref: '#/components/responses/JobNotFound' }
+
+  /videos/{video_id}/summary:
+    get:
+      tags: [summaries]
+      operationId: getCurrentVideoSummary
+      summary: Bản tóm tắt hiện tại của video (version lớn nhất đã DONE)
+      description: Con trỏ `current_job_id` chỉ được cập nhật khi version mới hơn version đang có (quy tắc 8, ca F7).
+      parameters:
+        - name: video_id
+          in: path
+          required: true
+          schema: { type: string, example: V7 }
+      responses:
+        '200':
+          description: Bản tóm tắt hiện tại
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  video_id: { type: string }
+                  version: { type: integer }
+                  job_id: { type: integer }
+                  summary: { type: string }
+                  created_at: { type: string, format: date-time }
+        '404':
+          description: Video chưa có bản tóm tắt nào
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /admin/dlq:
+    get:
+      tags: [admin]
+      operationId: peekDlq
+      summary: Xem các message đang nằm trong summaries.dlq (không lấy ra)
+      description: Lấy lần lượt bằng basic.get, giữ ở trạng thái chưa ack rồi trả lại; không làm mất message nào.
+      responses:
+        '200':
+          description: Danh sách message kèm header lỗi
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DlqMessage' }
+        '503': { $ref: '#/components/responses/BrokerDown' }
+
+  /admin/dlq/{message_id}/replay:
+    post:
+      tags: [admin]
+      operationId: replayMessage
+      summary: Đưa đúng một message từ DLQ về queue chính, giữ nguyên message_id
+      description: |
+        Thứ tự: tìm message trong DLQ (giữ chưa ack) → transaction đưa job về `QUEUED` và ghi bảng `replays` →
+        publish vào `summaries` có confirm, **giữ nguyên `message_id`** → ack bản trong DLQ, trả lại các message khác.
+        Trần 4 lần xử lý được tính lại từ lần replay này (ca F4).
+      parameters:
+        - name: message_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, description: Ghi chú lý do replay, lưu vào bảng replays }
+      responses:
+        '200':
+          description: Đã đưa message về queue chính
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  replayed: { type: boolean }
+                  message_id: { type: string, format: uuid }
+                  job_id: { type: integer }
+                  previous_status: { $ref: '#/components/schemas/JobStatus' }
+                  dlq_headers: { type: object, additionalProperties: true }
+        '404':
+          description: Không có message này trong DLQ (`not_in_dlq`) hoặc không có job tương ứng
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/BrokerDown' }
+
+  /health:
+    get:
+      tags: [health]
+      operationId: health
+      summary: Tình trạng API, DB, broker, mock-llm và từng worker
+      description: Worker không mở cổng HTTP; mỗi worker ghi nhịp tim vào bảng worker_heartbeats mỗi 5 s, quá 15 s coi là down.
+      responses:
+        '200':
+          description: DB, broker và mock-llm đều ổn
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '503':
+          description: Ít nhất một thành phần DB, broker, mock-llm không ổn
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+
+  /health/live:
+    get:
+      tags: [health]
+      operationId: liveness
+      summary: Process API còn sống (dùng cho healthcheck của Docker)
+      responses:
+        '200':
+          description: Còn sống
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, const: ok }
+
+  /v0/summaries:
+    post:
+      tags: [v0]
+      operationId: createSummarySync
+      summary: Bản đồng bộ V0 (B0) · làm hết mọi bước trong request rồi trả 200
+      description: Chỉ dùng để đo so sánh B0. Client phải chờ hết thời gian gọi LLM.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SummaryRequest' }
+      responses:
+        '200':
+          description: Đã xử lý xong
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id: { type: integer }
+                  status: { type: string, const: DONE }
+                  summary: { type: string }
+                  elapsed_ms: { type: integer }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404':
+          description: Không có video này
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: Video không có âm thanh
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  parameters:
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, example: 1 }
+
+  responses:
+    BadRequest:
+      description: Thiếu `video_id`
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    JobNotFound:
+      description: Không có job này
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    BrokerDown:
+      description: API đang mất kết nối broker
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    SummaryRequest:
+      type: object
+      required: [video_id]
+      properties:
+        video_id: { type: string, example: V1, description: 'Video đã có trong bảng videos (V1 … V9)' }
+        options:
+          type: object
+          additionalProperties: true
+          description: Tùy chọn tóm tắt, đi kèm message
+          example: { length: short }
+
+    Accepted:
+      type: object
+      required: [job_id, message_id, status, status_url]
+      properties:
+        job_id: { type: integer, example: 1 }
+        message_id: { type: string, format: uuid, description: API sinh một lần, không đổi qua retry và replay }
+        status: { type: string, const: QUEUED }
+        version: { type: integer, description: Tăng dần theo video }
+        correlation_id: { type: string }
+        status_url: { type: string, example: /summaries/1 }
+
+    BrokerUnavailable:
+      type: object
+      properties:
+        error: { type: string, const: broker_unavailable }
+        detail: { type: string }
+        job_id: { type: integer, description: Job đã ghi ở QUEUED nhưng không có message (khoảng hở 1) }
+        note: { type: string }
+
+    JobStatus:
+      type: string
+      enum: [QUEUED, DONE, DEAD_LETTERED]
+
+    Job:
+      type: object
+      properties:
+        job_id: { type: integer }
+        video_id: { type: string }
+        version: { type: integer }
+        message_id: { type: string, format: uuid }
+        correlation_id: { type: string }
+        status: { $ref: '#/components/schemas/JobStatus' }
+        last_error_type: { type: [string, 'null'], description: 'Mã lỗi cuối cùng, ví dụ NO_AUDIO, LLM_503' }
+        created_at: { type: string, format: date-time }
+        done_at: { type: [string, 'null'], format: date-time }
+        summary: { type: [string, 'null'] }
+
+    Attempt:
+      type: object
+      properties:
+        message_id: { type: string, format: uuid }
+        attempt_no: { type: integer, description: Lần thứ mấy, đánh số liên tục kể cả qua replay }
+        worker_id: { type: string, example: W1 }
+        redelivered: { type: boolean, description: Cờ redelivered của broker (chỉ để làm bằng chứng) }
+        started_at: { type: string, format: date-time }
+        finished_at: { type: [string, 'null'], format: date-time }
+        outcome:
+          type: [string, 'null']
+          enum: [SUCCEEDED, TRANSIENT_ERROR, PERMANENT_ERROR, DUPLICATE, CRASHED, null]
+          description: null nghĩa là lần xử lý chưa kết thúc
+        error_type: { type: [string, 'null'], enum: [TRANSIENT, PERMANENT, null] }
+        error_code: { type: [string, 'null'], example: LLM_429 }
+        error_detail: { type: [string, 'null'] }
+
+    DlqMessage:
+      type: object
+      properties:
+        message_id: { type: string, format: uuid }
+        correlation_id: { type: string }
+        job_id: { type: [integer, 'null'] }
+        video_id: { type: [string, 'null'] }
+        version: { type: [integer, 'null'] }
+        headers:
+          type: object
+          description: Header lỗi do worker gắn khi đưa vào DLQ
+          properties:
+            x-error-type: { type: string, enum: [TRANSIENT, PERMANENT] }
+            x-error-code: { type: string, example: NO_AUDIO }
+            x-error-detail: { type: string }
+            x-attempts: { type: integer }
+            x-attempts-since-replay: { type: integer }
+            x-reason: { type: string, enum: [PERMANENT_ERROR, MAX_ATTEMPTS] }
+            x-correlation-id: { type: string }
+            x-worker-id: { type: string }
+            x-dead-lettered-at: { type: string, format: date-time }
+
+    Health:
+      type: object
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        api: { type: string }
+        db: { type: string, enum: [ok, down] }
+        broker: { type: string, enum: [ok, down] }
+        mock_llm: { type: string }
+        workers:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              status: { type: string, enum: [ok, down] }
+              last_seen: { type: string, format: date-time }
+
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        detail: { type: string }
+
+    SummarizeVideo:
+      description: |
+        Message AMQP (không phải HTTP) mà API publish vào queue `summaries`: exchange mặc định, `persistent`,
+        thuộc tính `messageId` = `message_id`, `correlationId` = `correlation_id`, `type` = `SummarizeVideo`.
+        Không chứa nội dung video.
+      type: object
+      required: [message_id, job_id, video_id, version, correlation_id, created_at]
+      properties:
+        message_id: { type: string, format: uuid }
+        job_id: { type: integer }
+        video_id: { type: string }
+        version: { type: integer }
+        correlation_id: { type: string }
+        created_at: { type: string, format: date-time }
+        options: { type: object, additionalProperties: true }

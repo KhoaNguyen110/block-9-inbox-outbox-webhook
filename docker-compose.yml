@@ -26,7 +26,9 @@ services:
     ports: ["127.0.0.1:55432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db:/docker-entrypoint-initdb.d:ro     # chạy 001_schema.sql, 002_seed.sql khi volume còn trống
+      # Chỉ chạy khi volume còn trống: tạo bảng, rồi nạp dữ liệu mẫu
+      - ./db/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./data/seed.sql:/docker-entrypoint-initdb.d/002_seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d app"]
       interval: 2s
@@ -43,7 +45,9 @@ services:
       - rabbitmq-data:/var/lib/rabbitmq
       - ./rabbitmq/90-block8.conf:/etc/rabbitmq/conf.d/90-block8.conf:ro
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      # Chạy bằng user rabbitmq (gosu): nếu chạy bằng root khi broker chưa kịp tạo .erlang.cookie, CLI sẽ tạo
+      # cookie thuộc root và RabbitMQ (user rabbitmq) không đọc được nữa → container thoát với lỗi eacces.
+      test: ["CMD", "gosu", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 3s
       timeout: 10s
       retries: 40

@@ -56,6 +56,8 @@ npm run test:h0
 | Trình duyệt, tab 1 | `docs/slides.html` | Nhấn **F** để toàn màn hình. Chuyển slide bằng **→ / ←** |
 | Trình duyệt, tab 2 | `http://127.0.0.1:15672` | Đăng nhập `app` / `app`, mở tab **Queues and Streams** |
 | Trình duyệt, tab 3 | `http://127.0.0.1:3000/health` | Dùng ở đoạn 4 và đoạn 16 |
+| Trình duyệt, tab 4 | `http://127.0.0.1:3000/docs` | Swagger UI, mở khi thầy hỏi về tài liệu API (câu 17 của phụ lục A) |
+| Trình duyệt, tab 5 | `REPORT.html` ở gốc repo | Bản báo cáo dạng slide (gồm cả 19 slide thuyết trình + phần lựa chọn); mở khi thầy hỏi vì sao chọn một công nghệ |
 | Terminal A (PowerShell) | `cd` vào thư mục repo | Nơi chạy mọi lệnh demo. Phóng chữ to: **Ctrl + +** vài lần |
 | Terminal B (tùy chọn) | `npm run logs` | Log api và hai worker chạy liên tục; mở khi thầy muốn xem log |
 
@@ -90,16 +92,16 @@ Cách đọc dòng snapshot hàng đợi:
 
 | Đoạn | Slide | Lệnh | Mất khoảng | Màn hình phải hiện |
 |---|---|---|---|---|
-| 2 | 2 | `npm run b0` | 25 s | V0: 5 request, mỗi cái khoảng **2 000 ms**. Queue: mỗi cái khoảng **10 ms**. Bảng so sánh; `✔ ĐẠT B0` |
+| 2 | 2 | `npm run b0` | 25 s | V0: 5 request, mỗi cái khoảng **2 000 ms**. Queue: mỗi cái khoảng **10–20 ms**. Bảng so sánh; `✔ ĐẠT B0` |
 | 4 | 4 | `docker compose ps` | 2 s | 6 service `Up`, cổng đều bắt đầu bằng `127.0.0.1:` |
 | 7 | 7 | `npm run test:h0` | 8 s | Các dòng `✓`, cuối cùng `# pass 1` |
 | 9 | 9 | `npm run demo:f1` | 40 s (9 lần Enter) | Lúc W1 tắt: job QUEUED, `S 1/0`, LLM **0**. Cuối: `CRASHED` → `SUCCEEDED giao lại`, LLM **1** |
 | 10 | 9 | `npm run demo:f5` | 40 s | Lúc W1 tắt: job **DONE**, 1 bản, `S 1/0`. Cuối: `SUCCEEDED` → `DUPLICATE`, LLM **1** |
 | 11 | 9 | `npm run demo:f8` | 40 s | Lúc W1 tắt: job QUEUED, 0 bản, LLM **1**. Cuối: `CRASHED` → `SUCCEEDED`, LLM **2** |
 | 12 | 10 | `npm run test:retry` | 50 s | F2, F3, F4 lần lượt in `✓`; cuối `# pass 3` |
-| 14 | 13 | `npm run demo:h1` | 25 s | Ngay sau khi gửi: `S 16/2`. Xong sau khoảng **10 s**, chia `{"W1":10,"W2":10}` |
+| 14 | 13 | `npm run demo:h1` | 25 s | Ngay sau khi gửi: `S …/2` (đúng 2 unacked). Xong sau khoảng **10 s**, chia `{"W1":10,"W2":10}` |
 | 15 | 14 | `npm run test:f7` | 8 s | `✓ Version 1 commit SAU version 2`, `✓ GET /videos/V7/summary trả version 2` |
-| 16 | 15 | `npm run demo:f6` | 60 s | 5 × 202, `S 5/0`; broker dừng → **503** sau khoảng 10 ms; broker chạy lại → vẫn `S 5/0`; cuối 5 job DONE, job 6 QUEUED |
+| 16 | 15 | `npm run demo:f6` | 60 s | 5 × 202, `S 5/0`; broker dừng → **503** sau khoảng 10–20 ms; broker chạy lại → vẫn `S 5/0`; cuối 5 job DONE, job 6 QUEUED |
 
 Trong lúc chạy F1, F5, F8, F6 có thể chuyển sang tab RabbitMQ (tab 2) cho thầy thấy cột **Ready** và **Unacked** của queue `summaries` thay đổi. Giao diện này cập nhật mỗi vài giây nên có thể trễ hơn terminal một chút; số chính xác là số trong terminal (lấy từ `rabbitmqctl list_queues`).
 
@@ -113,7 +115,7 @@ Trong lúc chạy F1, F5, F8, F6 có thể chuyển sang tab RabbitMQ (tab 2) ch
 |---|---|---|
 | 1 | Reset, mock-llm trả lời sau 2 s | |
 | 2 | 5 request `POST /v0/summaries` | Mỗi dòng `HTTP 200 sau ~2020 ms`: client phải chờ hết thời gian gọi LLM |
-| 3 | 5 request `POST /summaries` | Mỗi dòng `HTTP 202 sau ~10 ms` |
+| 3 | 5 request `POST /summaries` | Mỗi dòng `HTTP 202` sau khoảng 10–20 ms |
 | 4 | Chờ 5 job DONE, in bảng | Cột cuối: 2,0 s · 2,0 s · 4,0 s · 4,0 s · 6,0 s (hai worker làm song song từng cặp) |
 | 5 | Trả độ trễ về mặc định | |
 
@@ -136,7 +138,7 @@ Trong lúc chạy F1, F5, F8, F6 có thể chuyển sang tab RabbitMQ (tab 2) ch
 | Bước | Script làm | Chỉ cho thầy |
 |---|---|---|
 | 1 | Reset, mock-llm trả lời sau 1 s | |
-| 2 | 20 lần `POST /summaries`, chụp ngay | `20 lần 202, trung bình ~10 ms`; `S 16/2`: mỗi worker giữ đúng 1 message (prefetch 1) |
+| 2 | 20 lần `POST /summaries`, chụp ngay | `20 lần 202, trung bình vài chục ms`; `S …/2`: đúng 2 unacked, mỗi worker giữ 1 message (prefetch 1), phần còn lại ready |
 | 3 | Chờ 20 job DONE | `Xong 20 job sau ~10 200 ms (một worker sẽ cần ít nhất 20 000 ms)` |
 | 4 | Snapshot cuối | Bảng attempts có cả W1 và W2; `Chia việc: {"W1":10,"W2":10}` |
 | 5 | Trả độ trễ về mặc định | |
@@ -148,7 +150,7 @@ Trong lúc chạy F1, F5, F8, F6 có thể chuyển sang tab RabbitMQ (tab 2) ch
 | 1 | Reset, `docker compose stop worker1 worker2` | |
 | 2 | 5 lần `POST /summaries` (V1…V5) | 5 dòng `HTTP 202`; snapshot `S 5/0` |
 | 3 | `docker compose stop rabbitmq` | `GET /health: broker = down` |
-| 4 | `POST /summaries` V6 | `HTTP 503 sau ~10 ms` kèm `job_id: 6` và ghi chú khoảng hở 1; snapshot: queue "không đọc được, broker đang dừng", job 6 QUEUED |
+| 4 | `POST /summaries` V6 | `HTTP 503` sau khoảng 10–20 ms kèm `job_id: 6` và ghi chú khoảng hở 1; snapshot: queue "không đọc được, broker đang dừng", job 6 QUEUED |
 | 5 | `docker compose start rabbitmq` (mất 10 đến 20 s) | `GET /health: broker = ok (API tự nối lại)`; snapshot `S 5/0`: 5 message vẫn còn |
 | 6 | `docker compose start worker1 worker2` | |
 | 7 | Snapshot cuối | Job 1 đến 5 DONE, LLM 5; job 6 vẫn QUEUED, 0 lần xử lý |
@@ -190,7 +192,7 @@ Tổng hợp cả 11 ca: `evidence/SUMMARY.md`. File JSON đầy đủ: `evidenc
 | Bật hệ thống | `npm run up` |
 | Xem trạng thái container | `docker compose ps` |
 | Xem log | `npm run logs` |
-| Đếm message chính xác | `docker compose exec rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers` |
+| Đếm message chính xác | `docker compose exec -u rabbitmq rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers` |
 | Gửi một yêu cầu bằng PowerShell | `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:3000/summaries -ContentType 'application/json' -Body '{"video_id":"V1"}'` |
 | Xem trạng thái job 1 | `Invoke-RestMethod http://127.0.0.1:3000/summaries/1` |
 | Xem các lần xử lý của job 1 | `Invoke-RestMethod http://127.0.0.1:3000/summaries/1/attempts` |

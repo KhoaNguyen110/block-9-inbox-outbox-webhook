@@ -3,75 +3,75 @@
   "title": "Tắt worker tại before_llm_call",
   "kind": "Demo, tắt process thật",
   "expected": "Khi worker đang tắt: job còn QUEUED, message chờ giao lại, LLM chưa được gọi. Sau khi bật lại: message có cờ redelivered, job DONE, một bản tóm tắt, LLM được gọi 1 lần.",
-  "started_at": "2026-11-16T15:06:22.123Z",
-  "finished_at": "2026-11-16T15:06:41.769Z",
+  "started_at": "2026-11-17T17:21:02.212Z",
+  "finished_at": "2026-11-17T17:21:27.631Z",
   "steps": [
     {
-      "at": "2026-11-16T15:06:22.127Z",
+      "at": "2026-11-17T17:21:02.215Z",
       "text": "Bước 1: Chuẩn bị: dữ liệu mới, mọi queue trống; dừng W2 để message chắc chắn đến W1"
     },
     {
-      "at": "2026-11-16T15:06:26.907Z",
+      "at": "2026-11-17T17:21:08.147Z",
       "text": "Bước 2: Chạy lại W1 với marker PAUSE_AT=before_llm_call"
     },
     {
-      "at": "2026-11-16T15:06:30.148Z",
+      "at": "2026-11-17T17:21:13.690Z",
       "text": "Bước 3: Gửi yêu cầu: POST /summaries {video_id: \"V1\"}"
     },
     {
-      "at": "2026-11-16T15:06:30.182Z",
+      "at": "2026-11-17T17:21:13.733Z",
       "text": "Bước 4: Chờ W1 chạy tới marker before_llm_call"
     },
     {
-      "at": "2026-11-16T15:06:32.442Z",
+      "at": "2026-11-17T17:21:16.793Z",
       "text": "Bước 5: Tắt W1 THẬT: docker compose kill worker1 (SIGKILL, không chạy catch/finally nào)"
     },
     {
-      "at": "2026-11-16T15:06:33.126Z",
+      "at": "2026-11-17T17:21:17.593Z",
       "text": "Bước 6: Snapshot khi W1 đang tắt: broker đưa message về ready"
     },
     {
-      "at": "2026-11-16T15:06:36.645Z",
+      "at": "2026-11-17T17:21:22.155Z",
       "text": "Bước 7: Bật lại W1: docker compose start worker1 (marker chỉ dừng ở lần xử lý đầu, nên lần giao lại chạy thẳng)"
     },
     {
-      "at": "2026-11-16T15:06:38.322Z",
+      "at": "2026-11-17T17:21:24.102Z",
       "text": "Bước 8: Snapshot cuối cùng"
     },
     {
-      "at": "2026-11-16T15:06:40.396Z",
+      "at": "2026-11-17T17:21:25.812Z",
       "text": "Bước 9: Đưa hệ thống về cấu hình chuẩn (bỏ marker, bật lại W2)"
     }
   ],
   "commands": [
     {
-      "at": "2026-11-16T15:06:26.907Z",
+      "at": "2026-11-17T17:21:08.147Z",
       "cmd": "docker compose stop worker2",
       "output": "Container block8-worker2-1 Stopping \n Container block8-worker2-1 Stopped"
     },
     {
-      "at": "2026-11-16T15:06:28.250Z",
+      "at": "2026-11-17T17:21:10.287Z",
       "cmd": "W1_PAUSE_AT=before_llm_call docker compose up -d --no-deps worker1",
       "output": "Container block8-worker1-1 Recreate \n Container block8-worker1-1 Recreated \n Container block8-worker1-1 Starting \n Container block8-worker1-1 Started"
     },
     {
-      "at": "2026-11-16T15:06:33.125Z",
+      "at": "2026-11-17T17:21:17.592Z",
       "cmd": "docker compose kill worker1",
       "output": "Container block8-worker1-1 Killing \n Container block8-worker1-1 Killed"
     },
     {
-      "at": "2026-11-16T15:06:37.889Z",
+      "at": "2026-11-17T17:21:23.445Z",
       "cmd": "docker compose start worker1",
-      "output": "Container block8-postgres-1 Waiting \n Container block8-rabbitmq-1 Waiting \n Container block8-mock-llm-1 Waiting \n Container block8-mock-llm-1 Healthy \n Container block8-postgres-1 Healthy \n Container block8-rabbitmq-1 Healthy \n Container block8-worker1-1 Starting \n Container block8-worker1-1 Started"
+      "output": "Container block8-rabbitmq-1 Waiting \n Container block8-mock-llm-1 Waiting \n Container block8-postgres-1 Waiting \n Container block8-mock-llm-1 Healthy \n Container block8-postgres-1 Healthy \n Container block8-rabbitmq-1 Healthy \n Container block8-worker1-1 Starting \n Container block8-worker1-1 Started"
     },
     {
-      "at": "2026-11-16T15:06:41.768Z",
+      "at": "2026-11-17T17:21:27.631Z",
       "cmd": "W1_PAUSE_AT= docker compose up -d --no-deps worker1 worker2",
       "output": "Container block8-worker1-1 Recreate \n Container block8-worker1-1 Recreated \n Container block8-worker2-1 Starting \n Container block8-worker1-1 Starting \n Container block8-worker2-1 Started \n Container block8-worker1-1 Started"
     }
   ],
   "metrics": {
-    "marker_line": "2026-11-16T15:06:30.194Z worker-W1 MARKER_REACHED marker=before_llm_call job_id=1 message_id=3396d7bb-1228-450b-8c37-9ae8ee559161 attempt_no=1"
+    "marker_line": "{\"ts\":\"2026-11-17T17:21:13.754Z\",\"svc\":\"worker-W1\",\"event\":\"MARKER_REACHED\",\"marker\":\"before_llm_call\",\"job_id\":1,\"message_id\":\"1478b0ce-a489-4c0a-888e-3028a6227cb2\",\"correlation_id\":\"1386badf-5b1e-4343-85c1-ef7df8d7fbc7\",\"attempt_no\":1}"
   },
   "checks": [
     {
@@ -162,7 +162,7 @@
   "snapshots": [
     {
       "label": "W1 đang dừng tại marker before_llm_call",
-      "at": "2026-11-16T15:06:32.439Z",
+      "at": "2026-11-17T17:21:16.790Z",
       "jobs": [
         {
           "id": 1,
@@ -170,9 +170,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "3396d7bb-1228-450b-8c37-9ae8ee559161",
-          "correlation_id": "77e20c6c-b2c9-4b6d-a089-5a375174f9b5",
-          "created_at": "2026-11-16T15:06:30.168Z",
+          "message_id": "1478b0ce-a489-4c0a-888e-3028a6227cb2",
+          "correlation_id": "1386badf-5b1e-4343-85c1-ef7df8d7fbc7",
+          "created_at": "2026-11-17T17:21:13.713Z",
           "done_at": null
         }
       ],
@@ -180,11 +180,11 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "3396d7bb-1228-450b-8c37-9ae8ee559161",
+          "message_id": "1478b0ce-a489-4c0a-888e-3028a6227cb2",
           "attempt_no": 1,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-16T15:06:30.186Z",
+          "started_at": "2026-11-17T17:21:13.744Z",
           "finished_at": null,
           "outcome": null,
           "error_code": null
@@ -233,7 +233,7 @@
     },
     {
       "label": "khi W1 đang tắt",
-      "at": "2026-11-16T15:06:36.644Z",
+      "at": "2026-11-17T17:21:22.154Z",
       "jobs": [
         {
           "id": 1,
@@ -241,9 +241,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "3396d7bb-1228-450b-8c37-9ae8ee559161",
-          "correlation_id": "77e20c6c-b2c9-4b6d-a089-5a375174f9b5",
-          "created_at": "2026-11-16T15:06:30.168Z",
+          "message_id": "1478b0ce-a489-4c0a-888e-3028a6227cb2",
+          "correlation_id": "1386badf-5b1e-4343-85c1-ef7df8d7fbc7",
+          "created_at": "2026-11-17T17:21:13.713Z",
           "done_at": null
         }
       ],
@@ -251,11 +251,11 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "3396d7bb-1228-450b-8c37-9ae8ee559161",
+          "message_id": "1478b0ce-a489-4c0a-888e-3028a6227cb2",
           "attempt_no": 1,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-16T15:06:30.186Z",
+          "started_at": "2026-11-17T17:21:13.744Z",
           "finished_at": null,
           "outcome": null,
           "error_code": null
@@ -304,7 +304,7 @@
     },
     {
       "label": "cuối cùng",
-      "at": "2026-11-16T15:06:40.394Z",
+      "at": "2026-11-17T17:21:25.811Z",
       "jobs": [
         {
           "id": 1,
@@ -312,10 +312,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "3396d7bb-1228-450b-8c37-9ae8ee559161",
-          "correlation_id": "77e20c6c-b2c9-4b6d-a089-5a375174f9b5",
-          "created_at": "2026-11-16T15:06:30.168Z",
-          "done_at": "2026-11-16T15:06:38.226Z"
+          "message_id": "1478b0ce-a489-4c0a-888e-3028a6227cb2",
+          "correlation_id": "1386badf-5b1e-4343-85c1-ef7df8d7fbc7",
+          "created_at": "2026-11-17T17:21:13.713Z",
+          "done_at": "2026-11-17T17:21:23.852Z"
         }
       ],
       "summaries": [
@@ -329,23 +329,23 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "3396d7bb-1228-450b-8c37-9ae8ee559161",
+          "message_id": "1478b0ce-a489-4c0a-888e-3028a6227cb2",
           "attempt_no": 1,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-16T15:06:30.186Z",
-          "finished_at": "2026-11-16T15:06:37.865Z",
+          "started_at": "2026-11-17T17:21:13.744Z",
+          "finished_at": "2026-11-17T17:21:23.475Z",
           "outcome": "CRASHED",
           "error_code": null
         },
         {
           "job_id": 1,
-          "message_id": "3396d7bb-1228-450b-8c37-9ae8ee559161",
+          "message_id": "1478b0ce-a489-4c0a-888e-3028a6227cb2",
           "attempt_no": 2,
           "worker_id": "W1",
           "redelivered": true,
-          "started_at": "2026-11-16T15:06:37.869Z",
-          "finished_at": "2026-11-16T15:06:38.229Z",
+          "started_at": "2026-11-17T17:21:23.478Z",
+          "finished_at": "2026-11-17T17:21:23.856Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         }

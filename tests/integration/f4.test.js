@@ -1,8 +1,8 @@
 // F4 · LLM trả 503 kéo dài, rồi replay (test tự động) · quy tắc 4, 5, 6, 7
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, mock, db, reset, snapshot, waitJob, outcomes, llmCalls, retryGaps, qReady } from './helpers/stack.js';
-import { Evidence } from './helpers/evidence.js';
+import { api, mock, db, reset, snapshot, waitJob, outcomes, llmCalls, retryGaps, qReady } from '../helpers/stack.js';
+import { Evidence } from '../helpers/evidence.js';
 
 after(() => db.end());
 

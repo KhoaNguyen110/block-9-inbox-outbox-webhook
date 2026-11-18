@@ -9,7 +9,7 @@ export function createMarkers({ pauseAt, log }) {
   if (pauseAt && !MARKERS.includes(pauseAt)) throw new Error(`PAUSE_AT không hợp lệ: ${pauseAt}`);
   return async function marker(name, ctx) {
     if (pauseAt !== name || ctx.attemptNo !== 1) return;
-    log('MARKER_REACHED', { marker: name, job_id: ctx.jobId, message_id: ctx.messageId, attempt_no: ctx.attemptNo });
+    log('MARKER_REACHED', { marker: name, job_id: ctx.jobId, message_id: ctx.messageId, correlation_id: ctx.correlationId, attempt_no: ctx.attemptNo });
     await new Promise(() => {}); // đứng chờ cho đến khi bị kill từ bên ngoài
   };
 }

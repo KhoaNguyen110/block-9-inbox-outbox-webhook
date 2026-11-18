@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPORT · Block 8 Message broker · Nhóm 07</title>
+<meta name="description" content="Báo cáo dạng slide của Nhóm 07, Block 8: dịch vụ tóm tắt video bằng LLM qua RabbitMQ. Gồm bộ slide thuyết trình, phần bổ sung giải thích từng lựa chọn của nhóm, và chế độ đọc tài liệu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#efece5;--paper:#fbfaf7;--card:#ffffff;--ink:#1b1f25;--muted:#5b6470;--line:#ddd7cb;--soft:#f0ece4;
+  --accent:#1f5f8b;--accent-bg:#e2edf5;
+  --ok:#2b7448;--ok-bg:#e1f1e6;--bad:#b0382e;--bad-bg:#f9e5e2;--warn:#8f620f;--warn-bg:#f8ecd1;--vio:#5f4697;--vio-bg:#ece5f6;--teal:#1c6f69;--teal-bg:#dcefed;
+  --code-bg:#20252c;--code-fg:#e6e9ed;
+  --sans:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;--mono:'JetBrains Mono',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#deck{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
+.slide{position:absolute;inset:0;background:var(--paper);border-radius:6px;box-shadow:0 10px 40px #0002;padding:40px 56px 54px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.slide::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--pc,var(--accent))}
+h1,h2,h3,h4,p{margin:0}
+.kick{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pc,var(--accent));margin-bottom:6px}
+h2{font-size:34px;line-height:1.15;letter-spacing:-.01em;font-weight:800;margin-bottom:18px}
+h3{font-size:18px;font-weight:700;margin-bottom:8px}
+p,li{font-size:18px;line-height:1.5}
+ul{margin:0;padding-left:22px}li{margin:4px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:1px 6px;border-radius:5px}
+b{font-weight:700}
+.muted{color:var(--muted)}
+.sm{font-size:15px}.xs{font-size:13px}
+.grid{display:grid;gap:18px;flex:1;min-height:0}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g12{grid-template-columns:1fr 1.25fr}.g21{grid-template-columns:1.3fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-height:0}
+.card h3{display:flex;gap:8px;align-items:center}
+.card p,.card li{font-size:16px}
+.tag{display:inline-block;font:700 12px var(--mono);border-radius:99px;padding:3px 10px;background:var(--soft);color:var(--muted);white-space:nowrap;vertical-align:middle}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.no{background:var(--bad-bg);color:var(--bad)}.tag.wa{background:var(--warn-bg);color:var(--warn)}.tag.in{background:var(--accent-bg);color:var(--accent)}.tag.vi{background:var(--vio-bg);color:var(--vio)}
+.big{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.stat .big{font-size:42px}
+.stat span{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:7px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:13px;font-weight:700}
+tr:last-child td{border-bottom:0}
+.y{color:var(--ok);font-weight:700}.n{color:var(--bad);font-weight:700}.w{color:var(--warn);font-weight:700}
+.note{border-left:4px solid var(--pc,var(--accent));background:var(--accent-bg);border-radius:10px;padding:10px 14px;font-size:16px;line-height:1.45}
+.note.r{border-color:var(--bad);background:var(--bad-bg)}.note.g{border-color:var(--ok);background:var(--ok-bg)}.note.w{border-color:var(--warn);background:var(--warn-bg)}
+.demo{display:inline-flex;gap:8px;align-items:center;background:var(--code-bg);color:var(--code-fg);font:600 14px var(--mono);border-radius:8px;padding:6px 12px}
+.demo::before{content:'▶';color:#7fcf9a}
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:12px 14px;font:13px/1.55 var(--mono);white-space:pre-wrap}
+svg text{font-family:var(--sans);fill:var(--ink)}
+svg .s{font-size:12px;fill:var(--muted)}
+.foot{position:absolute;left:56px;right:40px;bottom:16px;display:flex;gap:16px;align-items:center;font-size:12.5px;color:var(--muted)}
+.foot .seg{font:600 12px var(--mono);background:var(--soft);border-radius:6px;padding:2px 8px}
+.foot .num{margin-left:auto;font-family:var(--mono)}
+.nodata{border:2px dashed var(--line);border-radius:12px;padding:20px;color:var(--muted);font-size:16px;text-align:center}
+.flow{display:flex;gap:8px;align-items:stretch}
+.flow>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.4}
+.flow>div b{display:block;font-size:15.5px;margin-bottom:2px}
+.flow .mk{flex:0 0 auto;align-self:center;background:var(--bad-bg);color:var(--bad);border:0;font:700 11.5px var(--mono);padding:6px 8px;text-align:center}
+.flow .ar{flex:0 0 auto;align-self:center;border:0;background:none;padding:0;color:var(--muted);font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:700 12.5px var(--mono);border-radius:7px;padding:3px 9px;border:1.5px solid var(--line);background:var(--card)}
+.chip.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}.chip.no{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}.chip.wa{border-color:var(--warn);color:var(--warn);background:var(--warn-bg)}.chip.in{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+#crash-table table{font-size:17px}#crash-table td{padding:13px 12px}#crash-table .chip{font-size:14px}
+#help{position:fixed;right:14px;bottom:10px;font:12px var(--sans);color:#0007}
+@media print{html,body{overflow:visible;height:auto;background:#fff}#deck{position:static;transform:none;width:auto;height:auto}.slide{display:flex!important;position:relative;width:1280px;height:720px;page-break-after:always;box-shadow:none}#help{display:none}}
+
+/* ===== REPORT: slide lựa chọn ===== */
+.page{display:contents}
+.slide.choice h2{margin-bottom:6px}
+.slide.choice .lead{font-size:16px;color:var(--muted);margin-bottom:14px}
+.slide.choice .grid{grid-template-columns:1.05fr 1.1fr .85fr}
+.slide.choice .card{display:flex;flex-direction:column;gap:6px;border-top-width:5px}
+.slide.choice .card h3{font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.slide.choice .card li,.slide.choice .card p{font-size:15px;line-height:1.45}
+.slide.choice .card li{margin:3px 0}
+.card.c-ok{border-top-color:var(--ok)} .card.c-ok h3{color:var(--ok)}
+.card.c-bad{border-top-color:var(--bad)} .card.c-bad h3{color:var(--bad)}
+.card.c-warn{border-top-color:var(--warn);background:#fffaf0} .card.c-warn h3{color:var(--warn)}
+.slide .dense td,.slide .dense th{padding:4px 9px;font-size:12.5px;line-height:1.3}
+/* ===== REPORT: khung trình chiếu + chế độ đọc tài liệu ===== */
+.page .rnote{display:none}
+#bar{position:fixed;right:12px;top:10px;z-index:6;display:flex;gap:6px}
+#bar button,#nav button{background:#1f2a44;color:#dbe4f5;border:1px solid #33415f;border-radius:7px;padding:5px 11px;font:13px var(--sans);cursor:pointer;opacity:.6}
+#bar button:hover,#nav button:hover{opacity:1}
+#nav{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;font:13px var(--sans);color:#0009}
+#overlay{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);width:min(1100px,92vw);background:#fffbe6;color:#3b3200;border:1px solid #e9d27a;border-radius:10px;padding:12px 16px;font:15px/1.55 var(--sans);z-index:7;box-shadow:0 6px 24px rgba(0,0,0,.35);display:none;max-height:40vh;overflow:auto}
+#overlay.on{display:block}
+#toc{display:none}
+html.doc,body.doc{overflow:auto;height:auto;background:#e6e2d9}
+body.doc #deck{position:static;transform:none!important;width:auto;height:auto;padding:64px 0 40px}
+body.doc .page{display:block;width:calc(1280px * var(--z));margin:0 auto 34px}
+body.doc .slide{display:flex!important;position:relative;inset:auto;width:1280px;height:720px;zoom:var(--z);border-radius:6px 6px 0 0}
+body.doc .page .rnote{display:block;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 0 10px 10px;padding:12px 16px;font:15px/1.65 var(--sans);color:#26304a}
+body.doc .page .rnote p{margin:6px 0 0}
+body.doc #toc{display:block;width:calc(1280px * var(--z));margin:0 auto 30px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 24px;font:15px/1.6 var(--sans)}
+body.doc #toc h1{font-size:24px;margin:0 0 4px}
+body.doc #toc ol{columns:2;margin:10px 0 0;padding-left:0;list-style:none}
+body.doc #toc li.sep{font-weight:700;color:var(--accent);margin-top:6px;break-after:avoid}
+body.doc #toc a{color:#26304a;text-decoration:none}
+body.doc #toc a:hover{color:var(--accent);text-decoration:underline}
+body.doc #nav,body.doc #overlay{display:none!important}
+@media print{
+  #bar,#nav,#overlay{display:none!important}
+  body.doc{background:#fff} body.doc #deck{padding:0}
+  body.doc .page{width:1280px;--z:1;page-break-after:always;margin:0}
+  body.doc #toc{width:1280px;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div id="bar"><button id="mode" title="Đổi chế độ (D)">📖 Đọc tài liệu</button><button id="shownote" title="Giải thích slide hiện tại (N)">💬 Giải thích</button></div>
+<div id="overlay"></div>
+<div id="deck">
+<nav id="toc"><h1>REPORT · Block 8: Message broker và xử lý bất đồng bộ</h1><div>Nhóm 07 · 23127045 · 23127102 · 23127159 · 23127183 · 23127393. Chế độ đọc tài liệu: mỗi slide kèm giải thích. Slide 1–18 là bộ slide thuyết trình; slide 19–43 là phần bổ sung giải thích các lựa chọn của nhóm. Báo cáo chi tiết: REPORT.md.</div><ol><li><a href="#p1" data-go="1">1. Mở đầu</a></li><li><a href="#p2" data-go="2">2. Bài toán và số đo B0</a></li><li><a href="#p3" data-go="3">3. Mục tiêu và 8 quy tắc</a></li><li><a href="#p4" data-go="4">4. Kiến trúc</a></li><li><a href="#p5" data-go="5">5. Lựa chọn công nghệ</a></li><li><a href="#p6" data-go="6">6. Cách kiểm thử và bằng chứng</a></li><li><a href="#p7" data-go="7">7. Phần A: 202 và H0</a></li><li><a href="#p8" data-go="8">8. Worker bảy bước</a></li><li><a href="#p9" data-go="9">9. F1, F5, F8: tắt worker thật</a></li><li><a href="#p10" data-go="10">10. Phần C: retry, DLQ, replay</a></li><li><a href="#p11" data-go="11">11. Kết quả F2, F4</a></li><li><a href="#p12" data-go="12">12. Kết quả F3</a></li><li><a href="#p13" data-go="13">13. Phần D: H1, hai worker</a></li><li><a href="#p14" data-go="14">14. Thứ tự xử lý: F7</a></li><li><a href="#p15" data-go="15">15. F6: broker dừng rồi chạy lại</a></li><li><a href="#p16" data-go="16">16. Tổng hợp 11 tình huống</a></li><li><a href="#p17" data-go="17">17. Ba khoảng hở</a></li><li><a href="#p18" data-go="18">18. Bài học</a></li><li class="sep">Phần bổ sung: các lựa chọn của nhóm và lý do</li><li><a href="#p19" data-go="19">19. Phần bổ sung: các lựa chọn của nhóm</a></li><li><a href="#p20" data-go="20">20. Kết quả cuối cùng</a></li><li><a href="#p21" data-go="21">21. Đối chiếu yêu cầu nộp</a></li><li><a href="#p22" data-go="22">22. Lựa chọn 1: queue + 202</a></li><li><a href="#p23" data-go="23">23. Lựa chọn 2: RabbitMQ</a></li><li><a href="#p24" data-go="24">24. Lựa chọn 3: Node.js + Express</a></li><li><a href="#p25" data-go="25">25. Lựa chọn 4: PostgreSQL</a></li><li><a href="#p26" data-go="26">26. Lựa chọn 5: amqplib + kết nối lại</a></li><li><a href="#p27" data-go="27">27. Lựa chọn 6: điều kiện trả 202</a></li><li><a href="#p28" data-go="28">28. Lựa chọn 7: ack sau commit</a></li><li><a href="#p29" data-go="29">29. Lựa chọn 8: nhật ký lần xử lý</a></li><li><a href="#p30" data-go="30">30. Lựa chọn 9: phân loại lỗi</a></li><li><a href="#p31" data-go="31">31. Lựa chọn 10: retry 3 queue TTL</a></li><li><a href="#p32" data-go="32">32. Lựa chọn 11: đếm lượt trong DB</a></li><li><a href="#p33" data-go="33">33. Lựa chọn 12: DLQ + replay</a></li><li><a href="#p34" data-go="34">34. Lựa chọn 13: prefetch 1</a></li><li><a href="#p35" data-go="35">35. Lựa chọn 14: kiểm tra version</a></li><li><a href="#p36" data-go="36">36. Lựa chọn 15: mock-llm</a></li><li><a href="#p37" data-go="37">37. Lựa chọn 16: tắt process thật</a></li><li><a href="#p38" data-go="38">38. Lựa chọn 17: Docker Compose</a></li><li><a href="#p39" data-go="39">39. Lựa chọn 18: kiểm thử + evidence</a></li><li><a href="#p40" data-go="40">40. Lựa chọn 19: OpenAPI + Swagger</a></li><li><a href="#p41" data-go="41">41. Lựa chọn 20: logging + health</a></li><li><a href="#p42" data-go="42">42. Bảng tóm tắt lựa chọn</a></li><li><a href="#p43" data-go="43">43. Giới hạn và hướng phát triển</a></li><li class="sep">Kết thúc</li><li><a href="#p44" data-go="44">44. Kết thúc</a></li></ol></nav>
+<div class="page" id="p1" data-title="Mở đầu">
+<section class="slide" data-title="Mở đầu" data-seg="Đoạn 1" style="--pc:#1f5f8b">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="kick">Web Nâng Cao · Block 8 · Bài thực hành</div>
+    <h1 style="font-size:58px;line-height:1.08;letter-spacing:-.02em;font-weight:800;max-width:15ch">Tóm tắt video bằng LLM qua message queue</h1>
+    <p class="muted" style="font-size:21px;margin-top:16px">RabbitMQ · Node.js 22 · PostgreSQL · Docker Compose · mock-llm</p>
+    <p style="font-size:20px;margin-top:10px;font-weight:600">Nhóm 07 · 23127045 · 23127102 · 23127159 · 23127183 · 23127393</p>
+    <div style="display:flex;gap:14px;margin-top:34px" id="cover-stats"></div>
+  </div>
+  <p class="xs muted" id="cover-run"></p>
+</section>
+<div class="rnote"><b>Giải thích · 1. Mở đầu</b><p>Bài làm Block 8 của Nhóm 07: dịch vụ tóm tắt video bằng LLM, API nhận yêu cầu rồi giao việc cho hai worker qua RabbitMQ. Hệ thống gồm sáu thành phần chạy bằng Docker Compose, chỉ mở cổng trên 127.0.0.1, không gọi LLM thật mà dùng một LLM giả (mock-llm) có độ trễ, luật lỗi và bộ đếm lời gọi. Các con số trên slide này và các slide sau được chèn tự động từ lần chạy npm run evidence:all gần nhất.</p></div>
+</div>
+<div class="page" id="p2" data-title="Bài toán và số đo B0">
+<section class="slide" data-title="Bài toán và số đo B0" data-seg="Đoạn 2" style="--pc:#b0382e">
+  <div class="kick">Bài toán</div>
+  <h2>Xử lý đồng bộ bắt client chờ bằng thời gian gọi LLM</h2>
+  <div class="grid g12">
+    <div class="card">
+      <h3>Bản đồng bộ (V0)</h3>
+      <ul class="sm">
+        <li>API tách âm thanh, gọi LLM, lưu kết quả <b>ngay trong request</b>.</li>
+        <li>Video dài: khoảng 2 phút. Client chờ 60 s thì báo lỗi, nhưng server vẫn chạy và <b>LLM vẫn tính tiền</b>.</li>
+        <li>Người dùng bấm gửi lại thì LLM bị gọi thêm lần nữa.</li>
+        <li>Tăng thời gian chờ chỉ dời ngưỡng lỗi.</li>
+      </ul>
+      <h3 style="margin-top:16px">Bản dùng queue (V1)</h3>
+      <ul class="sm">
+        <li>API ghi job, đưa message vào RabbitMQ, trả <code>202</code> kèm <code>status_url</code>.</li>
+        <li>Worker làm nền; client hỏi lại <code>GET /summaries/:id</code>.</li>
+      </ul>
+      <div style="margin-top:14px"><span class="demo">npm run b0</span></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column">
+      <h3>B0 · đo thật, LLM giả trả lời sau 2 s <span class="tag" id="b0-tag"></span></h3>
+      <div id="b0-chart" style="flex:1"></div>
+    </div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 2. Bài toán và số đo B0</b><p>Bài toán xuất phát của đề: bản đồng bộ bắt client chờ đúng bằng thời gian gọi LLM. Nhóm giữ bản đồng bộ ở route /v0/summaries để đo B0 trên cùng một bản build và cùng mock-llm. Với LLM giả trả lời sau 2 giây, bản đồng bộ mất khoảng 2 giây mỗi request, còn bản dùng queue trả 202 sau khoảng mười mili giây. Dấu chấm xanh là thời gian từ lúc tạo job tới lúc DONE ở bản queue: công việc vẫn tốn chừng ấy thời gian, nhưng client không phải đứng chờ.</p></div>
+</div>
+<div class="page" id="p3" data-title="Mục tiêu và 8 quy tắc">
+<section class="slide" data-title="Mục tiêu và 8 quy tắc" data-seg="Đoạn 3" style="--pc:#1f5f8b">
+  <div class="kick">Mục tiêu</div>
+  <h2>Không mất việc, không làm lặp, không kẹt, và chứng minh bằng dữ liệu</h2>
+  <div class="grid" style="grid-template-columns:1fr">
+    <div id="rules-table"></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 3. Mục tiêu và 8 quy tắc</b><p>Tám quy tắc của đề và ca kiểm tra tương ứng. Cột kết quả được tính từ bằng chứng thật: một quy tắc chỉ hiện dấu đạt khi mọi ca kiểm nó đều đạt. Quy tắc 1 thuộc phần A (điều kiện trả 202), quy tắc 2 và 3 thuộc phần B (ack và chống làm lặp), quy tắc 4 đến 7 thuộc phần C (retry, đếm lượt, DLQ, replay), quy tắc 8 thuộc phần D (thứ tự).</p></div>
+</div>
+<div class="page" id="p4" data-title="Kiến trúc">
+<section class="slide" data-title="Kiến trúc" data-seg="Đoạn 4" style="--pc:#1c6f69">
+  <div class="kick">Kiến trúc</div>
+  <h2>Sáu thành phần, một lệnh <code style="font-size:.8em">npm run up</code></h2>
+  <div class="grid g21">
+    <div class="card" style="padding:10px">
+      <svg viewBox="0 0 700 420" width="100%" height="100%" role="img" aria-label="Kiến trúc hệ thống">
+        <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker>
+        <marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8f620f"/></marker></defs>
+        <rect x="4" y="4" width="692" height="412" rx="14" fill="none" stroke="#ddd7cb" stroke-dasharray="6 5"/>
+        <text x="16" y="24" class="s" style="letter-spacing:.06em">DOCKER COMPOSE · CỔNG CHỈ MỞ TRÊN 127.0.0.1</text>
+        <rect x="16" y="88" width="110" height="64" rx="10" fill="#fff" stroke="#5b6470"/><text x="71" y="116" text-anchor="middle" font-weight="700" font-size="15">api</text><text x="71" y="135" text-anchor="middle" class="s">202 / 503</text>
+        <rect x="170" y="40" width="270" height="242" rx="12" fill="#fff" stroke="#1c6f69" stroke-width="2"/><text x="184" y="62" font-weight="700" font-size="15">RabbitMQ</text>
+        <rect x="184" y="74" width="242" height="40" rx="8" fill="#e2edf5" stroke="#1f5f8b"/><text x="196" y="99" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600">summaries</text><text x="414" y="99" text-anchor="end" class="s">W1, W2 đọc</text>
+        <rect x="184" y="124" width="76" height="46" rx="8" fill="#f8ecd1" stroke="#8f620f"/><text x="222" y="145" text-anchor="middle" font-size="12" font-weight="600">retry.1s</text><text x="222" y="161" text-anchor="middle" class="s">TTL 1 s</text>
+        <rect x="267" y="124" width="76" height="46" rx="8" fill="#f8ecd1" stroke="#8f620f"/><text x="305" y="145" text-anchor="middle" font-size="12" font-weight="600">retry.3s</text><text x="305" y="161" text-anchor="middle" class="s">TTL 3 s</text>
+        <rect x="350" y="124" width="76" height="46" rx="8" fill="#f8ecd1" stroke="#8f620f"/><text x="388" y="145" text-anchor="middle" font-size="12" font-weight="600">retry.9s</text><text x="388" y="161" text-anchor="middle" class="s">TTL 9 s</text>
+        <text x="305" y="188" text-anchor="middle" class="s">hết TTL → broker tự trả về summaries</text>
+        <rect x="184" y="200" width="242" height="40" rx="8" fill="#f9e5e2" stroke="#b0382e"/><text x="196" y="225" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600">summaries.dlq</text><text x="414" y="225" text-anchor="end" class="s">replay lấy ra</text>
+        <text x="184" y="270" class="s">durable · persistent · publisher confirm</text>
+        <rect x="520" y="60" width="150" height="54" rx="10" fill="#fff" stroke="#5b6470"/><text x="595" y="84" text-anchor="middle" font-weight="700" font-size="15">worker1</text><text x="595" y="102" text-anchor="middle" class="s">prefetch 1</text>
+        <rect x="520" y="140" width="150" height="54" rx="10" fill="#fff" stroke="#5b6470"/><text x="595" y="164" text-anchor="middle" font-weight="700" font-size="15">worker2</text><text x="595" y="182" text-anchor="middle" class="s">prefetch 1</text>
+        <line x1="126" y1="112" x2="181" y2="96" stroke="#5b6470" stroke-width="1.6" marker-end="url(#m)"/><text x="142" y="90" class="s" text-anchor="middle">publish</text>
+        <line x1="426" y1="92" x2="517" y2="88" stroke="#5b6470" stroke-width="1.6" marker-end="url(#m)"/>
+        <path d="M470 92 L470 167 L517 167" fill="none" stroke="#5b6470" stroke-width="1.6" marker-end="url(#m)"/>
+        <path d="M520 194 L490 220 L429 220" fill="none" stroke="#8f620f" stroke-width="1.6" marker-end="url(#mw)"/><text x="448" y="240" class="s" style="fill:#8f620f">lỗi → retry / dlq</text>
+        <rect x="16" y="330" width="400" height="76" rx="10" fill="#fff" stroke="#1c6f69" stroke-width="2"/><text x="30" y="354" font-weight="700" font-size="15">PostgreSQL</text><text x="30" y="374" class="s">videos · jobs · summaries (UNIQUE job_id)</text><text x="30" y="392" class="s">processing_attempts · replays · worker_heartbeats</text>
+        <rect x="450" y="330" width="230" height="76" rx="10" fill="#ece5f6" stroke="#5f4697"/><text x="464" y="354" font-weight="700" font-size="15">mock-llm</text><text x="464" y="374" class="s">độ trễ · 429 / 503 / timeout</text><text x="464" y="392" class="s">bộ đếm lời gọi theo job</text>
+        <line x1="71" y1="152" x2="71" y2="327" stroke="#5b6470" stroke-width="1.6" marker-end="url(#m)"/><text x="80" y="244" class="s">ghi job</text>
+        <line x1="640" y1="194" x2="640" y2="327" stroke="#5b6470" stroke-width="1.6" marker-end="url(#m)"/><text x="634" y="290" class="s" text-anchor="end">gọi LLM</text>
+        <path d="M560 194 L560 306 L300 306 L300 327" fill="none" stroke="#5b6470" stroke-width="1.6" marker-end="url(#m)"/><text x="430" y="300" class="s" text-anchor="middle">commit</text>
+      </svg>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><h3>Mỗi thành phần làm gì</h3>
+        <ul class="sm"><li><b>api</b>: nhận yêu cầu, 202 / 503, trạng thái, replay, health</li><li><b>worker ×2</b>: 7 bước xử lý, retry, DLQ</li><li><b>RabbitMQ</b>: 5 queue, tất cả durable</li><li><b>PostgreSQL</b>: sự thật nghiệp vụ + lịch sử từng lần xử lý</li><li><b>mock-llm</b>: LLM giả, không cần API key</li></ul></div>
+      <div class="note"><b>Job</b> sống trong DB (client thấy). <b>Message</b> sống trong broker (phiếu giao việc). Hai nơi không có transaction chung: mọi rắc rối đến từ chỗ lệch nhau.</div>
+      <span class="demo">docker compose ps</span>
+    </div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 4. Kiến trúc</b><p>Kiến trúc: API ghi job vào PostgreSQL rồi publish vào queue summaries; hai worker cùng đọc queue này với prefetch 1, gọi mock-llm, commit kết quả vào PostgreSQL. Ba queue retry có TTL 1, 3, 9 giây không ai đọc, hết hạn thì broker tự chuyển message về queue chính. Queue summaries.dlq giữ message không xử lý được, chỉ endpoint replay lấy ra. Điểm cần nắm: job nằm trong DB còn message nằm trong broker, hai nơi không có transaction chung.</p></div>
+</div>
+<div class="page" id="p5" data-title="Lựa chọn công nghệ">
+<section class="slide" data-title="Lựa chọn công nghệ" data-seg="Đoạn 5" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn của nhóm</div>
+  <h2>Chọn công cụ khớp đúng khái niệm của bài</h2>
+  <div class="grid g3" style="grid-template-rows:1fr 1fr">
+    <div class="card"><h3>RabbitMQ 4.1</h3><p>Có sẵn publisher confirm, ack từng message, cờ redelivered, TTL + dead-letter.</p><p class="xs muted" style="margin-top:6px">Không chọn Kafka: không ack từng message, retry/DLQ phải tự dựng, phải nộp bảng đối chiếu.</p></div>
+    <div class="card"><h3>Node.js 22 + Express</h3><p>Một ngôn ngữ cho API, worker, mock-llm, test; dùng chung code topology, lỗi, DB.</p><p class="xs muted" style="margin-top:6px"><code>amqplib</code> có ConfirmChannel. Tự viết lớp kết nối lại, không đệm message trong RAM.</p></div>
+    <div class="card"><h3>PostgreSQL 17</h3><p>Transaction, <code>UNIQUE(job_id)</code>, khóa, mã lỗi chuẩn (<code>23505</code>, <code>40P01</code>) để phân loại lỗi.</p><p class="xs muted" style="margin-top:6px">Mốc thời gian dùng <code>clock_timestamp()</code>, không dùng <code>now()</code>.</p></div>
+    <div class="card"><h3>Docker Compose</h3><p>Một lệnh chạy cả 6 service; cổng <code>127.0.0.1:</code> đúng ràng buộc loopback.</p><p class="xs muted" style="margin-top:6px"><code>docker compose kill</code> = SIGKILL thật, chính là lệnh đề bắt ghi làm bằng chứng.</p></div>
+    <div class="card"><h3>mock-llm riêng</h3><p>Lỗi giả nằm ngoài worker: đường gọi LLM không có nhánh dành cho test.</p><p class="xs muted" style="margin-top:6px">Luật lỗi khớp theo video/version; đếm cả lời gọi bị lỗi.</p></div>
+    <div class="card"><h3>Prefetch 1 · 3 queue retry</h3><p>Prefetch 1: chia đều, sập chỉ mất 1 message. Ba queue TTL cố định: message chờ 9 s không chặn message chờ 1 s.</p><p class="xs muted" style="margin-top:6px">Giữ thứ tự bằng kiểm tra <code>version</code>.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 5. Lựa chọn công nghệ</b><p>Tóm tắt sáu lựa chọn công nghệ chính. Lý do chi tiết của từng lựa chọn, cùng các phương án đã cân nhắc nhưng không chọn, nằm ở phần bổ sung phía sau (lựa chọn 1 đến 20) và trong REPORT.md mục 4.</p></div>
+</div>
+<div class="page" id="p6" data-title="Cách kiểm thử và bằng chứng">
+<section class="slide" data-title="Cách kiểm thử và bằng chứng" data-seg="Đoạn 6" style="--pc:#1c6f69">
+  <div class="kick">Cách kiểm thử</div>
+  <h2>Mỗi ca: dữ liệu mới → hành động → snapshot → bằng chứng</h2>
+  <div class="flow" style="margin-bottom:18px">
+    <div><b>1. reset()</b>Worker về cấu hình chuẩn, xóa 5 queue, TRUNCATE + seed, reset mock-llm</div><div class="ar">→</div>
+    <div><b>2. Hành động</b>Gọi API, cài lỗi ở mock-llm, <code>docker compose kill/start</code></div><div class="ar">→</div>
+    <div><b>3. snapshot()</b>Bảng jobs, summaries, attempts · <code>rabbitmqctl list_queues</code> · bộ đếm mock-llm</div><div class="ar">→</div>
+    <div><b>4. evidence/</b>Bước, lệnh + giờ, số đo, phép kiểm, snapshot → <code>latest.md</code>, <code>latest.json</code></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3><span class="tag ok">Test tự động</span> <code>npm test</code></h3><div class="chips" id="auto-chips"></div><p class="sm muted" style="margin-top:10px">Dùng <code>node:test</code>, chạy tuần tự vì dùng chung một stack.</p></div>
+    <div class="card"><h3><span class="tag wa">Demo</span> <code>npm run demo:…</code></h3><div class="chips" id="demo-chips"></div><p class="sm muted" style="margin-top:10px">Script từng bước: chạy tay (Enter) hoặc <code>--auto</code>. Tắt worker bằng SIGKILL thật.</p></div>
+  </div>
+  <div class="note" style="margin-top:14px">Toàn bộ 11 ca chạy bằng một lệnh <code>npm run evidence:all</code>; slide này lấy số liệu từ chính lần chạy đó.</div>
+</section>
+<div class="rnote"><b>Giải thích · 6. Cách kiểm thử và bằng chứng</b><p>Cách nhóm chứng minh hệ thống chạy đúng: mỗi ca bắt đầu từ dữ liệu mới, thực hiện hành động (gọi API, cài lỗi vào mock-llm, tắt hoặc bật container), chụp snapshot gồm ba bảng, số message ready và unacked của năm queue và bộ đếm mock-llm, rồi ghi thành bằng chứng trong thư mục evidence. Năm ca là test tự động chạy bằng node:test; năm ca là script demo chạy được từng bước hoặc tự động.</p></div>
+</div>
+<div class="page" id="p7" data-title="Phần A: 202 và H0">
+<section class="slide" data-title="Phần A: 202 và H0" data-seg="Đoạn 7" style="--pc:#1f5f8b">
+  <div class="kick">Phần A · Quy tắc 1</div>
+  <h2>202 là lời hứa: chỉ trả khi broker đã lưu message</h2>
+  <div class="grid g12">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="flow" style="flex-direction:column">
+        <div><b>1. Ghi job QUEUED</b>Transaction: tăng <code>last_version</code>, insert job + <code>message_id</code> (UUID)</div>
+        <div><b>2. Publish persistent</b>Vào queue durable, trên ConfirmChannel</div>
+        <div><b>3. Chờ publisher confirm (≤ 5 s)</b>Broker báo đã ghi xuống đĩa</div>
+        <div style="border-color:var(--ok)"><b class="y">4. 202 + status_url</b>Không có confirm → <b class="n">503</b>, job vẫn QUEUED (khoảng hở 1, không xóa, không thử lại trong RAM)</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><h3>Đủ cả ba điều kiện</h3><table><tr><th>Điều kiện</th><th>Thiếu thì</th></tr><tr><td>Queue durable</td><td>Broker khởi động lại, queue biến mất</td></tr><tr><td>Message persistent</td><td>Message chỉ trong RAM, mất</td></tr><tr><td>Publisher confirm</td><td>API hứa mà không biết message tới chưa</td></tr></table></div>
+      <div class="card"><h3>H0 · chạy bình thường <span class="tag" id="h0-tag"></span></h3><div id="h0-box"></div></div>
+      <span class="demo">npm run test:h0</span>
+    </div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 7. Phần A: 202 và H0</b><p>Phần A. API chỉ trả 202 khi có đủ ba điều kiện: queue durable, message persistent và publisher confirm. Job được ghi trước để client có job_id; khi publish thất bại, API trả 503 và job vẫn nằm ở QUEUED mà không có message, đó là khoảng hở 1, được giữ nguyên để ca F6 chỉ ra. Ô H0 là kết quả ca chạy bình thường: 202 sau vài chục mili giây, hỏi ngay vẫn QUEUED, sau đó DONE với đúng một bản tóm tắt và một lời gọi LLM.</p></div>
+</div>
+<div class="page" id="p8" data-title="Worker bảy bước">
+<section class="slide" data-title="Worker bảy bước" data-seg="Đoạn 8" style="--pc:#5f4697">
+  <div class="kick">Phần B · Quy tắc 2, 3</div>
+  <h2>Worker: bảy bước, ack đứng sau commit</h2>
+  <div class="flow" style="margin-bottom:16px">
+    <div><b>1. Mở lần xử lý</b>commit riêng; lần dở trước → CRASHED</div>
+    <div><b>2. Kiểm lượt</b>đủ 4 lần → DLQ</div>
+    <div><b>3. Job còn QUEUED?</b>không → DUPLICATE, ack</div>
+    <div><b>4. Tách âm thanh</b>V9 → NO_AUDIO</div>
+    <div class="mk">before_<br>llm_call</div>
+    <div><b>5. Gọi LLM</b>timeout 10 s</div>
+    <div class="mk">after_llm_<br>before_commit</div>
+    <div><b>6. Một transaction</b>tóm tắt + DONE + version + SUCCEEDED</div>
+    <div class="mk">after_commit_<br>before_ack</div>
+    <div><b>7. Ack</b></div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>Ack sau commit</h3><p class="sm">Ack trước (auto-ack) thì worker sập là <b>mất việc trong im lặng</b>. Ack sau thì việc được giao lại: nhìn thấy được, chặn được. Mức bảo đảm: <b>at-least-once</b>.</p></div>
+    <div class="card"><h3>Không làm lặp</h3><p class="sm">Quyết định bằng <b>trạng thái job trong DB</b>, không bằng cờ redelivered. Lớp chặn cuối: <code>UNIQUE(job_id)</code> và <code>UPDATE … WHERE status='QUEUED'</code>.</p></div>
+    <div class="card"><h3>Tắt process thật</h3><p class="sm"><code>PAUSE_AT=marker</code>: worker in <code>MARKER_REACHED</code> rồi đứng chờ; script chạy <code>docker compose kill worker1</code> (SIGKILL). Không có catch/finally nào chạy.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 8. Worker bảy bước</b><p>Phần B. Bảy bước của worker, ba ô đỏ là ba marker dùng để tắt worker. Bước 1 mở dòng lần xử lý bằng transaction riêng nên worker chết vẫn để lại dấu vết. Bước 3 kiểm tra trạng thái job để không làm lặp. Bước 6 commit mọi thứ trong một transaction. Bước 7 ack, luôn sau commit. Mức bảo đảm là at-least-once, kết hợp worker idempotent.</p></div>
+</div>
+<div class="page" id="p9" data-title="F1, F5, F8: tắt worker thật">
+<section class="slide" data-title="F1, F5, F8: tắt worker thật" data-seg="Đoạn 9 – 11" style="--pc:#5f4697">
+  <div class="kick">Phần B · Kết quả F1, F5, F8</div>
+  <h2>Tắt worker ở ba điểm: hai điểm an toàn, một khoảng hở</h2>
+  <div id="crash-table"></div>
+  <div style="display:flex;gap:10px;margin-top:14px;align-items:center"><span class="demo">npm run demo:f1</span><span class="demo">npm run demo:f5</span><span class="demo">npm run demo:f8</span></div>
+  <div class="note r" style="margin-top:12px"><b>Khoảng hở 3 (F8):</b> lời gọi LLM đã đi ra ngoài trước khi commit. <code>UNIQUE</code> giữ DB đúng (1 bản tóm tắt) nhưng không rút lại được tiền token. Nhóm ghi nhận, không che.</div>
+</section>
+<div class="rnote"><b>Giải thích · 9. F1, F5, F8: tắt worker thật</b><p>Kết quả ba lần tắt worker thật bằng SIGKILL. F1 tắt trước khi gọi LLM: message được giao lại, LLM chỉ một lần. F5 tắt sau commit, trước ack: message được giao lại nhưng worker thấy job đã DONE nên ghi DUPLICATE, LLM vẫn một lần. F8 tắt sau khi gọi LLM, trước commit: DB vẫn đúng một bản tóm tắt nhưng LLM bị gọi hai lần, đó là khoảng hở 3, được ghi nhận chứ không sửa.</p></div>
+</div>
+<div class="page" id="p10" data-title="Phần C: retry, DLQ, replay">
+<section class="slide" data-title="Phần C: retry, DLQ, replay" data-seg="Đoạn 12" style="--pc:#8f620f">
+  <div class="kick">Phần C · Quy tắc 4 – 7</div>
+  <h2>Lỗi tạm thời thì chờ rồi thử lại; lỗi vĩnh viễn thì vào DLQ</h2>
+  <div class="grid g2">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <table><tr><th>Tạm thời → chờ 1, 3, 9 s</th><th>Vĩnh viễn → DLQ ngay</th></tr>
+        <tr><td>LLM 429, 502, 503, 504, timeout, lỗi mạng, deadlock, lỗi lạ</td><td>Không có âm thanh (V9), thiếu <code>job_id</code>, job không tồn tại, LLM 400/422</td></tr></table>
+      <div class="card"><h3>Vì sao không <code>nack(requeue)</code></h3><p class="sm">Message quay lại ngay, worker gọi tiếp vào nhà cung cấp đang trả 429, lặp hàng trăm lần mỗi giây. Lỗi tạm thời cần <b>thời gian</b>.</p></div>
+      <div class="card"><h3>Đếm lượt trong DB, tối đa 4</h3><p class="sm">Theo <code>message_id</code> trong <code>processing_attempts</code>, tính cả lần CRASHED. Trần tính từ lần replay gần nhất.</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><h3>TTL + dead-letter = chờ có hẹn giờ</h3><p class="sm">Queue <code>summaries.retry.1s</code> có TTL 1000 ms, hết hạn thì broker tự chuyển về <code>summaries</code>. Không worker nào đọc queue retry.</p>
+        <p class="sm" style="margin-top:8px"><b>Ba queue, không phải một:</b> RabbitMQ chỉ loại message hết hạn khi nó ở đầu queue; chung một queue thì message chờ 9 s chặn message chờ 1 s.</p></div>
+      <div class="card"><h3>Thứ tự an toàn</h3><p class="sm">Ghi DB → publish bản sao (confirm) → ack bản gốc. Replay: lấy đúng <code>message_id</code> khỏi DLQ, job về QUEUED, ghi <code>replays</code>, <b>giữ nguyên message_id</b>.</p></div>
+      <span class="demo">npm run test:retry</span>
+    </div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 10. Phần C: retry, DLQ, replay</b><p>Phần C. Lỗi được phân loại theo mã. Lỗi tạm thời đi qua ba queue retry với TTL cố định rồi quay lại queue chính; lỗi vĩnh viễn hoặc hết 4 lượt thì vào DLQ kèm header lỗi. Không dùng nack requeue vì message sẽ quay lại ngay và gọi dồn vào nhà cung cấp đang quá tải. Số lượt đếm trong DB, tính cả lần worker sập, trần tính từ lần replay gần nhất.</p></div>
+</div>
+<div class="page" id="p11" data-title="Kết quả F2, F4">
+<section class="slide" data-title="Kết quả F2, F4" data-seg="Đoạn 13" style="--pc:#8f620f">
+  <div class="kick">Phần C · Kết quả F2, F4</div>
+  <h2>Khoảng chờ đo được khớp policy 1 s, 3 s, 9 s</h2>
+  <div class="grid" style="grid-template-rows:1fr 1.25fr">
+    <div class="card" style="display:flex;flex-direction:column"><h3>F2 · LLM trả 429 hai lần đầu <span class="tag" id="f2-tag"></span></h3><div id="f2-chart" style="flex:1"></div></div>
+    <div class="card" style="display:flex;flex-direction:column"><h3>F4 · LLM trả 503 kéo dài → DLQ → gỡ lỗi → replay <span class="tag" id="f4-tag"></span></h3><div id="f4-chart" style="flex:1"></div></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 11. Kết quả F2, F4</b><p>Hai biểu đồ vẽ từ bảng processing_attempts của ca F2 và F4. Khoảng chờ đo từ lúc lần trước kết thúc tới lúc lần sau bắt đầu, khớp policy 1, 3, 9 giây với sai lệch vài phần trăm giây. Ở F4, sau bốn lần lỗi message vào DLQ; test gỡ luật lỗi rồi replay, lần thứ năm thành công với cùng message_id.</p></div>
+</div>
+<div class="page" id="p12" data-title="Kết quả F3">
+<section class="slide" data-title="Kết quả F3" data-seg="Đoạn 13" style="--pc:#b0382e">
+  <div class="kick">Phần C · Kết quả F3</div>
+  <h2>Video không có âm thanh: một lần, không thử lại, vào DLQ đủ thông tin</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Header của message trong DLQ <span class="tag" id="f3-tag"></span></h3><div id="f3-headers"></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div id="f3-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+      <div class="note w">Nhận lại message của job đã DONE <b>không phải lỗi</b>: ghi DUPLICATE và ack. Đưa vào DLQ chỉ tạo thêm việc cho người vận hành.</div>
+      <div class="note">Đọc DLQ bằng <code>GET /admin/dlq</code>: lấy từng message, giữ chưa ack, rồi trả lại; không làm mất message nào.</div>
+    </div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 12. Kết quả F3</b><p>Ca F3: video V9 không có âm thanh là lỗi vĩnh viễn, chỉ một lần xử lý, không thử lại, LLM không được gọi, job chuyển DEAD_LETTERED. Bảng bên trái là header thật của message trong DLQ, đọc qua GET /admin/dlq: đủ loại lỗi, mã lỗi, số lần, correlation_id, worker và thời điểm, đúng yêu cầu DLQ lưu đủ thông tin lỗi.</p></div>
+</div>
+<div class="page" id="p13" data-title="Phần D: H1, hai worker">
+<section class="slide" data-title="Phần D: H1, hai worker" data-seg="Đoạn 14" style="--pc:#2b7448">
+  <div class="kick">Phần D · H1</div>
+  <h2>Hai worker, prefetch 1: 20 job chia đều, xong nhanh gần gấp đôi</h2>
+  <div class="grid g21">
+    <div class="card" style="display:flex;flex-direction:column"><h3>Dòng thời gian 20 job trên hai worker (LLM giả 1 s mỗi lời gọi) <span class="tag" id="h1-tag"></span></h3><div id="h1-chart" style="flex:1"></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px" id="h1-stats"></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 13. Phần D: H1, hai worker</b><p>Phần D. Hai worker cùng đọc queue summaries với prefetch 1. Mỗi ô trên biểu đồ là một job, vẽ theo giờ bắt đầu và kết thúc thật trong bảng processing_attempts. Hai làn chạy song song nên 20 job xong trong khoảng một nửa thời gian một worker cần; ngay sau khi gửi 20 yêu cầu, queue chỉ có 2 message unacked, mỗi worker giữ đúng một.</p></div>
+</div>
+<div class="page" id="p14" data-title="Thứ tự xử lý: F7">
+<section class="slide" data-title="Thứ tự xử lý: F7" data-seg="Đoạn 15" style="--pc:#2b7448">
+  <div class="kick">Phần D · Quy tắc 8 · F7</div>
+  <h2>Thứ tự commit có thể đảo; bản mới vẫn thắng nhờ kiểm tra version</h2>
+  <div class="grid g12">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><h3>Kịch bản</h3><p class="sm">Yêu cầu tóm tắt V7 (version 1), rồi đổi tùy chọn và yêu cầu lại (version 2). LLM giả: version 1 chậm 3 s, version 2 nhanh 1 s. Hai worker xử lý song song.</p></div>
+      <pre>UPDATE videos
+   SET current_version = $1, current_job_id = $2
+ WHERE id = $3
+   AND current_version &lt; $1;  -- đã có bản mới hơn
+                              -- thì không dòng nào đổi</pre>
+      <span class="demo">npm run test:f7</span>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column"><h3>Kết quả đo <span class="tag" id="f7-tag"></span></h3><div id="f7-chart" style="flex:1"></div></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 14. Thứ tự xử lý: F7</b><p>Ca F7: hai yêu cầu tóm tắt lại cùng video V7. Version 1 được giao trước nhưng LLM giả trả lời sau 3 giây, version 2 chỉ sau 1 giây nên commit trước. Câu UPDATE có điều kiện current_version nhỏ hơn version mới, nên khi version 1 commit sau thì không dòng nào đổi; bản hiện tại vẫn là version 2.</p></div>
+</div>
+<div class="page" id="p15" data-title="F6: broker dừng rồi chạy lại">
+<section class="slide" data-title="F6: broker dừng rồi chạy lại" data-seg="Đoạn 16" style="--pc:#1f5f8b">
+  <div class="kick">Quy tắc 1 · F6</div>
+  <h2>Broker dừng: API trả 503 ngay; chạy lại: 5 message vẫn còn</h2>
+  <div class="grid g21">
+    <div class="card"><h3>Diễn biến theo thời gian <span class="tag" id="f6-tag"></span></h3><div id="f6-timeline"></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px" id="f6-stats"></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 15. F6: broker dừng rồi chạy lại</b><p>Ca F6 kiểm quy tắc 1 khi chính broker gặp sự cố. Năm yêu cầu được nhận lúc worker đang tắt; broker dừng thì API trả 503 ngay; broker chạy lại thì năm message vẫn còn vì queue durable và message persistent; bật worker thì cả năm job DONE. Job thứ sáu đã được ghi QUEUED nhưng không có message, đó là khoảng hở 1.</p></div>
+</div>
+<div class="page" id="p16" data-title="Tổng hợp 11 tình huống">
+<section class="slide" data-title="Tổng hợp 11 tình huống" data-seg="Đoạn 17" style="--pc:#2b7448">
+  <div class="kick">Tổng hợp</div>
+  <h2 id="sum-title">Kết quả 11 tình huống</h2>
+  <div id="sum-table"></div>
+</section>
+<div class="rnote"><b>Giải thích · 16. Tổng hợp 11 tình huống</b><p>Tổng hợp 11 tình huống của lần chạy chính thức, kèm số liệu chính và số phép kiểm đạt trên tổng số. Chi tiết từng ca (các bước, lệnh đã chạy, snapshot) nằm trong evidence/&lt;ca&gt;/latest.md; tổng hợp ở evidence/SUMMARY.md.</p></div>
+</div>
+<div class="page" id="p17" data-title="Ba khoảng hở">
+<section class="slide" data-title="Ba khoảng hở" data-seg="Đoạn 18" style="--pc:#b0382e">
+  <div class="kick">Giới hạn đã biết</div>
+  <h2>Ba khoảng hở: cùng một gốc là ghi vào hai nơi không chung transaction</h2>
+  <table>
+    <tr><th>#</th><th>Ghi lần 1</th><th>Ghi lần 2</th><th>Sập ở giữa thì</th><th>Bằng chứng</th><th>Hướng xử lý</th></tr>
+    <tr><td><b>1</b></td><td>Job vào DB</td><td>Message vào broker</td><td>Job QUEUED không có message</td><td id="gap1">F6</td><td>Block 9: transactional outbox</td></tr>
+    <tr><td><b>2</b></td><td>Job DEAD_LETTERED</td><td>Message vào DLQ</td><td>DB nói đã dừng, DLQ không có message</td><td>(không có ca)</td><td>Outbox hoặc đối soát định kỳ</td></tr>
+    <tr><td><b>3</b></td><td>Gọi LLM (ra ngoài)</td><td>Commit vào DB</td><td>LLM bị gọi lại, tính tiền 2 lần</td><td id="gap3">F8</td><td>Idempotency key phía nhà cung cấp</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="note w">Khe nhỏ cùng họ: worker sập giữa lúc publish bản sao sang retry và lúc ack bản gốc thì có hai bản cùng <code>message_id</code>. Trạng thái job + UNIQUE chặn bản tóm tắt thứ hai.</div>
+    <div class="note">Đề yêu cầu <b>ghi nhận</b> khoảng hở bằng dữ liệu. Nhóm không xóa job lỗi, không thử lại trong RAM, không "sửa" số 2 ở F8.</div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 17. Ba khoảng hở</b><p>Ba khoảng hở mà tám quy tắc không chặn được, cùng gốc là ghi vào hai hệ thống không có transaction chung. Khoảng hở 1 có bằng chứng ở F6, khoảng hở 3 có bằng chứng ở F8. Hướng xử lý là transactional outbox ở Block 9 và idempotency key phía nhà cung cấp LLM.</p></div>
+</div>
+<div class="page" id="p18" data-title="Bài học">
+<section class="slide" data-title="Bài học" data-seg="Đoạn 19" style="--pc:#5f4697">
+  <div class="kick">Bài học</div>
+  <h2>Điều nhóm rút ra khi làm</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Công cụ đo cũng phải được kiểm chứng</h3><p class="sm">Bản đầu đếm message bằng management HTTP API: F2, F3, F4 rớt vì số liệu của queue đang rảnh bị cũ. Đổi sang <code>rabbitmqctl list_queues</code> (hỏi thẳng queue) thì đúng.</p></div>
+    <div class="card"><h3><code>now()</code> ≠ giờ chạy lệnh</h3><p class="sm">Trong transaction, <code>now()</code> là giờ bắt đầu transaction. Mọi mốc thời gian dùng <code>clock_timestamp()</code>, nhờ vậy đo được khoảng chờ 1, 3, 9 s chính xác tới phần trăm giây.</p></div>
+    <div class="card"><h3>Ack không chứng minh nghiệp vụ đúng</h3><p class="sm">Ack chỉ nói với broker "khỏi giao lại". Bằng chứng thật nằm trong DB và bộ đếm mock-llm.</p></div>
+    <div class="card"><h3>At-least-once + idempotent</h3><p class="sm">Không mất việc, và lần làm lặp vô hại. Nhìn từ ngoài như đúng một lần, trừ lời gọi ra ngoài (khoảng hở 3, Block 9 xử lý tiếp).</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 18. Bài học</b><p>Bốn điều nhóm rút ra trong lúc làm: công cụ đo cũng phải được kiểm chứng; now() trong transaction không phải giờ chạy lệnh; ack chỉ báo cho broker biết không cần giao lại chứ không chứng minh nghiệp vụ đúng; at-least-once cộng worker idempotent là công thức thực dụng, trừ các lời gọi ra ngoài.</p></div>
+</div>
+<div class="page" id="p19" data-title="Phần bổ sung: các lựa chọn của nhóm">
+<section class="slide cover" data-title="Phần bổ sung: các lựa chọn của nhóm" style="--pc:#5f4697">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="kick">Phần bổ sung của báo cáo</div>
+    <h1 style="font-size:52px;line-height:1.1;font-weight:800;letter-spacing:-.02em;max-width:22ch">Các lựa chọn của nhóm: chọn gì, không chọn gì, vì sao</h1>
+    <p class="muted" style="font-size:19px;margin-top:14px;max-width:62ch">Mỗi slide tiếp theo là một quyết định dẫn tới kết quả cuối cùng. Cột xanh: lý do chọn. Cột đỏ: phương án đã cân nhắc nhưng không chọn, kèm lý do. Cột vàng: đánh đổi nhóm chấp nhận và bằng chứng. Chi tiết trong REPORT.md mục 4.</p>
+    <div class="chips" style="margin-top:22px;max-width:1080px">
+      <span class="chip in">Queue + 202</span><span class="chip in">RabbitMQ</span><span class="chip in">Node.js + Express</span><span class="chip in">PostgreSQL</span><span class="chip in">amqplib + nối lại</span><span class="chip in">Điều kiện 202</span><span class="chip in">Ack sau commit</span><span class="chip in">Nhật ký lần xử lý</span><span class="chip in">Phân loại lỗi</span><span class="chip in">Retry 3 queue TTL</span><span class="chip in">Đếm lượt trong DB</span><span class="chip in">DLQ + replay</span><span class="chip in">Prefetch 1</span><span class="chip in">Kiểm tra version</span><span class="chip in">mock-llm</span><span class="chip in">Tắt process thật</span><span class="chip in">Docker Compose</span><span class="chip in">Kiểm thử + evidence</span><span class="chip in">OpenAPI + Swagger</span><span class="chip in">Logging + health</span>
+    </div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 19. Phần bổ sung: các lựa chọn của nhóm</b><p>Phần này bổ sung vào bộ slide thuyết trình theo yêu cầu nộp REPORT.html: giải thích các lựa chọn nhóm đã đưa ra cho kết quả cuối cùng. Có 20 lựa chọn, đi theo thứ tự từ kiến trúc tổng thể (vì sao dùng queue, broker nào, ngôn ngữ nào, cơ sở dữ liệu nào), qua từng cơ chế của bài (202, ack, retry, DLQ, thứ tự), tới cách kiểm thử, tài liệu API, logging và triển khai. Mỗi slide theo cùng một khung ba cột. Bản đầy đủ, có thêm vị trí trong code, nằm ở REPORT.md mục 4; bảng tóm tắt ở slide gần cuối.</p></div>
+</div>
+<div class="page" id="p20" data-title="Kết quả cuối cùng">
+<section class="slide" data-title="Kết quả cuối cùng" style="--pc:#2b7448">
+  <div class="kick">Báo cáo · Kết quả cuối cùng</div>
+  <h2 style="margin-bottom:12px">Kết quả cuối cùng, đo trên hệ thống chạy thật</h2>
+  <table style="font-size:13.5px">
+    <tr><th>Đại lượng</th><th>Bản đồng bộ (V0)</th><th>Bản nộp (V3)</th><th>Minh chứng</th></tr>
+    <tr><td>Client chờ mỗi yêu cầu (LLM giả 2 s)</td><td><span class="tag no">≈ 2.031 ms</span></td><td><span class="tag ok">≈ 12,9 ms, nhanh hơn ~157 lần</span></td><td><code>evidence/B0</code></td></tr>
+    <tr><td>11 tình huống B0, H0, H1, F1 – F8 đạt kết quả mong đợi của đề</td><td>—</td><td><b>11/11</b> · <b>109/109</b> phép kiểm</td><td><code>evidence/SUMMARY.md</code></td></tr>
+    <tr><td>Test tự động (unit + tích hợp trên stack thật)</td><td>—</td><td><b>21/21</b></td><td><code>evidence/test-output.txt</code></td></tr>
+    <tr><td>Worker sập trước khi gọi LLM / sau commit (F1, F5)</td><td>client lỗi, không biết việc đã xong chưa</td><td>không mất việc, không làm lặp; LLM 1 lần / 1 lần</td><td><code>F1</code>, <code>F5</code></td></tr>
+    <tr><td>LLM trả 429 / 503 (F2, F4)</td><td>client nhận lỗi</td><td>chờ 1,01 / 3,02 s rồi thành công; 503 kéo dài: chờ 1,02 / 3,05 / 9,02 s → DLQ → replay</td><td><code>F2</code>, <code>F4</code></td></tr>
+    <tr><td>Broker dừng (F6)</td><td>—</td><td>503 sau 11,4 ms; 5 message còn nguyên sau khi broker chạy lại</td><td><code>F6</code></td></tr>
+    <tr><td>Hai worker (H1, 20 job, LLM giả 1 s)</td><td>—</td><td>10,3 s, chia 10/10; lúc chạy 16 ready / 2 unacked</td><td><code>H1</code></td></tr>
+    <tr><td>Khoảng hở được ghi nhận, không che</td><td>—</td><td>F6: job QUEUED không có message · F8: LLM 2 lần</td><td><code>F6</code>, <code>F8</code></td></tr>
+    <tr><td>Tài liệu API khớp code</td><td>—</td><td>OpenAPI 3.1 + Swagger UI <code>/docs</code>; test khóa route và trường message</td><td><code>tests/unit/openapi.test.js</code></td></tr>
+  </table>
+  <p class="xs muted" style="margin-top:6px">Số liệu chèn tự động từ lần chạy <code>npm run evidence:all</code> ngày 18/11/2026. Các con số đếm (số lần gọi LLM, số bản tóm tắt, số message) giống nhau ở mọi lần chạy; số mili giây lệch nhẹ.</p>
+</section>
+<div class="rnote"><b>Giải thích · 20. Kết quả cuối cùng</b><p>Bảng trả lời câu hỏi "nhóm đạt được gì". Cột bên trái là bản đồng bộ V0 mà đề yêu cầu giữ lại để so sánh (route /v0/summaries); cột bên phải là bản nộp cuối cùng V3. Mọi con số trong bảng được script build-report đọc từ thư mục evidence lúc dựng REPORT.html, không gõ tay. Các con số đếm như số lần gọi LLM, số bản tóm tắt hay số message ở từng queue giống nhau ở mọi lần chạy; số mili giây thay đổi nhẹ tùy máy.</p></div>
+</div>
+<div class="page" id="p21" data-title="Đối chiếu yêu cầu nộp">
+<section class="slide" data-title="Đối chiếu yêu cầu nộp" style="--pc:#1f5f8b">
+  <div class="kick">Báo cáo · Yêu cầu nộp</div>
+  <h2>Đối chiếu yêu cầu nộp với gói bài</h2>
+  <table>
+    <tr><th>Yêu cầu</th><th>Đáp ứng ở đâu</th></tr>
+    <tr><td><b>Mã nguồn</b></td><td><code>services/</code> (api, worker, mock-llm), <code>shared/</code>, <code>db/</code>, <code>tests/</code>, <code>scripts/</code>, <code>docker-compose.yml</code>, <code>Dockerfile</code></td></tr>
+    <tr><td><b>Data</b></td><td><code>data/seed.sql</code> (9 video, V7 cho F7, V9 không có âm thanh) + <code>data/README.md</code>; dữ liệu đo được của 11 ca trong <code>evidence/</code></td></tr>
+    <tr><td><b>README.md hướng dẫn triển khai</b></td><td><code>README.md</code>: môi trường, triển khai 3 lệnh, cấu hình, dữ liệu, sử dụng, tái tạo evidence, API, sự cố thường gặp</td></tr>
+    <tr><td><b>REPORT.md: chọn X vì…, không chọn Y vì…</b></td><td><code>REPORT.md</code> §4: 20 lựa chọn, mỗi lựa chọn có <b>Nhóm chọn / Không chọn / Đánh đổi chấp nhận</b>; §5 bảng tóm tắt</td></tr>
+    <tr><td><b>REPORT.html: slide kèm giải thích</b></td><td>File này: 19 slide thuyết trình + phần bổ sung giải thích kết quả, 20 lựa chọn và giới hạn; mỗi slide có giải thích (nút <b>📖 Đọc tài liệu</b>)</td></tr>
+    <tr><td>Ví dụ của thầy: stack, tài liệu API, logging</td><td>Lựa chọn 3 (Node.js + Express), 19 (OpenAPI + Swagger UI), 20 (JSON Lines + correlation_id, không dựng ELK)</td></tr>
+    <tr><td>Yêu cầu bài thực hành (contract, V0 – V3, 11 ca, bằng chứng)</td><td><code>AUDIT.md</code>: từng yêu cầu ↔ code ↔ bằng chứng</td></tr>
+  </table>
+</section>
+<div class="rnote"><b>Giải thích · 21. Đối chiếu yêu cầu nộp</b><p>Slide này đối chiếu từng mục trong yêu cầu nộp của thầy với chỗ đáp ứng trong gói bài. Ba ví dụ thầy nêu trong đề (chọn stack, chọn công cụ tài liệu API như Swagger, chọn giải pháp logging như ELK) đều có slide riêng trong phần bổ sung. Phần đối chiếu chi tiết với yêu cầu của bài thực hành (contract API, bốn phiên bản, 11 tình huống, bằng chứng) nằm trong AUDIT.md.</p></div>
+</div>
+<div class="page" id="p22" data-title="Lựa chọn 1: queue + 202">
+<section class="slide choice" data-title="Lựa chọn 1: queue + 202" style="--pc:#1f5f8b">
+  <div class="kick">Lựa chọn 1/20 · Cách xử lý yêu cầu</div>
+  <h2>Giao việc qua queue, trả 202 + status_url, client hỏi lại</h2>
+  <p class="lead">Thời gian chờ của client không còn phụ thuộc thời gian xử lý: B0 đo được ≈ 2.031 ms (đồng bộ) so với ≈ 12,9 ms (queue)</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Việc tóm tắt dài và không đoán trước: client không còn timeout giữa chừng rồi gửi lại, tính tiền LLM hai lần</li>
+      <li>Worker có thể đang tắt: message nằm chờ trong queue</li>
+      <li>Lỗi tạm thời được thử lại phía sau, client không phải chờ</li>
+      <li>Điều tiết được tốc độ gọi nhà cung cấp LLM bằng số worker và prefetch</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Xử lý đồng bộ</b> (giữ ở <code>/v0</code> để đo): client giữ kết nối suốt thời gian gọi LLM</li>
+      <li><b>RPC qua broker</b> (<code>reply_to</code>, <code>correlation_id</code>): client vẫn chờ; API khởi động lại là mất danh sách chờ trong RAM</li>
+      <li><b>Webhook / WebSocket / SSE</b> báo kết quả: thêm hạ tầng, thông báo vẫn có thể thất lạc; vẫn cần API trạng thái làm nguồn sự thật</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Client phải hiểu thêm trạng thái <code>QUEUED</code> và tự hỏi lại. Hệ thống có thêm broker và các khoảng hở ghi hai nơi.</p><p><b>Bằng chứng:</b> B0, H0 (hỏi ngay sau 202 vẫn QUEUED).</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 22. Lựa chọn 1: queue + 202</b><p>Đây là quyết định nền tảng. Bản đồng bộ bắt client chờ bằng đúng thời gian gọi LLM; với video thật cỡ 2 phút, client sẽ timeout rồi gửi lại, và LLM bị gọi hai lần. RPC qua broker như đã học ở môn Kiến trúc phần mềm vẫn bắt client chờ, và nếu API khởi động lại giữa chừng thì kết quả về mà không còn ai nhận. Cách giao việc cho worker chỉ cần chắc chắn yêu cầu đã được lưu an toàn rồi trả 202 kèm status_url. Đổi lại client phải polling và hệ thống có thêm trạng thái QUEUED.</p></div>
+</div>
+<div class="page" id="p23" data-title="Lựa chọn 2: RabbitMQ">
+<section class="slide choice" data-title="Lựa chọn 2: RabbitMQ" style="--pc:#1c6f69">
+  <div class="kick">Lựa chọn 2/20 · Message broker</div>
+  <h2>RabbitMQ 4.1, classic queue durable</h2>
+  <p class="lead">Có sẵn đúng các khái niệm của bài: publisher confirm, ack từng message, cờ redelivered, TTL + dead-letter exchange</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Khớp một-một với contract của đề: không phải nộp bảng đối chiếu ack, giao lại, retry, DLQ</li>
+      <li>Worker chết là broker tự giao lại message chưa ack, kèm cờ <code>redelivered</code></li>
+      <li>TTL + dead-letter exchange làm retry có hẹn giờ mà không cần plugin</li>
+      <li>Giao diện quản trị để demo; <code>rabbitmqctl</code> để đếm ready / unacked chính xác</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Kafka</b>: commit offset theo partition, không ack từng message; retry, DLQ phải tự dựng; phải nộp bảng đối chiếu</li>
+      <li><b>Amazon SQS</b>: cần tài khoản AWS, không chạy được hoàn toàn trên loopback</li>
+      <li><b>Redis + BullMQ</b>: độ bền phụ thuộc cấu hình lưu đĩa của Redis; khái niệm khác bài giảng</li>
+      <li><b>Quorum queue</b>: 1 node không bền hơn; có delivery limit riêng chồng lên bộ đếm của nhóm</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Chạy một node, không có HA. Không có transaction chung với PostgreSQL nên còn khoảng hở dual-write (Block 9).</p><p><b>Bằng chứng:</b> F6 (5 message còn sau khi broker khởi động lại).</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 23. Lựa chọn 2: RabbitMQ</b><p>Tiêu chí chọn broker là thể hiện được trực tiếp các cơ chế bài yêu cầu chứng minh. RabbitMQ có sẵn tất cả, nên mỗi quy tắc trong đề ánh xạ thẳng vào một tính năng của broker. Kafka phù hợp cho luồng sự kiện lớn cần đọc lại, nhưng mô hình offset theo partition khác hẳn ack từng message, và đề yêu cầu nộp thêm bảng đối chiếu nếu dùng broker khác. Nhóm dùng classic queue vì chạy một node; quorum queue từ bản 4.0 có giới hạn số lần giao mặc định, sẽ tự bỏ message theo bộ đếm riêng của broker.</p></div>
+</div>
+<div class="page" id="p24" data-title="Lựa chọn 3: Node.js + Express">
+<section class="slide choice" data-title="Lựa chọn 3: Node.js + Express" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 3/20 · Ngôn ngữ và framework</div>
+  <h2>Node.js 22 + Express 5, JavaScript ESM</h2>
+  <p class="lead">Một ngôn ngữ cho API, worker, mock-llm và test; thấy rõ từng bước ack, confirm, retry trong code</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Cùng hệ sinh thái các block trước; dùng chung <code>shared/</code> (topology, lỗi, DB) giữa mọi service</li>
+      <li><code>amqplib</code> có ConfirmChannel; <code>fetch</code> + <code>AbortSignal.timeout</code> có sẵn cho timeout gọi LLM</li>
+      <li>Express 5 tự chuyển lỗi của handler async sang error handler</li>
+      <li>Process khởi động khoảng 0,3 s: kill/start trong demo phản ánh đúng logic phục hồi</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Spring Boot + Spring AMQP</b>: listener container tự ack khi <code>@RabbitListener</code> trả về, tự requeue khi lỗi: che cơ chế cần trình bày; JVM khởi động chậm</li>
+      <li><b>NestJS microservices</b>: transport RMQ ẩn ack sau decorator</li>
+      <li><b>Python + Celery</b>: Celery tự quản ack (<code>acks_late</code>) và retry; nhóm không chứng minh được cơ chế của chính mình</li>
+      <li><b>TypeScript</b>: thêm bước build, không đổi thiết kế</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Không có kiểm kiểu tĩnh. Bù bằng unit test (phân loại lỗi, topology, OpenAPI) và test tích hợp trên stack thật.</p><p><b>Bằng chứng:</b> 21/21 test đạt.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 24. Lựa chọn 3: Node.js + Express</b><p>Tiêu chí quan trọng nhất ở bài này là nhìn thấy cơ chế. Các framework lớn như Spring AMQP hay Celery tự quản việc ack và thử lại; dùng chúng thì nhóm chỉ đang cấu hình chứ không chứng minh được thứ tự commit rồi mới ack, hay khoảng chờ 1, 3, 9 giây. Với amqplib, mỗi lệnh ack, nack, publish có confirm đều nằm rõ trong services/worker/index.js. Node khởi động gần như tức thì nên khi kill rồi start worker, thời gian đo được phản ánh đúng logic chứ không bị thời gian khởi động che.</p></div>
+</div>
+<div class="page" id="p25" data-title="Lựa chọn 4: PostgreSQL">
+<section class="slide choice" data-title="Lựa chọn 4: PostgreSQL" style="--pc:#1c6f69">
+  <div class="kick">Lựa chọn 4/20 · Cơ sở dữ liệu</div>
+  <h2>PostgreSQL 17</h2>
+  <p class="lead">Nơi chứa sự thật nghiệp vụ (job, bản tóm tắt) và nhật ký từng lần xử lý</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Transaction cho bước 6: bản tóm tắt + job DONE + version + lần xử lý trong một lần commit</li>
+      <li>Ràng buộc chặn làm lặp: <code>UNIQUE(job_id)</code>, <code>UNIQUE(video_id, version)</code>, <code>UNIQUE(message_id, attempt_no)</code></li>
+      <li><code>pg_advisory_xact_lock</code> đánh số lần xử lý tuần tự theo message</li>
+      <li>Mã lỗi chuẩn (<code>23505</code>, <code>40P01</code>, <code>40001</code>) để phân loại; <code>clock_timestamp()</code> đo khoảng chờ</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>MySQL</b>: dùng được, nhưng không có khóa advisory gắn với transaction tiện như Postgres</li>
+      <li><b>SQLite</b>: một file, ba container cùng ghi đồng thời qua mạng không phù hợp</li>
+      <li><b>MongoDB</b>: transaction nhiều document và ràng buộc UNIQUE ghép phức tạp hơn cho đúng việc cần</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Thêm một container. Không có transaction chung với broker: đây là gốc của ba khoảng hở.</p><p><b>Bằng chứng:</b> F5 (UNIQUE + trạng thái chặn bản tóm tắt thứ hai).</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 25. Lựa chọn 4: PostgreSQL</b><p>Cơ sở dữ liệu là nơi worker kiểm tra "việc đã xong chưa" và là nơi chặn làm lặp ở lớp cuối cùng bằng ràng buộc UNIQUE. PostgreSQL có đủ các thứ đó cùng mã lỗi chuẩn: lỗi 23505 là vi phạm UNIQUE, được worker hiểu là DUPLICATE chứ không phải lỗi; 40P01 là deadlock, được hiểu là lỗi tạm thời. Nhóm dùng clock_timestamp() cho mọi mốc thời gian vì now() trả về giờ bắt đầu transaction, sẽ làm sai phép đo khoảng chờ retry.</p></div>
+</div>
+<div class="page" id="p26" data-title="Lựa chọn 5: amqplib + kết nối lại">
+<section class="slide choice" data-title="Lựa chọn 5: amqplib + kết nối lại" style="--pc:#1f5f8b">
+  <div class="kick">Lựa chọn 5/20 · Thư viện AMQP</div>
+  <h2>amqplib + lớp kết nối lại tự viết, không đệm message</h2>
+  <p class="lead">Mất kết nối broker thì API trả 503 ngay; nối lại nền 1 → 2 → 4 … tối đa 10 s, khai báo lại topology</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li><code>amqplib</code>: client AMQP 0-9-1 phổ biến của Node, có ConfirmChannel</li>
+      <li>amqplib không tự nối lại; lớp <code>Broker</code> (khoảng 100 dòng) lo việc đó cho cả API và worker</li>
+      <li>Worker nối lại thì gọi lại <code>prefetch</code> rồi <code>consume</code></li>
+      <li>Không có kết nối → <code>ready = false</code> → 503 ngay, không treo</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>amqp-connection-manager</b>: mặc định giữ message trong RAM khi mất kết nối rồi gửi sau, API sẽ "hứa" dựa trên RAM</li>
+      <li><b>rascal</b>: cấu hình lớn, ẩn cơ chế ack/confirm sau lớp trừu tượng</li>
+      <li><b>Không nối lại</b>: sau khi broker khởi động lại (F6), API và worker chết hẳn</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Tự bảo trì đoạn code kết nối.</p><p><b>Bằng chứng:</b> F6: 503 sau 11,4 ms khi broker dừng; <code>/health</code> báo broker ok trở lại, API tự nối lại.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 26. Lựa chọn 5: amqplib + kết nối lại</b><p>Ca F6 kiểm đúng chỗ này: broker dừng thì API phải từ chối ngay chứ không được hứa. Thư viện amqp-connection-manager rất tiện, nhưng hành vi mặc định là xếp message vào hàng chờ trong RAM khi mất kết nối rồi gửi sau; như vậy API trả 202 trong khi message chưa hề tới broker, trái quy tắc 1, và đề còn dặn không được che khoảng hở bằng cách thử lại trong RAM. Lớp Broker của nhóm không xếp hàng: không có kết nối là ném lỗi, API trả 503.</p></div>
+</div>
+<div class="page" id="p27" data-title="Lựa chọn 6: điều kiện trả 202">
+<section class="slide choice" data-title="Lựa chọn 6: điều kiện trả 202" style="--pc:#1f5f8b">
+  <div class="kick">Lựa chọn 6/20 · Phần A · Quy tắc 1</div>
+  <h2>Ghi job → publish persistent → chờ confirm ≤ 5 s → 202</h2>
+  <p class="lead">Ba điều kiện cùng lúc: queue durable, message persistent, publisher confirm. Thiếu một là 202 có thể sai</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>202 là lời hứa: chỉ trả khi message đã nằm trên đĩa của broker</li>
+      <li>Ghi job trước để client có <code>job_id</code> và hỏi trạng thái được ngay</li>
+      <li>Version cấp trong cùng transaction (<code>UPDATE … RETURNING</code>): hai request đồng thời không trùng version</li>
+      <li>Publish lỗi → 503 kèm <code>job_id</code>, job vẫn QUEUED: khoảng hở 1 nhìn thấy được</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Publish trước, ghi job sau</b>: worker có thể nhận message của job chưa tồn tại</li>
+      <li><b>Không chờ confirm</b>: broker sập trước khi ghi đĩa thì mất message dù client đã nhận 202</li>
+      <li><b>Xóa job hoặc thử lại trong RAM khi publish lỗi</b>: che khoảng hở mà F6 yêu cầu ghi nhận</li>
+      <li><b>Transactional outbox</b>: đúng hướng nhưng là nội dung Block 9</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>202 chậm thêm vài mili giây để chờ confirm (H0: 17,8 ms). Khoảng hở 1 vẫn còn và được ghi nhận.</p><p><b>Bằng chứng:</b> H0, F6.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 27. Lựa chọn 6: điều kiện trả 202</b><p>Thứ tự ghi job rồi mới publish là lựa chọn có chủ đích. Nếu ngược lại, worker có thể nhận message của một job chưa có trong DB. Với thứ tự này, trường hợp xấu nhất là job nằm ở QUEUED mà không có message: vẫn là lỗi, nhưng nhìn thấy được trong DB, đó chính là khoảng hở 1 mà F6 yêu cầu chỉ ra. Nhóm không xóa job lỗi và không thử publish lại trong RAM, vì như vậy là che khoảng hở. Cách xử lý triệt để là transactional outbox, nội dung của Block 9.</p></div>
+</div>
+<div class="page" id="p28" data-title="Lựa chọn 7: ack sau commit">
+<section class="slide choice" data-title="Lựa chọn 7: ack sau commit" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 7/20 · Phần B · Quy tắc 2, 3</div>
+  <h2>Ack sau commit, worker không làm lặp (at-least-once + idempotent)</h2>
+  <p class="lead">Quyết định "đã xong chưa" bằng trạng thái job trong DB, chặn lần cuối bằng ràng buộc UNIQUE</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Auto-ack làm mất việc trong im lặng; ack sau commit thì việc được giao lại: nhìn thấy được, chặn được</li>
+      <li>Job không còn QUEUED → ghi DUPLICATE, ack, không gọi LLM</li>
+      <li>Lớp chặn cuối: <code>UPDATE … WHERE status='QUEUED'</code> và <code>UNIQUE(job_id)</code>; vi phạm (23505) cũng là DUPLICATE</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Auto-ack / ack trước commit</b>: F1 sẽ mất việc, job kẹt QUEUED mãi</li>
+      <li><b>Dựa vào cờ redelivered</b>: F1 và F5 cùng có cờ nhưng một bên phải làm lại, một bên phải bỏ qua</li>
+      <li><b>Bảng / Redis chống trùng riêng</b>: trùng chức năng với <code>jobs.status</code>, thêm chỗ lệch</li>
+      <li><b>Tin "exactly-once"</b>: không có cho lời gọi ra ngoài</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Khoảng hở 3: sập sau khi gọi LLM, trước commit thì LLM bị gọi lại (F8: 2 lần).</p><p><b>Bằng chứng:</b> F1 (LLM 1), F5 (DUPLICATE, LLM 1), F8.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 28. Lựa chọn 7: ack sau commit</b><p>Đây là đánh đổi trung tâm của phần B. Ack trước thì nhanh nhưng mất việc khi worker sập, và không ai biết; ack sau commit thì không mất việc nhưng một message có thể đến nhiều lần. Nhóm chọn vế sau và làm worker idempotent. Hai ca F1 và F5 cho thấy vì sao không dùng cờ redelivered: ở cả hai ca message giao lại đều mang cờ đó, nhưng F1 phải làm lại từ đầu còn F5 phải bỏ qua. Chỉ trạng thái job trong DB phân biệt được.</p></div>
+</div>
+<div class="page" id="p29" data-title="Lựa chọn 8: nhật ký lần xử lý">
+<section class="slide choice" data-title="Lựa chọn 8: nhật ký lần xử lý" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 8/20 · Bảng processing_attempts</div>
+  <h2>Mở lần xử lý bằng transaction riêng; lần dở bị đánh dấu CRASHED</h2>
+  <p class="lead">Một bảng vừa là nhật ký nghiệp vụ, vừa là nguồn đếm lượt, vừa là nơi đo khoảng chờ retry</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Commit ngay khi nhận message: worker chết vẫn còn dấu vết (<code>outcome IS NULL</code>)</li>
+      <li>Message giao lại thấy lần dở → đánh dấu <code>CRASHED</code>; process đã chết thì không tự ghi được</li>
+      <li><code>pg_advisory_xact_lock</code> + <code>UNIQUE(message_id, attempt_no)</code>: hai worker không trùng số thứ tự</li>
+      <li>Có đủ cột đề yêu cầu: lần thứ mấy, worker, giao lại, giờ, kết quả, loại lỗi</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Gộp vào transaction bước 6</b>: worker sập thì không còn gì để đánh dấu CRASHED</li>
+      <li><b>Chỉ ghi log ra stdout</b>: không truy vấn được, mất khi xóa container</li>
+      <li><b>Ghi CRASHED trong handler tắt</b>: SIGKILL không chạy handler nào</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Thêm hai câu SQL cho mỗi message.</p><p><b>Bằng chứng:</b> F1, F8: [CRASHED, SUCCEEDED]; F5: [SUCCEEDED, DUPLICATE]; <code>GET /summaries/:id/attempts</code>.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 29. Lựa chọn 8: nhật ký lần xử lý</b><p>Đề yêu cầu năm kết quả cho mỗi lần xử lý, trong đó có CRASHED. Một process bị kill thì không thể tự ghi chữ CRASHED, nên nhóm mở dòng lần xử lý bằng một transaction riêng và commit ngay khi nhận message. Khi message được giao lại, worker mới thấy dòng còn dở và đánh dấu nó. Cùng bảng này được dùng để đếm lượt theo quy tắc 5 và để đo khoảng chờ thật giữa các lần thử ở F2, F4.</p></div>
+</div>
+<div class="page" id="p30" data-title="Lựa chọn 9: phân loại lỗi">
+<section class="slide choice" data-title="Lựa chọn 9: phân loại lỗi" style="--pc:#8f620f">
+  <div class="kick">Lựa chọn 9/20 · Phần C · V2</div>
+  <h2>Phân loại lỗi theo mã, không theo nội dung thông báo</h2>
+  <p class="lead">Tạm thời: 429, 502, 503, 504, timeout, lỗi mạng, deadlock, lỗi lạ. Vĩnh viễn: NO_AUDIO, message hỏng, job không tồn tại, 400/422</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Đề yêu cầu: mã HTTP, SQLSTATE, errno ổn định; câu thông báo đổi theo phiên bản thư viện</li>
+      <li>Các lớp lỗi trong <code>shared/errors.js</code>, một hàm <code>classify()</code> dùng chung</li>
+      <li>Nhận lại message của job đã DONE không phải lỗi: DUPLICATE rồi ack</li>
+      <li>Unit test: cùng câu thông báo, khác mã → khác loại</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Dò chữ trong thông báo lỗi</b>: vỡ khi thư viện đổi câu chữ</li>
+      <li><b>Retry mọi lỗi</b>: V9 sẽ bị thử 4 lần vô ích, chậm vào DLQ</li>
+      <li><b>DLQ mọi lỗi</b>: một lần 429 thoáng qua thành việc của người vận hành</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Lỗi không nhận ra được coi là tạm thời: tối đa 4 lần rồi vào DLQ, sửa bug xong thì replay.</p><p><b>Bằng chứng:</b> F3 (1 lần PERMANENT, LLM 0), F2, <code>tests/unit/errors.test.js</code>.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 30. Lựa chọn 9: phân loại lỗi</b><p>Phân loại quyết định đường đi của message: tạm thời thì chờ rồi thử lại, vĩnh viễn thì vào DLQ ngay. Nhóm phân loại theo mã vì câu thông báo không ổn định. Trường hợp lỗi chưa từng gặp được coi là tạm thời, vì đã có trần 4 lần nên cùng lắm nó cũng vào DLQ với đủ thông tin để người vận hành xem, sửa và replay. Unit test errors.test.js kiểm từng nhóm mã và cả trường hợp cùng câu thông báo nhưng khác mã.</p></div>
+</div>
+<div class="page" id="p31" data-title="Lựa chọn 10: retry 3 queue TTL">
+<section class="slide choice" data-title="Lựa chọn 10: retry 3 queue TTL" style="--pc:#8f620f">
+  <div class="kick">Lựa chọn 10/20 · Phần C · Quy tắc 4</div>
+  <h2>Retry có hẹn giờ: ba queue TTL cố định + dead-letter về queue chính</h2>
+  <p class="lead"><code>summaries.retry.1s</code>, <code>.3s</code>, <code>.9s</code>; không worker nào đọc; hết TTL broker tự chuyển về <code>summaries</code></p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Dùng tính năng có sẵn của RabbitMQ, không cần plugin</li>
+      <li>TTL cố định theo queue: thứ tự hết hạn đúng thứ tự vào, không chặn đầu hàng</li>
+      <li>Ghi DB → publish bản sao (confirm) → ack bản gốc: việc không bao giờ mất</li>
+      <li>Khoảng chờ đo được: F2 1,01 / 3,02 s; F4 1,02 / 3,05 / 9,02 s</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b><code>nack(requeue=true)</code></b>: message quay lại ngay, gọi dồn vào nhà cung cấp đang trả 429</li>
+      <li><b>Một queue, TTL theo từng message</b>: RabbitMQ chỉ loại message ở đầu queue, message chờ 9 s chặn message chờ 1 s</li>
+      <li><b>Plugin delayed-message-exchange</b>: không có sẵn trong image chuẩn, phải cài thêm</li>
+      <li><b><code>setTimeout</code> trong worker</b>: giữ message unacked, chiếm prefetch, worker sập là mất hẹn</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Ba queue thay cho một tên <code>summaries.retry</code> của đề (ghi rõ trong tài liệu). Khe nhỏ: sập giữa publish bản sao và ack → hai bản, bị chặn bởi lựa chọn 7.</p><p><b>Bằng chứng:</b> F2, F4.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 31. Lựa chọn 10: retry 3 queue TTL</b><p>RabbitMQ không có lệnh giao lại sau N giây; ghép TTL với dead-letter exchange là cách chuẩn. Điểm tinh tế là TTL theo từng message trong một queue chung: broker chỉ loại message hết hạn khi nó lên đầu queue, nên một message chờ 9 giây đứng đầu sẽ giữ chân message chờ 1 giây phía sau. Ba queue với TTL cố định tránh được việc này. Khoảng chờ đo từ bảng processing_attempts khớp policy với sai lệch vài phần trăm giây.</p></div>
+</div>
+<div class="page" id="p32" data-title="Lựa chọn 11: đếm lượt trong DB">
+<section class="slide choice" data-title="Lựa chọn 11: đếm lượt trong DB" style="--pc:#8f620f">
+  <div class="kick">Lựa chọn 11/20 · Phần C · Quy tắc 5</div>
+  <h2>Đếm lượt trong DB; tối đa 4 lần tính từ lần replay gần nhất</h2>
+  <p class="lead">Số thứ tự lần xử lý đánh liên tục theo message_id; lần CRASHED cũng tính vào lượt</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Bộ đếm trong RAM về 0 khi worker sập: message làm sập worker sẽ bị giao lại mãi</li>
+      <li>Tính cả CRASHED: đủ 4 lần thì chuyển thẳng DLQ với lý do <code>ATTEMPTS_EXHAUSTED</code></li>
+      <li>Đề vừa yêu cầu "tối đa 4" vừa yêu cầu replay chạy được (F4 cần lần 5): trần tính từ lần replay gần nhất</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Biến đếm trong RAM</b>: mất khi worker khởi động lại</li>
+      <li><b>Đếm bằng header <code>x-death</code> / tự gắn header</b>: mất khi worker sập trước lúc republish; không thấy được trong DB</li>
+      <li><b><code>x-delivery-count</code> của quorum queue</b>: chỉ đếm lần giao lại, không đếm retry qua TTL</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Thêm một truy vấn đếm mỗi lần nhận message. Cách hiểu trần 4 lần ghi rõ trong REPORT.md.</p><p><b>Bằng chứng:</b> F4: lần 1–4 TRANSIENT, lần 5 (sau replay) SUCCEEDED, cùng message_id; LLM 5 lần.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 32. Lựa chọn 11: đếm lượt trong DB</b><p>Đề để ngỏ một mâu thuẫn: tối đa 4 lần, nhưng F4 yêu cầu sau khi replay thì job phải DONE, tức có lần thứ 5. Nhóm chọn cách hiểu tối đa 4 lần kể từ lần replay gần nhất, còn số thứ tự lần xử lý vẫn đánh liên tục để lịch sử của một message đọc liền một mạch. Mỗi lần replay được ghi vào bảng replays, và truy vấn đếm lượt chỉ đếm các lần bắt đầu sau lần replay mới nhất.</p></div>
+</div>
+<div class="page" id="p33" data-title="Lựa chọn 12: DLQ + replay">
+<section class="slide choice" data-title="Lựa chọn 12: DLQ + replay" style="--pc:#b0382e">
+  <div class="kick">Lựa chọn 12/20 · Phần C · Quy tắc 6, 7</div>
+  <h2>DLQ kèm header lỗi; replay đúng một message, giữ nguyên message_id</h2>
+  <p class="lead">Lỗi vĩnh viễn hoặc hết lượt: DB (DEAD_LETTERED) → publish DLQ có confirm → ack. Replay: <code>POST /admin/dlq/:message_id/replay</code></p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Header: loại lỗi, mã, chi tiết, số lần, lý do, <code>correlation_id</code>, worker, thời điểm</li>
+      <li>Thứ tự DB trước, DLQ sau đúng như bài giảng mô tả khoảng hở 2</li>
+      <li>Replay: lấy từng message (giữ chưa ack) đến đúng id → job QUEUED + ghi <code>replays</code> → publish có confirm → ack; trả lại các message khác</li>
+      <li>Giữ message_id: lịch sử một mạch, đếm lượt đúng</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>"Move messages" / shovel trên giao diện quản trị</b>: không cập nhật job, không ghi replays, không chọn được từng message</li>
+      <li><b>Replay bằng message mới</b>: lịch sử tách đôi, đếm lượt lại từ đầu</li>
+      <li><b>Bỏ message lỗi vĩnh viễn</b>: mất dấu, không sửa rồi chạy lại được</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Replay quét DLQ tuyến tính (DLQ nhỏ, chấp nhận). Khoảng hở 2 còn.</p><p><b>Bằng chứng:</b> F3 (header DLQ), F4 (replay, DLQ trống, replays 1 dòng).</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 33. Lựa chọn 12: DLQ + replay</b><p>RabbitMQ không có lệnh lấy một message theo id. Nhóm mở một channel riêng, lấy lần lượt từng message trong DLQ và giữ chúng ở trạng thái chưa ack cho tới khi gặp đúng message_id; message cần replay được publish lại vào queue chính với nguyên message_id và chỉ ack sau khi broker xác nhận, các message còn lại được trả về DLQ. Như vậy không message nào bị mất kể cả khi API sập giữa chừng.</p></div>
+</div>
+<div class="page" id="p34" data-title="Lựa chọn 13: prefetch 1">
+<section class="slide choice" data-title="Lựa chọn 13: prefetch 1" style="--pc:#2b7448">
+  <div class="kick">Lựa chọn 13/20 · Phần D · Competing consumers</div>
+  <h2>Hai worker cùng đọc một queue, prefetch = 1</h2>
+  <p class="lead">Mỗi worker giữ tối đa một message chưa ack; broker chia việc cho worker nào rảnh</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Việc dài và tốn tiền: chia đều quan trọng hơn vài mili giây chờ broker giao message kế tiếp</li>
+      <li>H1: chia 10/10, xong sau 10,3 s (một worker cần ít nhất 20 s)</li>
+      <li>Lúc đang chạy: 16 ready / 2 unacked</li>
+      <li>Worker sập chỉ làm 1 message bị giao lại</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Prefetch lớn</b>: worker kết nối trước ôm hết việc, worker sau ngồi không; sập là nhiều message bị giao lại</li>
+      <li><b>Không giới hạn prefetch</b>: broker đẩy cả queue vào một worker</li>
+      <li><b>Một worker</b>: chậm gấp đôi, không chứng minh được competing consumers</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Worker phải chờ broker giao message kế tiếp sau mỗi ack; không đáng kể so với vài giây đến vài phút mỗi việc. Giá trị ghi ở <code>docs/CONFIG.md</code>.</p><p><b>Bằng chứng:</b> H1.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 34. Lựa chọn 13: prefetch 1</b><p>Đề yêu cầu ghi giá trị prefetch nhóm chọn vào bảng cấu hình. Prefetch lớn chỉ có lợi khi mỗi việc rất ngắn và rất nhiều. Ở bài này mỗi việc là một lời gọi LLM dài và tốn tiền, nên nhóm ưu tiên chia đều và giảm số message bị giao lại khi worker sập. Snapshot chụp ngay sau khi gửi 20 yêu cầu ở H1 cho thấy đúng 2 message unacked, mỗi worker một cái.</p></div>
+</div>
+<div class="page" id="p35" data-title="Lựa chọn 14: kiểm tra version">
+<section class="slide choice" data-title="Lựa chọn 14: kiểm tra version" style="--pc:#2b7448">
+  <div class="kick">Lựa chọn 14/20 · Phần D · Quy tắc 8</div>
+  <h2>Giữ thứ tự theo video bằng kiểm tra version</h2>
+  <p class="lead"><code>UPDATE videos SET current_version=$v … WHERE id=$vid AND current_version &lt; $v</code></p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Bài giảng (slide V1) và ca F7 chỉ định cách này</li>
+      <li>Hai worker vẫn chạy song song cho cùng một video</li>
+      <li>Version cấp trong transaction tạo job; <code>UNIQUE(video_id, version)</code> làm lớp chặn cuối</li>
+      <li>F7: version 1 commit sau version 2, bản hiện tại vẫn là version 2</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Cùng key thì một worker</b> (chia queue theo hash, consistent-hash exchange): thêm topology, mất cân bằng tải</li>
+      <li><b>Chỉ chạy một worker</b>: hết song song</li>
+      <li><b>Kafka partition theo key</b>: phải đổi broker</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Yêu cầu cũ vẫn tốn một lời gọi LLM dù kết quả không thành bản hiện tại.</p><p><b>Bằng chứng:</b> F7: <code>GET /videos/V7/summary</code> trả version 2, khớp truy vấn "version lớn nhất đã DONE".</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 35. Lựa chọn 14: kiểm tra version</b><p>Queue giao đúng thứ tự, nhưng worker nào xử lý nhanh hơn thì commit trước, và retry cũng có thể làm message cũ đến sau. Có hai cách giữ đúng: dồn mọi message cùng video về một worker, hoặc chỉ cho bản mới hơn ghi đè. Nhóm chọn cách thứ hai vì giữ được song song và không cần thêm topology. Test F7 còn đối chiếu kết quả của con trỏ bản hiện tại với truy vấn trực tiếp "version lớn nhất đã DONE".</p></div>
+</div>
+<div class="page" id="p36" data-title="Lựa chọn 15: mock-llm">
+<section class="slide choice" data-title="Lựa chọn 15: mock-llm" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 15/20 · LLM giả</div>
+  <h2>mock-llm là một service HTTP riêng, lỗi giả nằm ngoài worker</h2>
+  <p class="lead">Độ trễ chỉnh được; luật lỗi 429 N lần, 503 kéo dài, timeout khớp theo video / version / job; đếm mọi lời gọi</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Đề cấm gọi LLM thật, không cần API key</li>
+      <li>Worker gọi mock-llm qua mạng y như gọi nhà cung cấp thật: không có nhánh code "nếu đang test"</li>
+      <li>Đếm cả lời gọi bị lỗi: F2 ra 3, F4 ra 4 rồi 5</li>
+      <li>Luật khớp theo video/version: test cài lỗi trước khi biết <code>job_id</code> (F7)</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Stub trong process</b> (nock, thay <code>fetch</code>): không qua mạng thật, worker phải biết đang test</li>
+      <li><b>LLM thật</b>: đề cấm; tốn tiền, không lặp lại được kết quả</li>
+      <li><b>WireMock / MockServer</b>: cấu hình JSON dài, khó đếm lời gọi theo job</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Bộ đếm nằm trong RAM của mock-llm (reset ở đầu mỗi ca, chấp nhận được). Đặc tả: <code>docs/openapi-mock-llm.yaml</code>.</p><p><b>Bằng chứng:</b> F2, F4, F7, F8.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 36. Lựa chọn 15: mock-llm</b><p>Bộ đếm của mock-llm là bằng chứng quan trọng nhất ở F5 và F8: nó cho biết LLM có bị gọi lặp hay không. Vì lỗi giả nằm ở mock-llm, đường gọi LLM trong worker giống hệt khi chạy với nhà cung cấp thật; worker không biết mình đang bị test. Luật lỗi khớp theo video và version giúp test F7 cài trước độ trễ khác nhau cho version 1 và version 2.</p></div>
+</div>
+<div class="page" id="p37" data-title="Lựa chọn 16: tắt process thật">
+<section class="slide choice" data-title="Lựa chọn 16: tắt process thật" style="--pc:#b0382e">
+  <div class="kick">Lựa chọn 16/20 · V3 · F1, F5, F8</div>
+  <h2>Marker dừng chờ, rồi <code style="font-size:.8em">docker compose kill</code> từ bên ngoài</h2>
+  <p class="lead"><code>PAUSE_AT=&lt;marker&gt;</code>: lần xử lý đầu tới marker thì in log <code>MARKER_REACHED</code> và đứng chờ; script thấy log thì kill</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>SIGKILL: process chết ngay, không chạy catch hay finally nào, giống mất điện</li>
+      <li>Kết nối đứt, chính broker đưa message về ready: đi đúng đường code của sự cố thật</li>
+      <li>Lệnh tắt, lệnh bật và thời điểm do script chạy nên được ghi vào evidence</li>
+      <li>Chỉ dừng ở lần đầu: bật lại cùng cấu hình thì lần giao lại chạy thẳng</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Ném exception tại marker</b>: đề nói không giống process bị tắt; code vẫn bắt được lỗi</li>
+      <li><b><code>process.exit()</code> trong code</b>: vẫn là code tự quyết, chạy exit handler</li>
+      <li><b>Worker tự gửi SIGKILL cho mình</b>: là tắt thật nhưng không có lệnh tắt từ ngoài để ghi</li>
+      <li><b><code>docker compose stop</code></b>: SIGTERM, worker tắt êm</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Script phải đọc log container. Trong ca kill, tạm dừng W2 để message chắc chắn tới W1.</p><p><b>Bằng chứng:</b> F1, F5, F8: mục "Lệnh đã chạy" trong <code>evidence/&lt;ca&gt;/latest.md</code>.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 37. Lựa chọn 16: tắt process thật</b><p>Exception và process bị tắt đi qua hai đường code khác nhau: exception vẫn được bắt, worker còn sống, còn tự ghi kết quả và tự quyết định retry; process bị kill thì không chạy được dòng nào nữa, kết nối TCP đứt và broker là bên đưa message về ready. Đề yêu cầu chứng minh đường thứ hai. Marker chỉ dừng ở lần xử lý đầu tiên nên chạy lại worker với nguyên cấu hình là đủ, không cần đổi biến môi trường giữa chừng.</p></div>
+</div>
+<div class="page" id="p38" data-title="Lựa chọn 17: Docker Compose">
+<section class="slide choice" data-title="Lựa chọn 17: Docker Compose" style="--pc:#1c6f69">
+  <div class="kick">Lựa chọn 17/20 · Triển khai</div>
+  <h2>Docker Compose: 6 service, một lệnh, cổng chỉ mở trên 127.0.0.1</h2>
+  <p class="lead"><code>npm run up</code> = <code>docker compose up -d --build --wait</code>; một image Node dùng chung cho api, worker, mock-llm</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Máy nào có Docker cũng chạy giống nhau; không cài RabbitMQ, Postgres lên máy</li>
+      <li>Cổng dạng <code>127.0.0.1:port</code>: đúng ràng buộc chỉ mở loopback</li>
+      <li>Image ghim phiên bản (<code>postgres:17</code>, <code>rabbitmq:4.1-management</code>, <code>node:22-slim</code>), có healthcheck</li>
+      <li><code>restart: "no"</code>: worker bị kill nằm yên đến khi script bật lại</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Chạy Node trực tiếp trên máy</b>: tắt process bằng PID, khác nhau giữa Windows và macOS</li>
+      <li><b>Kubernetes / Helm</b>: nặng cho lab; pod bị kill sẽ tự khởi động lại</li>
+      <li><b>Cài broker, DB lên máy chấm</b>: phụ thuộc môi trường từng người</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Cần Docker Desktop; lần đầu tải image vài trăm MB.</p><p><b>Bằng chứng:</b> <code>docker compose ps</code>; đã chạy thử trên bản giải nén sạch từ gói ZIP.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 38. Lựa chọn 17: Docker Compose</b><p>Triển khai bằng Docker Compose giúp lệnh tắt và bật process giống nhau trên mọi máy, đúng thứ đề yêu cầu ghi làm bằng chứng. Mọi cổng khai báo kèm 127.0.0.1 nên không dịch vụ nào lộ ra mạng ngoài. Worker có restart no để khi bị kill nó nằm yên; nếu để Docker tự khởi động lại thì không còn quan sát được trạng thái lúc worker đang tắt.</p></div>
+</div>
+<div class="page" id="p39" data-title="Lựa chọn 18: kiểm thử + evidence">
+<section class="slide choice" data-title="Lựa chọn 18: kiểm thử + evidence" style="--pc:#1c6f69">
+  <div class="kick">Lựa chọn 18/20 · Kiểm thử và bằng chứng</div>
+  <h2>node:test trên stack thật; reset mỗi ca; một hàm snapshot cho cả kiểm tra lẫn bằng chứng</h2>
+  <p class="lead">Unit test (không cần Docker) + 5 test tích hợp + 5 script demo + B0; <code>npm run evidence:all</code> chạy trọn 11 ca</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li><code>node:test</code> có sẵn trong Node 22, không thêm dependency</li>
+      <li>Kiểm trên dữ liệu: ba bảng, ready/unacked từng queue, bộ đếm LLM; không kiểm bằng log</li>
+      <li>Đếm message bằng <code>rabbitmqctl list_queues</code>: số tức thời</li>
+      <li>Mỗi ca ghi <code>evidence/&lt;ca&gt;/latest.md</code> + JSON; slide và REPORT.html tự lấy số liệu</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Management HTTP API để đếm</b>: số liệu của queue rảnh bị cũ; F2–F4 từng rớt vì vậy</li>
+      <li><b>Testcontainers</b>: mỗi test dựng container mới, chậm, khó kill đúng marker</li>
+      <li><b>Jest / Vitest</b>: thêm dependency, không cần cho test tích hợp</li>
+      <li><b>Chụp màn hình làm bằng chứng</b>: không kiểm lại được</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Test tích hợp cần Docker và chạy tuần tự (khoảng 1 phút cho 5 ca); trọn 11 ca khoảng 3 phút.</p><p><b>Bằng chứng:</b> 21/21 test; 109/109 phép kiểm.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 39. Lựa chọn 18: kiểm thử + evidence</b><p>Đề chấm bằng dữ liệu chứ không bằng log. Hàm snapshot đọc ba bảng, số message ready và unacked của năm queue, và bộ đếm của mock-llm; cùng một hàm vừa để test kiểm tra vừa để xuất bằng chứng, nên thứ nộp đúng là thứ đã kiểm. Bài học đáng giá nhất là công cụ đo cũng phải được kiểm chứng: bản đầu đếm message bằng HTTP API của giao diện quản trị và ba test rớt vì số liệu cũ, đổi sang rabbitmqctl thì đúng.</p></div>
+</div>
+<div class="page" id="p40" data-title="Lựa chọn 19: OpenAPI + Swagger">
+<section class="slide choice" data-title="Lựa chọn 19: OpenAPI + Swagger" style="--pc:#1f5f8b">
+  <div class="kick">Lựa chọn 19/20 · Tài liệu API</div>
+  <h2>OpenAPI 3.1 viết tay + Swagger UI tại <code style="font-size:.8em">/docs</code></h2>
+  <p class="lead"><code>docs/openapi.yaml</code> (API, cả message AMQP <code>SummarizeVideo</code>) và <code>docs/openapi-mock-llm.yaml</code>; một trang Swagger chọn được hai đặc tả</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Chuẩn mở, đọc được trên GitHub lẫn Swagger UI; "Try it out" gọi thẳng service</li>
+      <li>Ghi rõ ngữ nghĩa: 202 chỉ sau confirm, 503 kèm <code>job_id</code>, header DLQ, outcome</li>
+      <li>Test khóa: route trong code ↔ đặc tả, có <code>operationId</code>, trường message ↔ schema</li>
+      <li><code>swagger-ui-express</code> đóng gói sẵn giao diện: chạy offline</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>swagger-jsdoc</b>: YAML rải trong comment route, khó đọc</li>
+      <li><b>Postman collection</b>: không phải chuẩn mở, khó đối chiếu với code bằng test</li>
+      <li><b>Redoc</b>: đẹp nhưng không có "Try it out"</li>
+      <li><b>AsyncAPI</b> cho message: đúng chuẩn cho AMQP nhưng thêm công cụ cho đúng một message</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Schema phản hồi viết tay; test khóa path, method và trường message, chưa khóa từng schema phản hồi.</p><p><b>Bằng chứng:</b> <code>tests/unit/openapi.test.js</code>; http://127.0.0.1:3000/docs.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 40. Lựa chọn 19: OpenAPI + Swagger</b><p>Tài liệu API viết tay theo OpenAPI 3.1 vì đây là chuẩn mở và có Swagger UI để thử request ngay. Message AMQP SummarizeVideo không phải HTTP nhưng vẫn được mô tả thành một schema trong cùng file, để người đọc biết chính xác các trường mà worker nhận. Test openapi.test.js đọc route trực tiếp từ mã nguồn của API và mock-llm rồi so với đặc tả; thêm route mà quên tài liệu là test đỏ.</p></div>
+</div>
+<div class="page" id="p41" data-title="Lựa chọn 20: logging + health">
+<section class="slide choice" data-title="Lựa chọn 20: logging + health" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 20/20 · Logging, trace, health</div>
+  <h2>JSON Lines ra stdout + correlation_id; nhật ký nghiệp vụ trong DB</h2>
+  <p class="lead">Mỗi sự kiện một dòng JSON (<code>ts</code>, <code>svc</code>, <code>event</code>, <code>job_id</code>, <code>message_id</code>, <code>correlation_id</code>); <code>docker compose logs</code> gom theo service</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li><code>correlation_id</code> đi từ header HTTP → message → log worker → header DLQ: nối được cả hành trình</li>
+      <li>JSON Lines là định dạng ELK, Loki, CloudWatch gom được mà không đổi code</li>
+      <li>Bảng <code>processing_attempts</code> là nhật ký nghiệp vụ truy vấn được bằng SQL</li>
+      <li>Health: worker ghi nhịp tim vào DB 5 s một lần; <code>/health</code> tổng hợp</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Dựng ELK / Loki trong lab</b>: vài GB RAM, không thêm giá trị cho bài queue</li>
+      <li><b>OpenTelemetry + Jaeger</b>: cần collector; <code>correlation_id</code> đã đủ nối log</li>
+      <li><b>winston / pino</b>: thêm dependency cho vài loại sự kiện</li>
+      <li><b>Worker mở cổng HTTP health</b>: thêm cổng chỉ để báo còn sống</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Chưa có dashboard log tập trung và chưa có metric (Prometheus) cho độ dài queue.</p><p><b>Bằng chứng:</b> <code>npm run logs</code>; script demo đọc log JSON để bắt <code>MARKER_REACHED</code>.</p></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 41. Lựa chọn 20: logging + health</b><p>Thầy lấy ví dụ ELK cho phần logging. Nhóm không dựng ELK trong lab vì tốn tài nguyên mà không chứng minh thêm điều gì cho bài message broker, nhưng chọn định dạng JSON Lines ra stdout để có thể đẩy vào ELK hay Loki về sau mà không đổi code. Thứ quan trọng hơn với bài này là correlation_id: nó đi từ header của request, theo message qua broker, vào từng dòng log của worker và vào header khi message rơi vào DLQ. Bằng chứng nghiệp vụ thì nằm trong bảng processing_attempts, truy vấn được bằng SQL.</p></div>
+</div>
+<div class="page" id="p42" data-title="Bảng tóm tắt lựa chọn">
+<section class="slide" data-title="Bảng tóm tắt lựa chọn" style="--pc:#5f4697">
+  <div class="kick">Báo cáo · Tóm tắt</div>
+  <h2 style="margin-bottom:10px">Bảng tóm tắt 20 lựa chọn</h2>
+  <table class="dense">
+    <tr><th>#</th><th>Hạng mục</th><th>Nhóm chọn</th><th>Không chọn</th><th>Bằng chứng</th></tr>
+    <tr><td>1</td><td>Cách xử lý</td><td>Queue + 202 + status_url</td><td>Đồng bộ, RPC qua broker, webhook</td><td>B0, H0</td></tr>
+    <tr><td>2</td><td>Broker</td><td>RabbitMQ 4.1 classic durable</td><td>Kafka, SQS, Redis/BullMQ, quorum queue</td><td>F6</td></tr>
+    <tr><td>3</td><td>Stack</td><td>Node.js 22 + Express 5</td><td>Spring AMQP, NestJS, Celery, TypeScript</td><td>test</td></tr>
+    <tr><td>4</td><td>Cơ sở dữ liệu</td><td>PostgreSQL 17</td><td>MySQL, SQLite, MongoDB</td><td>F5</td></tr>
+    <tr><td>5</td><td>Thư viện AMQP</td><td>amqplib + nối lại tự viết, không đệm</td><td>amqp-connection-manager, rascal</td><td>F6</td></tr>
+    <tr><td>6</td><td>Điều kiện 202</td><td>Ghi job → persistent → confirm ≤ 5 s</td><td>Publish trước, không confirm, outbox (Block 9)</td><td>H0, F6</td></tr>
+    <tr><td>7</td><td>Ack</td><td>Sau commit; idempotent theo trạng thái + UNIQUE</td><td>Auto-ack, cờ redelivered, bảng chống trùng</td><td>F1, F5</td></tr>
+    <tr><td>8</td><td>Nhật ký lần xử lý</td><td>Transaction riêng; CRASHED khi giao lại</td><td>Gộp bước 6, chỉ log stdout</td><td>F1, F8</td></tr>
+    <tr><td>9</td><td>Phân loại lỗi</td><td>Theo mã; lỗi lạ = tạm thời</td><td>Dò chữ, retry hết, DLQ hết</td><td>F3, unit</td></tr>
+    <tr><td>10</td><td>Retry</td><td>3 queue TTL cố định + DLX</td><td>nack requeue, TTL theo message, plugin, setTimeout</td><td>F2, F4</td></tr>
+    <tr><td>11</td><td>Đếm lượt</td><td>DB theo message_id, trần từ lần replay</td><td>RAM, header x-death, x-delivery-count</td><td>F4</td></tr>
+    <tr><td>12</td><td>DLQ + replay</td><td>Header lỗi; replay giữ message_id</td><td>Move/shovel, message mới</td><td>F3, F4</td></tr>
+    <tr><td>13</td><td>Nhiều worker</td><td>2 worker, prefetch 1</td><td>Prefetch lớn, 1 worker</td><td>H1</td></tr>
+    <tr><td>14</td><td>Thứ tự</td><td>Kiểm tra version</td><td>Key về một worker, Kafka partition</td><td>F7</td></tr>
+    <tr><td>15</td><td>LLM giả</td><td>mock-llm service riêng, luật lỗi, bộ đếm</td><td>Stub trong process, LLM thật, WireMock</td><td>F2, F8</td></tr>
+    <tr><td>16</td><td>Tắt process</td><td>PAUSE_AT + docker compose kill</td><td>Exception, process.exit, docker stop</td><td>F1, F5, F8</td></tr>
+    <tr><td>17</td><td>Triển khai</td><td>Docker Compose, loopback, healthcheck</td><td>Chạy trực tiếp, Kubernetes</td><td>compose</td></tr>
+    <tr><td>18</td><td>Kiểm thử</td><td>node:test, stack thật, snapshot, rabbitmqctl</td><td>Management API, Testcontainers, Jest</td><td>evidence/</td></tr>
+    <tr><td>19</td><td>Tài liệu API</td><td>OpenAPI 3.1 + Swagger UI, có test khóa</td><td>swagger-jsdoc, Postman, Redoc, AsyncAPI</td><td>unit</td></tr>
+    <tr><td>20</td><td>Logging</td><td>JSON Lines + correlation_id; nhịp tim DB</td><td>ELK/Loki trong lab, OpenTelemetry, winston</td><td>logs</td></tr>
+  </table>
+</section>
+<div class="rnote"><b>Giải thích · 42. Bảng tóm tắt lựa chọn</b><p>Bảng gom 20 lựa chọn ở các slide trước trên một trang, cùng nội dung với REPORT.md mục 5. Cột bằng chứng chỉ ra tình huống hoặc tệp chứng minh lựa chọn đó cho kết quả đúng.</p></div>
+</div>
+<div class="page" id="p43" data-title="Giới hạn và hướng phát triển">
+<section class="slide" data-title="Giới hạn và hướng phát triển" style="--pc:#b0382e">
+  <div class="kick">Báo cáo · Giới hạn</div>
+  <h2>Giới hạn, trường hợp chưa kiểm và hướng phát triển</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Giới hạn đã biết</h3><ul class="sm">
+      <li><b>Khoảng hở 1</b> (F6): API ghi job rồi publish lỗi → job QUEUED không có message</li>
+      <li><b>Khoảng hở 2</b>: ghi DEAD_LETTERED rồi sập trước khi vào DLQ</li>
+      <li><b>Khoảng hở 3</b> (F8): sập sau khi gọi LLM, trước commit → LLM bị gọi lại</li>
+      <li>Khe nhỏ: sập giữa publish bản sao sang retry và ack → hai bản cùng message_id (bị chặn ở DB)</li>
+      <li>RabbitMQ và PostgreSQL chạy một node, không có HA</li>
+      <li>Không có xác thực ở API và các route <code>/admin</code>; tài khoản <code>app/app</code> chỉ dùng trong lab, mọi cổng chỉ mở trên 127.0.0.1</li></ul></div>
+    <div class="card"><h3>Chưa kiểm bằng ca riêng · hướng phát triển</h3><ul class="sm">
+      <li>Fault <code>timeout</code> của mock-llm có sẵn, phân loại có unit test, nhưng chưa có ca tích hợp riêng</li>
+      <li>Khoảng hở 2 chưa có ca tái hiện (cần marker giữa hai bước ghi)</li>
+      <li>Chưa thử tải lớn, chưa đo độ dài queue theo thời gian</li>
+      <li><b>Block 9:</b> transactional outbox cho khoảng hở 1 và 2</li>
+      <li>Idempotency key phía nhà cung cấp LLM cho khoảng hở 3</li>
+      <li>Metric Prometheus (độ dài queue, số lần retry), dashboard log tập trung</li></ul></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 43. Giới hạn và hướng phát triển</b><p>Nhóm liệt kê thẳng những gì bài làm chưa làm hoặc chưa kiểm. Ba khoảng hở là giới hạn mà đề yêu cầu ghi nhận chứ không phải sửa trong block này. Các route quản trị như replay DLQ không có xác thực vì nằm ngoài phạm vi bài message broker; bù lại mọi cổng chỉ mở trên 127.0.0.1. Hướng phát triển chính là transactional outbox ở Block 9.</p></div>
+</div>
+<div class="page" id="p44" data-title="Kết thúc">
+<section class="slide" data-title="Kết thúc" data-seg="Đoạn 20" style="--pc:#1f5f8b">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start">
+    <div class="kick">Kết thúc</div>
+    <h1 style="font-size:60px;font-weight:800;letter-spacing:-.02em">Em cảm ơn thầy đã lắng nghe</h1>
+    <p class="muted" style="font-size:22px;margin-top:14px">Mời thầy đặt câu hỏi</p>
+    <div style="display:flex;gap:12px;margin-top:30px;flex-wrap:wrap"><span class="demo">npm run evidence:all</span><span class="demo">evidence/SUMMARY.md</span><span class="demo">docs/NGUYEN-LY-VA-LUA-CHON.md</span></div>
+  </div>
+</section>
+<div class="rnote"><b>Giải thích · 44. Kết thúc</b><p>Kết thúc phần trình bày. Mã nguồn, dữ liệu mẫu, hướng dẫn triển khai, báo cáo, bằng chứng của 11 tình huống và bộ slide đều nằm trong gói nộp.</p></div>
+</div>
+</div>
+<div id="nav"><button id="prev">←</button><span id="count"></span><button id="next">→</button><button id="full" title="Toàn màn hình (F)">⛶</button></div>
+<script id="evidence-data">window.EVIDENCE = {"generated_at":"2026-11-17T17:23:34.648Z","cases":{"B0":{"id":"B0","title":"Bản đồng bộ để so sánh","kind":"Đo","expected":"Thời gian phản hồi của POST /summaries ở bản đồng bộ và bản dùng queue; thời điểm job chuyển sang DONE ở bản dùng queue.","passed":true,"started_at":"2026-11-17T17:20:21.286Z","finished_at":"2026-11-17T17:20:44.717Z","checks":[{"desc":"Bản đồng bộ: client chờ ít nhất bằng thời gian gọi LLM","ok":true,"actual":true},{"desc":"Bản queue: client nhận 202 nhanh hơn bản đồng bộ ít nhất 10 lần","ok":true,"actual":true},{"desc":"Bản queue: cả 5 job đều DONE","ok":true,"actual":5}],"metrics":{"latency_ms":2000,"sync_response_ms":[2051,2033,2026,2021,2023],"queue_response_ms":[14.1,15.3,15.1,11.1,9],"queue_created_to_done_ms":[2027,2026,4022,4016,6020],"sync_avg_ms":2031,"queue_avg_ms":12.9},"commands":[],"steps":[{"at":"2026-11-17T17:20:21.288Z","text":"Bước 1: Chuẩn bị: dữ liệu mới, mock-llm trả lời sau 2000 ms"},{"at":"2026-11-17T17:20:26.655Z","text":"Bước 2: V0 đồng bộ: 5 request POST /v0/summaries liên tiếp"},{"at":"2026-11-17T17:20:36.810Z","text":"Bước 3: V1 dùng queue: 5 request POST /summaries liên tiếp"},{"at":"2026-11-17T17:20:36.876Z","text":"Bước 4: Chờ 5 job của bản queue DONE, đo thời gian từ lúc tạo job đến lúc DONE"},{"at":"2026-11-17T17:20:44.708Z","text":"Bước 5: Trả độ trễ mock-llm về mặc định"}],"snapshots":[{"label":"cuối cùng","at":"2026-11-17T17:20:44.707Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:26.671Z","done_at":"2026-11-17T17:20:28.703Z"},{"id":2,"video_id":"V2","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:28.726Z","done_at":"2026-11-17T17:20:30.738Z"},{"id":3,"video_id":"V3","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:30.753Z","done_at":"2026-11-17T17:20:32.765Z"},{"id":4,"video_id":"V4","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:32.778Z","done_at":"2026-11-17T17:20:34.789Z"},{"id":5,"video_id":"V5","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:34.798Z","done_at":"2026-11-17T17:20:36.809Z"},{"id":6,"video_id":"V1","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:36.823Z","done_at":"2026-11-17T17:20:38.850Z"},{"id":7,"video_id":"V2","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:36.839Z","done_at":"2026-11-17T17:20:38.864Z"},{"id":8,"video_id":"V3","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:36.855Z","done_at":"2026-11-17T17:20:40.877Z"},{"id":9,"video_id":"V4","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:36.868Z","done_at":"2026-11-17T17:20:40.884Z"},{"id":10,"video_id":"V5","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:36.878Z","done_at":"2026-11-17T17:20:42.898Z"}],"summaries":10,"attempts":[{"job_id":6,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:36.833Z","end":"2026-11-17T17:20:38.853Z","out":"SUCCEEDED","code":null},{"job_id":7,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:36.849Z","end":"2026-11-17T17:20:38.867Z","out":"SUCCEEDED","code":null},{"job_id":8,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:38.864Z","end":"2026-11-17T17:20:40.879Z","out":"SUCCEEDED","code":null},{"job_id":9,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:38.875Z","end":"2026-11-17T17:20:40.887Z","out":"SUCCEEDED","code":null},{"job_id":10,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:40.887Z","end":"2026-11-17T17:20:42.901Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":2,"current_version":2,"current_job_id":6},{"id":"V2","last_version":2,"current_version":2,"current_job_id":7},{"id":"V3","last_version":2,"current_version":2,"current_job_id":8},{"id":"V4","last_version":2,"current_version":2,"current_job_id":9},{"id":"V5","last_version":2,"current_version":2,"current_job_id":10}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":10,"by_job":{"1":1,"2":1,"3":1,"4":1,"5":1,"6":1,"7":1,"8":1,"9":1,"10":1}}}]},"H0":{"id":"H0","title":"Chạy bình thường","kind":"Test tự động","expected":"Client nhận 202 trước khi xử lý xong. Job DONE, 1 bản tóm tắt, 1 lần SUCCEEDED, LLM 1 lần; queue chính và DLQ trống.","passed":true,"started_at":"2026-11-17T17:20:13.140Z","finished_at":"2026-11-17T17:20:20.124Z","checks":[{"desc":"POST /summaries trả 202","ok":true,"actual":202},{"desc":"Có status_url để hỏi lại","ok":true,"actual":"/summaries/1"},{"desc":"Hỏi ngay sau 202: job vẫn QUEUED (client không phải chờ xử lý)","ok":true,"actual":"QUEUED"},{"desc":"Job DONE","ok":true,"actual":"DONE"},{"desc":"Đúng 1 bản tóm tắt","ok":true,"actual":1},{"desc":"Một lần xử lý SUCCEEDED","ok":true,"actual":["SUCCEEDED"]},{"desc":"mock-llm được gọi 1 lần","ok":true,"actual":1},{"desc":"Mọi queue trống (ready = 0, unacked = 0)","ok":true,"actual":true}],"metrics":{"response_ms":17.8,"created_to_done_ms":323},"commands":[],"steps":[{"at":"2026-11-17T17:20:13.141Z","text":"Reset: dữ liệu mới, mọi queue trống, mock-llm không có lỗi, 2 worker đang chạy"},{"at":"2026-11-17T17:20:17.882Z","text":"POST /summaries {video_id: \"V1\"}"},{"at":"2026-11-17T17:20:17.909Z","text":"Chờ worker xử lý xong"}],"snapshots":[{"label":"cuối cùng","at":"2026-11-17T17:20:20.121Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:17.891Z","done_at":"2026-11-17T17:20:18.214Z"}],"summaries":1,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:17.901Z","end":"2026-11-17T17:20:18.220Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":1,"by_job":{"1":1}}}]},"H1":{"id":"H1","title":"20 job, hai worker","kind":"Demo","expected":"20 job DONE, 20 bản tóm tắt. Bảng attempts cho thấy cả hai worker đều có xử lý; không job nào có hai lần SUCCEEDED; LLM được gọi 20 lần.","passed":true,"started_at":"2026-11-17T17:20:44.972Z","finished_at":"2026-11-17T17:21:01.956Z","checks":[{"desc":"Lúc đang chạy: số message unacked không vượt quá 2 (2 worker × prefetch 1)","ok":true,"actual":true},{"desc":"20 job DONE","ok":true,"actual":20},{"desc":"20 bản tóm tắt","ok":true,"actual":20},{"desc":"Cả hai worker đều có xử lý","ok":true,"actual":["W1","W2"]},{"desc":"Không job nào có hai lần SUCCEEDED","ok":true,"actual":true},{"desc":"LLM được gọi 20 lần","ok":true,"actual":20},{"desc":"Mọi queue trống","ok":true,"actual":true},{"desc":"Hai worker chạy song song: tổng thời gian dưới 70% thời gian một worker","ok":true,"actual":true}],"metrics":{"accept_ms_avg":11.3,"accept_all_ms":227,"running_queue":{"ready":16,"unacked":2,"consumers":2},"total_ms":10254,"single_worker_estimate_ms":20000,"jobs_per_worker":{"W2":10,"W1":10}},"commands":[],"steps":[{"at":"2026-11-17T17:20:44.975Z","text":"Bước 1: Chuẩn bị: dữ liệu mới, 2 worker, prefetch = 1, mock-llm trả lời sau 1000 ms"},{"at":"2026-11-17T17:20:49.417Z","text":"Bước 2: Gửi 20 yêu cầu liên tiếp (video V1 … V8 lặp lại)"},{"at":"2026-11-17T17:20:51.421Z","text":"Bước 3: Chờ cả 20 job DONE"},{"at":"2026-11-17T17:20:59.907Z","text":"Bước 4: Snapshot cuối cùng và kiểm tra"},{"at":"2026-11-17T17:21:01.943Z","text":"Bước 5: Trả độ trễ mock-llm về mặc định"}],"snapshots":[{"label":"đang chạy","at":"2026-11-17T17:20:51.419Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.427Z","done_at":null},{"id":2,"video_id":"V2","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.448Z","done_at":null},{"id":3,"video_id":"V3","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.461Z","done_at":null},{"id":4,"video_id":"V4","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.474Z","done_at":null},{"id":5,"video_id":"V5","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.487Z","done_at":null},{"id":6,"video_id":"V6","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.499Z","done_at":null},{"id":7,"video_id":"V7","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.508Z","done_at":null},{"id":8,"video_id":"V8","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.518Z","done_at":null},{"id":9,"video_id":"V1","version":2,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.527Z","done_at":null},{"id":10,"video_id":"V2","version":2,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.538Z","done_at":null},{"id":11,"video_id":"V3","version":2,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.546Z","done_at":null},{"id":12,"video_id":"V4","version":2,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.556Z","done_at":null},{"id":13,"video_id":"V5","version":2,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.564Z","done_at":null},{"id":14,"video_id":"V6","version":2,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.575Z","done_at":null},{"id":15,"video_id":"V7","version":2,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.587Z","done_at":null},{"id":16,"video_id":"V8","version":2,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.596Z","done_at":null},{"id":17,"video_id":"V1","version":3,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.608Z","done_at":null},{"id":18,"video_id":"V2","version":3,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.619Z","done_at":null},{"id":19,"video_id":"V3","version":3,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.627Z","done_at":null},{"id":20,"video_id":"V4","version":3,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:20:49.638Z","done_at":null}],"summaries":0,"attempts":[{"job_id":1,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:49.439Z","end":null,"out":null,"code":null},{"job_id":2,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:49.457Z","end":null,"out":null,"code":null}],"replays":0,"videos":[{"id":"V1","last_version":3,"current_version":0,"current_job_id":null},{"id":"V2","last_version":3,"current_version":0,"current_job_id":null},{"id":"V3","last_version":3,"current_version":0,"current_job_id":null},{"id":"V4","last_version":3,"current_version":0,"current_job_id":null},{"id":"V5","last_version":2,"current_version":0,"current_job_id":null},{"id":"V6","last_version":2,"current_version":0,"current_job_id":null},{"id":"V7","last_version":2,"current_version":0,"current_job_id":null},{"id":"V8","last_version":2,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":16,"unacked":2,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":4,"by_job":{"1":1,"2":1,"3":1,"4":1}}},{"label":"cuối cùng","at":"2026-11-17T17:21:01.938Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.427Z","done_at":"2026-11-17T17:20:50.451Z"},{"id":2,"video_id":"V2","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.448Z","done_at":"2026-11-17T17:20:50.468Z"},{"id":3,"video_id":"V3","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.461Z","done_at":"2026-11-17T17:20:51.476Z"},{"id":4,"video_id":"V4","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.474Z","done_at":"2026-11-17T17:20:51.493Z"},{"id":5,"video_id":"V5","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.487Z","done_at":"2026-11-17T17:20:52.494Z"},{"id":6,"video_id":"V6","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.499Z","done_at":"2026-11-17T17:20:52.510Z"},{"id":7,"video_id":"V7","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.508Z","done_at":"2026-11-17T17:20:53.514Z"},{"id":8,"video_id":"V8","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.518Z","done_at":"2026-11-17T17:20:53.529Z"},{"id":9,"video_id":"V1","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.527Z","done_at":"2026-11-17T17:20:54.535Z"},{"id":10,"video_id":"V2","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.538Z","done_at":"2026-11-17T17:20:54.546Z"},{"id":11,"video_id":"V3","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.546Z","done_at":"2026-11-17T17:20:55.557Z"},{"id":12,"video_id":"V4","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.556Z","done_at":"2026-11-17T17:20:55.565Z"},{"id":13,"video_id":"V5","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.564Z","done_at":"2026-11-17T17:20:56.603Z"},{"id":14,"video_id":"V6","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.575Z","done_at":"2026-11-17T17:20:56.612Z"},{"id":15,"video_id":"V7","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.587Z","done_at":"2026-11-17T17:20:57.629Z"},{"id":16,"video_id":"V8","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.596Z","done_at":"2026-11-17T17:20:57.633Z"},{"id":17,"video_id":"V1","version":3,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.608Z","done_at":"2026-11-17T17:20:58.657Z"},{"id":18,"video_id":"V2","version":3,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.619Z","done_at":"2026-11-17T17:20:58.659Z"},{"id":19,"video_id":"V3","version":3,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.627Z","done_at":"2026-11-17T17:20:59.677Z"},{"id":20,"video_id":"V4","version":3,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:49.638Z","done_at":"2026-11-17T17:20:59.681Z"}],"summaries":20,"attempts":[{"job_id":1,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:49.439Z","end":"2026-11-17T17:20:50.455Z","out":"SUCCEEDED","code":null},{"job_id":2,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:49.457Z","end":"2026-11-17T17:20:50.472Z","out":"SUCCEEDED","code":null},{"job_id":3,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:50.466Z","end":"2026-11-17T17:20:51.478Z","out":"SUCCEEDED","code":null},{"job_id":4,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:50.481Z","end":"2026-11-17T17:20:51.495Z","out":"SUCCEEDED","code":null},{"job_id":5,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:51.485Z","end":"2026-11-17T17:20:52.495Z","out":"SUCCEEDED","code":null},{"job_id":6,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:51.501Z","end":"2026-11-17T17:20:52.512Z","out":"SUCCEEDED","code":null},{"job_id":7,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:52.505Z","end":"2026-11-17T17:20:53.515Z","out":"SUCCEEDED","code":null},{"job_id":8,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:52.520Z","end":"2026-11-17T17:20:53.531Z","out":"SUCCEEDED","code":null},{"job_id":9,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:53.525Z","end":"2026-11-17T17:20:54.537Z","out":"SUCCEEDED","code":null},{"job_id":10,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:53.539Z","end":"2026-11-17T17:20:54.548Z","out":"SUCCEEDED","code":null},{"job_id":11,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:54.546Z","end":"2026-11-17T17:20:55.564Z","out":"SUCCEEDED","code":null},{"job_id":12,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:54.554Z","end":"2026-11-17T17:20:55.569Z","out":"SUCCEEDED","code":null},{"job_id":13,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:55.581Z","end":"2026-11-17T17:20:56.605Z","out":"SUCCEEDED","code":null},{"job_id":14,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:55.583Z","end":"2026-11-17T17:20:56.614Z","out":"SUCCEEDED","code":null},{"job_id":15,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:56.616Z","end":"2026-11-17T17:20:57.633Z","out":"SUCCEEDED","code":null},{"job_id":16,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:56.622Z","end":"2026-11-17T17:20:57.636Z","out":"SUCCEEDED","code":null},{"job_id":17,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:57.643Z","end":"2026-11-17T17:20:58.660Z","out":"SUCCEEDED","code":null},{"job_id":18,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:57.644Z","end":"2026-11-17T17:20:58.661Z","out":"SUCCEEDED","code":null},{"job_id":19,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:58.666Z","end":"2026-11-17T17:20:59.680Z","out":"SUCCEEDED","code":null},{"job_id":20,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:58.668Z","end":"2026-11-17T17:20:59.690Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":3,"current_version":3,"current_job_id":17},{"id":"V2","last_version":3,"current_version":3,"current_job_id":18},{"id":"V3","last_version":3,"current_version":3,"current_job_id":19},{"id":"V4","last_version":3,"current_version":3,"current_job_id":20},{"id":"V5","last_version":2,"current_version":2,"current_job_id":13},{"id":"V6","last_version":2,"current_version":2,"current_job_id":14},{"id":"V7","last_version":2,"current_version":2,"current_job_id":15},{"id":"V8","last_version":2,"current_version":2,"current_job_id":16}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":20,"by_job":{"1":1,"2":1,"3":1,"4":1,"5":1,"6":1,"7":1,"8":1,"9":1,"10":1,"11":1,"12":1,"13":1,"14":1,"15":1,"16":1,"17":1,"18":1,"19":1,"20":1}}}]},"F1":{"id":"F1","title":"Tắt worker tại before_llm_call","kind":"Demo, tắt process thật","expected":"Khi worker đang tắt: job còn QUEUED, message chờ giao lại, LLM chưa được gọi. Sau khi bật lại: message có cờ redelivered, job DONE, một bản tóm tắt, LLM được gọi 1 lần.","passed":true,"started_at":"2026-11-17T17:21:02.212Z","finished_at":"2026-11-17T17:21:27.631Z","checks":[{"desc":"POST /summaries trả 202","ok":true,"actual":202},{"desc":"Lúc W1 đứng tại marker: message ở trạng thái unacked (W1 đang giữ)","ok":true,"actual":[0,1]},{"desc":"Job còn QUEUED","ok":true,"actual":"QUEUED"},{"desc":"Message quay về ready, chờ giao lại","ok":true,"actual":1},{"desc":"LLM chưa được gọi","ok":true,"actual":0},{"desc":"Chưa có bản tóm tắt","ok":true,"actual":0},{"desc":"Lần 1 CRASHED, lần 2 SUCCEEDED","ok":true,"actual":["CRASHED","SUCCEEDED"]},{"desc":"Lần 2 có cờ redelivered","ok":true,"actual":true},{"desc":"Job DONE, 1 bản tóm tắt","ok":true,"actual":["DONE",1]},{"desc":"LLM được gọi 1 lần","ok":true,"actual":1},{"desc":"Mọi queue trống","ok":true,"actual":true}],"metrics":{"marker_line":"{\"ts\":\"2026-11-17T17:21:13.754Z\",\"svc\":\"worker-W1\",\"event\":\"MARKER_REACHED\",\"marker\":\"before_llm_call\",\"job_id\":1,\"message_id\":\"1478b0ce-a489-4c0a-888e-3028a6227cb2\",\"correlation_id\":\"1386badf-5b1e-4343-85c1-ef7df8d7fbc7\",\"attempt_no\":1}"},"commands":[{"at":"2026-11-17T17:21:08.147Z","cmd":"docker compose stop worker2"},{"at":"2026-11-17T17:21:10.287Z","cmd":"W1_PAUSE_AT=before_llm_call docker compose up -d --no-deps worker1"},{"at":"2026-11-17T17:21:17.592Z","cmd":"docker compose kill worker1"},{"at":"2026-11-17T17:21:23.445Z","cmd":"docker compose start worker1"},{"at":"2026-11-17T17:21:27.631Z","cmd":"W1_PAUSE_AT= docker compose up -d --no-deps worker1 worker2"}],"steps":[{"at":"2026-11-17T17:21:02.215Z","text":"Bước 1: Chuẩn bị: dữ liệu mới, mọi queue trống; dừng W2 để message chắc chắn đến W1"},{"at":"2026-11-17T17:21:08.147Z","text":"Bước 2: Chạy lại W1 với marker PAUSE_AT=before_llm_call"},{"at":"2026-11-17T17:21:13.690Z","text":"Bước 3: Gửi yêu cầu: POST /summaries {video_id: \"V1\"}"},{"at":"2026-11-17T17:21:13.733Z","text":"Bước 4: Chờ W1 chạy tới marker before_llm_call"},{"at":"2026-11-17T17:21:16.793Z","text":"Bước 5: Tắt W1 THẬT: docker compose kill worker1 (SIGKILL, không chạy catch/finally nào)"},{"at":"2026-11-17T17:21:17.593Z","text":"Bước 6: Snapshot khi W1 đang tắt: broker đưa message về ready"},{"at":"2026-11-17T17:21:22.155Z","text":"Bước 7: Bật lại W1: docker compose start worker1 (marker chỉ dừng ở lần xử lý đầu, nên lần giao lại chạy thẳng)"},{"at":"2026-11-17T17:21:24.102Z","text":"Bước 8: Snapshot cuối cùng"},{"at":"2026-11-17T17:21:25.812Z","text":"Bước 9: Đưa hệ thống về cấu hình chuẩn (bỏ marker, bật lại W2)"}],"snapshots":[{"label":"W1 đang dừng tại marker before_llm_call","at":"2026-11-17T17:21:16.790Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:21:13.713Z","done_at":null}],"summaries":0,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:21:13.744Z","end":null,"out":null,"code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":0,"unacked":1,"consumers":1},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":0,"by_job":{}}},{"label":"khi W1 đang tắt","at":"2026-11-17T17:21:22.154Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:21:13.713Z","done_at":null}],"summaries":0,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:21:13.744Z","end":null,"out":null,"code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":1,"unacked":0,"consumers":0},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":0,"by_job":{}}},{"label":"cuối cùng","at":"2026-11-17T17:21:25.811Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:21:13.713Z","done_at":"2026-11-17T17:21:23.852Z"}],"summaries":1,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:21:13.744Z","end":"2026-11-17T17:21:23.475Z","out":"CRASHED","code":null},{"job_id":1,"n":2,"w":"W1","re":true,"start":"2026-11-17T17:21:23.478Z","end":"2026-11-17T17:21:23.856Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":1},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":1,"by_job":{"1":1}}}]},"F2":{"id":"F2","title":"LLM trả 429 hai lần đầu","kind":"Test tự động","expected":"Ba lần xử lý: hai TRANSIENT_ERROR, một SUCCEEDED. Khoảng cách giữa các lần đúng policy (1 s, 3 s). Một bản tóm tắt; LLM được gọi 3 lần.","passed":true,"started_at":"2026-11-17T17:19:12.988Z","finished_at":"2026-11-17T17:19:24.722Z","checks":[{"desc":"POST /summaries trả 202","ok":true,"actual":202},{"desc":"Thứ tự kết quả các lần xử lý","ok":true,"actual":["TRANSIENT_ERROR","TRANSIENT_ERROR","SUCCEEDED"]},{"desc":"Mã lỗi của hai lần đầu","ok":true,"actual":["LLM_429","LLM_429"]},{"desc":"Cùng một message_id cho cả 3 lần","ok":true,"actual":1},{"desc":"Khoảng chờ lần 1→2 trong [1.0 s, 1.8 s]","ok":true,"actual":true},{"desc":"Khoảng chờ lần 2→3 trong [3.0 s, 3.8 s]","ok":true,"actual":true},{"desc":"Đúng 1 bản tóm tắt","ok":true,"actual":1},{"desc":"mock-llm được gọi 3 lần (mỗi lần thử là một lời gọi)","ok":true,"actual":3},{"desc":"Mọi queue trống","ok":true,"actual":true}],"metrics":{"retry_gaps_s":[1.01,3.02]},"commands":[],"steps":[{"at":"2026-11-17T17:19:12.990Z","text":"Reset"},{"at":"2026-11-17T17:19:18.016Z","text":"Cài lỗi ở mock-llm: video V1 trả 429 cho 2 lời gọi đầu"},{"at":"2026-11-17T17:19:18.039Z","text":"POST /summaries {video_id: \"V1\"}"},{"at":"2026-11-17T17:19:18.077Z","text":"Chờ job DONE (sau 2 lần thử lại có khoảng chờ)"}],"snapshots":[{"label":"cuối cùng","at":"2026-11-17T17:19:24.716Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:19:18.075Z","done_at":"2026-11-17T17:19:22.587Z"}],"summaries":1,"attempts":[{"job_id":1,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:19:18.094Z","end":"2026-11-17T17:19:18.173Z","out":"TRANSIENT_ERROR","code":"LLM_429"},{"job_id":1,"n":2,"w":"W1","re":false,"start":"2026-11-17T17:19:19.187Z","end":"2026-11-17T17:19:19.259Z","out":"TRANSIENT_ERROR","code":"LLM_429"},{"job_id":1,"n":3,"w":"W2","re":false,"start":"2026-11-17T17:19:22.274Z","end":"2026-11-17T17:19:22.590Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":3,"by_job":{"1":3}}}]},"F3":{"id":"F3","title":"Video V9 không có âm thanh","kind":"Test tự động","expected":"Một lần PERMANENT_ERROR, không thử lại, LLM không được gọi. Job DEAD_LETTERED. Message trong DLQ có message_id, loại lỗi, số lần xử lý, correlation_id.","passed":true,"started_at":"2026-11-17T17:19:25.003Z","finished_at":"2026-11-17T17:19:33.858Z","checks":[{"desc":"API vẫn trả 202 (API không kiểm tra âm thanh, đó là việc của worker)","ok":true,"actual":202},{"desc":"Job DEAD_LETTERED","ok":true,"actual":"DEAD_LETTERED"},{"desc":"Đúng một lần xử lý, PERMANENT_ERROR, không thử lại","ok":true,"actual":["PERMANENT_ERROR"]},{"desc":"Mã lỗi NO_AUDIO","ok":true,"actual":"NO_AUDIO"},{"desc":"mock-llm không được gọi","ok":true,"actual":0},{"desc":"Không có bản tóm tắt","ok":true,"actual":0},{"desc":"DLQ có 1 message","ok":true,"actual":1},{"desc":"Không có message nào ở queue retry","ok":true,"actual":[0,0,0]},{"desc":"Message trong DLQ giữ đúng message_id","ok":true,"actual":"8c37a4c1-4e11-41bd-9b71-5f2e5a1f2b55"},{"desc":"Header DLQ: loại lỗi","ok":true,"actual":["PERMANENT","NO_AUDIO"]},{"desc":"Header DLQ: số lần xử lý","ok":true,"actual":1},{"desc":"Header DLQ: correlation_id","ok":true,"actual":"demo-f3-1794935971217"}],"metrics":{"dlq_headers":{"x-attempts":1,"x-attempts-since-replay":1,"x-correlation-id":"demo-f3-1794935971217","x-dead-lettered-at":"2026-11-17T17:19:31.267Z","x-error-code":"NO_AUDIO","x-error-detail":"Video V9 không có âm thanh, không tách được audio","x-error-type":"PERMANENT","x-reason":"PERMANENT_ERROR","x-worker-id":"W1"}},"commands":[],"steps":[{"at":"2026-11-17T17:19:25.005Z","text":"Reset"},{"at":"2026-11-17T17:19:31.217Z","text":"POST /summaries {video_id: \"V9\"} kèm header X-Correlation-Id"}],"snapshots":[{"label":"cuối cùng","at":"2026-11-17T17:19:33.793Z","jobs":[{"id":1,"video_id":"V9","version":1,"status":"DEAD_LETTERED","err":"NO_AUDIO","created_at":"2026-11-17T17:19:31.242Z","done_at":null}],"summaries":0,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:19:31.254Z","end":"2026-11-17T17:19:31.262Z","out":"PERMANENT_ERROR","code":"NO_AUDIO"}],"replays":0,"videos":[{"id":"V9","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":1,"unacked":0,"consumers":0}},"llm":{"total":0,"by_job":{}}}]},"F4":{"id":"F4","title":"LLM trả 503 kéo dài, rồi replay","kind":"Test tự động","expected":"Bốn lần TRANSIENT_ERROR, job DEAD_LETTERED, message nằm trong DLQ. Gỡ fault rồi replay cùng message_id: job DONE, một bản tóm tắt, DLQ trống.","passed":true,"started_at":"2026-11-17T17:19:34.169Z","finished_at":"2026-11-17T17:20:02.354Z","checks":[{"desc":"POST /summaries trả 202","ok":true,"actual":202},{"desc":"Bốn lần TRANSIENT_ERROR","ok":true,"actual":["TRANSIENT_ERROR","TRANSIENT_ERROR","TRANSIENT_ERROR","TRANSIENT_ERROR"]},{"desc":"Khoảng chờ xấp xỉ 1 s, 3 s, 9 s","ok":true,"actual":[true,true,true]},{"desc":"Job DEAD_LETTERED","ok":true,"actual":"DEAD_LETTERED"},{"desc":"DLQ có 1 message","ok":true,"actual":1},{"desc":"mock-llm được gọi 4 lần","ok":true,"actual":4},{"desc":"Header DLQ: x-attempts = 4, lý do MAX_ATTEMPTS","ok":true,"actual":[4,"MAX_ATTEMPTS"]},{"desc":"Replay trả 200","ok":true,"actual":200},{"desc":"Lần thứ 5 (sau replay) SUCCEEDED","ok":true,"actual":["TRANSIENT_ERROR","TRANSIENT_ERROR","TRANSIENT_ERROR","TRANSIENT_ERROR","SUCCEEDED"]},{"desc":"Cả 5 lần cùng một message_id (replay giữ nguyên message_id)","ok":true,"actual":["b3f7e685-f279-4226-91e2-f3aafa0b2399"]},{"desc":"Bảng replays có 1 dòng","ok":true,"actual":1},{"desc":"Job DONE, 1 bản tóm tắt","ok":true,"actual":["DONE",1]},{"desc":"DLQ trống","ok":true,"actual":0},{"desc":"mock-llm được gọi tổng 5 lần","ok":true,"actual":5}],"metrics":{"retry_gaps_s":[1.02,3.05,9.02]},"commands":[],"steps":[{"at":"2026-11-17T17:19:34.171Z","text":"Reset"},{"at":"2026-11-17T17:19:42.895Z","text":"Cài lỗi ở mock-llm: video V1 luôn trả 503"},{"at":"2026-11-17T17:19:43.042Z","text":"POST /summaries {video_id: \"V1\"}"},{"at":"2026-11-17T17:19:43.138Z","text":"Chờ 4 lần thử (chờ 1 s, 3 s, 9 s ở giữa) rồi job DEAD_LETTERED"},{"at":"2026-11-17T17:19:59.139Z","text":"Gỡ lỗi ở mock-llm (nhà cung cấp hoạt động lại)"},{"at":"2026-11-17T17:19:59.145Z","text":"Replay: POST /admin/dlq/b3f7e685-f279-4226-91e2-f3aafa0b2399/replay"}],"snapshots":[{"label":"trước khi replay","at":"2026-11-17T17:19:59.072Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DEAD_LETTERED","err":"LLM_503","created_at":"2026-11-17T17:19:43.097Z","done_at":null}],"summaries":0,"attempts":[{"job_id":1,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:19:43.141Z","end":"2026-11-17T17:19:43.180Z","out":"TRANSIENT_ERROR","code":"LLM_503"},{"job_id":1,"n":2,"w":"W1","re":false,"start":"2026-11-17T17:19:44.195Z","end":"2026-11-17T17:19:44.276Z","out":"TRANSIENT_ERROR","code":"LLM_503"},{"job_id":1,"n":3,"w":"W2","re":false,"start":"2026-11-17T17:19:47.330Z","end":"2026-11-17T17:19:47.353Z","out":"TRANSIENT_ERROR","code":"LLM_503"},{"job_id":1,"n":4,"w":"W1","re":false,"start":"2026-11-17T17:19:56.368Z","end":"2026-11-17T17:19:56.382Z","out":"TRANSIENT_ERROR","code":"LLM_503"}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":1,"unacked":0,"consumers":0}},"llm":{"total":4,"by_job":{"1":4}}},{"label":"cuối cùng (sau replay)","at":"2026-11-17T17:20:02.353Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:19:43.097Z","done_at":"2026-11-17T17:19:59.537Z"}],"summaries":1,"attempts":[{"job_id":1,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:19:43.141Z","end":"2026-11-17T17:19:43.180Z","out":"TRANSIENT_ERROR","code":"LLM_503"},{"job_id":1,"n":2,"w":"W1","re":false,"start":"2026-11-17T17:19:44.195Z","end":"2026-11-17T17:19:44.276Z","out":"TRANSIENT_ERROR","code":"LLM_503"},{"job_id":1,"n":3,"w":"W2","re":false,"start":"2026-11-17T17:19:47.330Z","end":"2026-11-17T17:19:47.353Z","out":"TRANSIENT_ERROR","code":"LLM_503"},{"job_id":1,"n":4,"w":"W1","re":false,"start":"2026-11-17T17:19:56.368Z","end":"2026-11-17T17:19:56.382Z","out":"TRANSIENT_ERROR","code":"LLM_503"},{"job_id":1,"n":5,"w":"W2","re":false,"start":"2026-11-17T17:19:59.211Z","end":"2026-11-17T17:19:59.542Z","out":"SUCCEEDED","code":null}],"replays":1,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":5,"by_job":{"1":5}}}]},"F5":{"id":"F5","title":"Tắt worker tại after_commit_before_ack","kind":"Demo, tắt process thật","expected":"Trước khi tắt, DB đã có bản tóm tắt. Sau khi bật lại: message được giao lại, lần xử lý mới ghi DUPLICATE, vẫn một bản tóm tắt, LLM vẫn chỉ được gọi 1 lần, message đã được ack.","passed":true,"started_at":"2026-11-17T17:21:28.197Z","finished_at":"2026-11-17T17:21:50.947Z","checks":[{"desc":"POST /summaries trả 202","ok":true,"actual":202},{"desc":"Lúc W1 đứng tại marker: message ở trạng thái unacked (W1 đang giữ)","ok":true,"actual":[0,1]},{"desc":"Job đã DONE (commit xong trước khi bị tắt)","ok":true,"actual":"DONE"},{"desc":"Đã có 1 bản tóm tắt","ok":true,"actual":1},{"desc":"Nhưng message vẫn quay về ready vì chưa ack","ok":true,"actual":1},{"desc":"LLM được gọi 1 lần","ok":true,"actual":1},{"desc":"Lần 1 SUCCEEDED, lần 2 DUPLICATE","ok":true,"actual":["SUCCEEDED","DUPLICATE"]},{"desc":"Lần 2 có cờ redelivered","ok":true,"actual":true},{"desc":"Vẫn đúng 1 bản tóm tắt (UNIQUE(job_id) + kiểm tra trạng thái)","ok":true,"actual":1},{"desc":"LLM vẫn chỉ được gọi 1 lần","ok":true,"actual":1},{"desc":"Message đã được ack: mọi queue trống","ok":true,"actual":true}],"metrics":{"marker_line":"{\"ts\":\"2026-11-17T17:21:39.146Z\",\"svc\":\"worker-W1\",\"event\":\"MARKER_REACHED\",\"marker\":\"after_commit_before_ack\",\"job_id\":1,\"message_id\":\"da87347c-e831-4c7c-9ad7-c108da76230a\",\"correlation_id\":\"92ca4dc8-0ae7-4dc9-999d-90820d7434da\",\"attempt_no\":1}"},"commands":[{"at":"2026-11-17T17:21:34.756Z","cmd":"docker compose stop worker2"},{"at":"2026-11-17T17:21:36.357Z","cmd":"W1_PAUSE_AT=after_commit_before_ack docker compose up -d --no-deps worker1"},{"at":"2026-11-17T17:21:42.596Z","cmd":"docker compose kill worker1"},{"at":"2026-11-17T17:21:47.346Z","cmd":"docker compose start worker1"},{"at":"2026-11-17T17:21:50.946Z","cmd":"W1_PAUSE_AT= docker compose up -d --no-deps worker1 worker2"}],"steps":[{"at":"2026-11-17T17:21:28.201Z","text":"Bước 1: Chuẩn bị: dữ liệu mới, mọi queue trống; dừng W2 để message chắc chắn đến W1"},{"at":"2026-11-17T17:21:34.756Z","text":"Bước 2: Chạy lại W1 với marker PAUSE_AT=after_commit_before_ack"},{"at":"2026-11-17T17:21:38.724Z","text":"Bước 3: Gửi yêu cầu: POST /summaries {video_id: \"V1\"}"},{"at":"2026-11-17T17:21:38.756Z","text":"Bước 4: Chờ W1 chạy tới marker after_commit_before_ack"},{"at":"2026-11-17T17:21:41.896Z","text":"Bước 5: Tắt W1 THẬT: docker compose kill worker1 (SIGKILL, không chạy catch/finally nào)"},{"at":"2026-11-17T17:21:42.597Z","text":"Bước 6: Snapshot khi W1 đang tắt: broker đưa message về ready"},{"at":"2026-11-17T17:21:45.949Z","text":"Bước 7: Bật lại W1: docker compose start worker1 (marker chỉ dừng ở lần xử lý đầu, nên lần giao lại chạy thẳng)"},{"at":"2026-11-17T17:21:47.352Z","text":"Bước 8: Snapshot cuối cùng"},{"at":"2026-11-17T17:21:49.111Z","text":"Bước 9: Đưa hệ thống về cấu hình chuẩn (bỏ marker, bật lại W2)"}],"snapshots":[{"label":"W1 đang dừng tại marker after_commit_before_ack","at":"2026-11-17T17:21:41.895Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:21:38.745Z","done_at":"2026-11-17T17:21:39.132Z"}],"summaries":1,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:21:38.760Z","end":"2026-11-17T17:21:39.138Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1}],"queues":{"summaries":{"ready":0,"unacked":1,"consumers":1},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":1,"by_job":{"1":1}}},{"label":"khi W1 đang tắt","at":"2026-11-17T17:21:45.948Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:21:38.745Z","done_at":"2026-11-17T17:21:39.132Z"}],"summaries":1,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:21:38.760Z","end":"2026-11-17T17:21:39.138Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1}],"queues":{"summaries":{"ready":1,"unacked":0,"consumers":0},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":1,"by_job":{"1":1}}},{"label":"cuối cùng","at":"2026-11-17T17:21:49.110Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:21:38.745Z","done_at":"2026-11-17T17:21:39.132Z"}],"summaries":1,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:21:38.760Z","end":"2026-11-17T17:21:39.138Z","out":"SUCCEEDED","code":null},{"job_id":1,"n":2,"w":"W1","re":true,"start":"2026-11-17T17:21:47.327Z","end":"2026-11-17T17:21:47.334Z","out":"DUPLICATE","code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":1},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":1,"by_job":{"1":1}}}]},"F6":{"id":"F6","title":"Broker dừng rồi chạy lại","kind":"Demo","expected":"Khi broker dừng, POST /summaries trả 503; ghi lại job QUEUED không có message (khoảng hở 1). Với 5 job đã nhận trước khi broker dừng, lúc worker đang tắt: sau khi bật lại broker và worker, cả 5 job DONE.","passed":true,"started_at":"2026-11-17T17:22:15.607Z","finished_at":"2026-11-17T17:22:49.561Z","checks":[{"desc":"V1: 202 (broker đã xác nhận lưu message)","ok":true,"actual":202},{"desc":"V2: 202 (broker đã xác nhận lưu message)","ok":true,"actual":202},{"desc":"V3: 202 (broker đã xác nhận lưu message)","ok":true,"actual":202},{"desc":"V4: 202 (broker đã xác nhận lưu message)","ok":true,"actual":202},{"desc":"V5: 202 (broker đã xác nhận lưu message)","ok":true,"actual":202},{"desc":"Queue summaries có 5 message ready","ok":true,"actual":5},{"desc":"API trả 503, không hứa khi không có confirm","ok":true,"actual":503},{"desc":"503 trả về ngay (dưới 1 giây), không treo chờ broker","ok":true,"actual":true},{"desc":"KHOẢNG HỞ 1: job 6 đã ghi vào DB ở trạng thái QUEUED dù không có message","ok":true,"actual":"QUEUED"},{"desc":"5 message vẫn còn sau khi broker khởi động lại (durable + persistent)","ok":true,"actual":5},{"desc":"Cả 5 job nhận trước khi broker dừng đều DONE","ok":true,"actual":["DONE","DONE","DONE","DONE","DONE"]},{"desc":"5 bản tóm tắt","ok":true,"actual":5},{"desc":"LLM được gọi 5 lần","ok":true,"actual":5},{"desc":"KHOẢNG HỞ 1 (ghi nhận, không che): job 6 vẫn QUEUED và không worker nào nhận","ok":true,"actual":["QUEUED",0]},{"desc":"Mọi queue trống","ok":true,"actual":true}],"metrics":{"503_response_ms":11.4},"commands":[{"at":"2026-11-17T17:22:21.337Z","cmd":"docker compose stop worker1 worker2"},{"at":"2026-11-17T17:22:26.463Z","cmd":"docker compose stop rabbitmq"},{"at":"2026-11-17T17:22:28.280Z","cmd":"docker compose start rabbitmq"},{"at":"2026-11-17T17:22:46.877Z","cmd":"docker compose start worker1 worker2"}],"steps":[{"at":"2026-11-17T17:22:15.609Z","text":"Bước 1: Chuẩn bị: dữ liệu mới; tắt cả hai worker để message nằm chờ trong queue"},{"at":"2026-11-17T17:22:21.337Z","text":"Bước 2: Gửi 5 yêu cầu (V1 … V5) khi worker đang tắt"},{"at":"2026-11-17T17:22:24.263Z","text":"Bước 3: Dừng broker: docker compose stop rabbitmq"},{"at":"2026-11-17T17:22:26.478Z","text":"Bước 4: Gửi yêu cầu thứ 6 (V6) khi broker đang dừng"},{"at":"2026-11-17T17:22:27.355Z","text":"Bước 5: Chạy lại broker: docker compose start rabbitmq"},{"at":"2026-11-17T17:22:45.461Z","text":"Bước 6: Bật lại hai worker: docker compose start worker1 worker2"},{"at":"2026-11-17T17:22:47.910Z","text":"Bước 7: Snapshot cuối cùng"}],"snapshots":[{"label":"5 job đã nhận, worker đang tắt","at":"2026-11-17T17:22:24.261Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.405Z","done_at":null},{"id":2,"video_id":"V2","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.466Z","done_at":null},{"id":3,"video_id":"V3","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.492Z","done_at":null},{"id":4,"video_id":"V4","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.520Z","done_at":null},{"id":5,"video_id":"V5","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.552Z","done_at":null}],"summaries":0,"attempts":[],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":0,"current_job_id":null},{"id":"V2","last_version":1,"current_version":0,"current_job_id":null},{"id":"V3","last_version":1,"current_version":0,"current_job_id":null},{"id":"V4","last_version":1,"current_version":0,"current_job_id":null},{"id":"V5","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":5,"unacked":0,"consumers":0},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":0,"by_job":{}}},{"label":"broker đang dừng","at":"2026-11-17T17:22:27.354Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.405Z","done_at":null},{"id":2,"video_id":"V2","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.466Z","done_at":null},{"id":3,"video_id":"V3","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.492Z","done_at":null},{"id":4,"video_id":"V4","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.520Z","done_at":null},{"id":5,"video_id":"V5","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.552Z","done_at":null},{"id":6,"video_id":"V6","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:26.487Z","done_at":null}],"summaries":0,"attempts":[],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":0,"current_job_id":null},{"id":"V2","last_version":1,"current_version":0,"current_job_id":null},{"id":"V3","last_version":1,"current_version":0,"current_job_id":null},{"id":"V4","last_version":1,"current_version":0,"current_job_id":null},{"id":"V5","last_version":1,"current_version":0,"current_job_id":null},{"id":"V6","last_version":1,"current_version":0,"current_job_id":null}],"queues":null,"llm":{"total":0,"by_job":{}}},{"label":"broker vừa chạy lại, worker vẫn tắt","at":"2026-11-17T17:22:45.460Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.405Z","done_at":null},{"id":2,"video_id":"V2","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.466Z","done_at":null},{"id":3,"video_id":"V3","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.492Z","done_at":null},{"id":4,"video_id":"V4","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.520Z","done_at":null},{"id":5,"video_id":"V5","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:21.552Z","done_at":null},{"id":6,"video_id":"V6","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:26.487Z","done_at":null}],"summaries":0,"attempts":[],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":0,"current_job_id":null},{"id":"V2","last_version":1,"current_version":0,"current_job_id":null},{"id":"V3","last_version":1,"current_version":0,"current_job_id":null},{"id":"V4","last_version":1,"current_version":0,"current_job_id":null},{"id":"V5","last_version":1,"current_version":0,"current_job_id":null},{"id":"V6","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":5,"unacked":0,"consumers":0},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":0,"by_job":{}}},{"label":"cuối cùng","at":"2026-11-17T17:22:49.558Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:22:21.405Z","done_at":"2026-11-17T17:22:47.177Z"},{"id":2,"video_id":"V2","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:22:21.466Z","done_at":"2026-11-17T17:22:47.203Z"},{"id":3,"video_id":"V3","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:22:21.492Z","done_at":"2026-11-17T17:22:47.517Z"},{"id":4,"video_id":"V4","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:22:21.520Z","done_at":"2026-11-17T17:22:47.527Z"},{"id":5,"video_id":"V5","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:22:21.552Z","done_at":"2026-11-17T17:22:47.853Z"},{"id":6,"video_id":"V6","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:26.487Z","done_at":null}],"summaries":5,"attempts":[{"job_id":1,"n":1,"w":"W1","re":true,"start":"2026-11-17T17:22:46.795Z","end":"2026-11-17T17:22:47.188Z","out":"SUCCEEDED","code":null},{"job_id":2,"n":1,"w":"W2","re":true,"start":"2026-11-17T17:22:46.833Z","end":"2026-11-17T17:22:47.207Z","out":"SUCCEEDED","code":null},{"job_id":3,"n":1,"w":"W1","re":true,"start":"2026-11-17T17:22:47.204Z","end":"2026-11-17T17:22:47.520Z","out":"SUCCEEDED","code":null},{"job_id":4,"n":1,"w":"W2","re":true,"start":"2026-11-17T17:22:47.217Z","end":"2026-11-17T17:22:47.529Z","out":"SUCCEEDED","code":null},{"job_id":5,"n":1,"w":"W1","re":true,"start":"2026-11-17T17:22:47.542Z","end":"2026-11-17T17:22:47.855Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1},{"id":"V2","last_version":1,"current_version":1,"current_job_id":2},{"id":"V3","last_version":1,"current_version":1,"current_job_id":3},{"id":"V4","last_version":1,"current_version":1,"current_job_id":4},{"id":"V5","last_version":1,"current_version":1,"current_job_id":5},{"id":"V6","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":5,"by_job":{"1":1,"2":1,"3":1,"4":1,"5":1}}}]},"F7":{"id":"F7","title":"Hai yêu cầu tóm tắt lại video V7","kind":"Test tự động","expected":"Version 1 xong sau version 2. Cả hai job DONE; GET /videos/V7/summary trả bản của version 2.","passed":true,"started_at":"2026-11-17T17:20:02.667Z","finished_at":"2026-11-17T17:20:12.877Z","checks":[{"desc":"Hai lần đều 202, version 1 và 2","ok":true,"actual":[202,1,202,2]},{"desc":"Hai job do hai worker khác nhau xử lý song song","ok":true,"actual":true},{"desc":"Version 1 commit SAU version 2 (thứ tự hoàn tất đảo ngược)","ok":true,"actual":true},{"desc":"Cả hai job DONE","ok":true,"actual":["DONE","DONE"]},{"desc":"Mỗi job có bản tóm tắt riêng (2 bản)","ok":true,"actual":2},{"desc":"GET /videos/V7/summary trả version 2","ok":true,"actual":2},{"desc":"Khớp với truy vấn \"version lớn nhất đã DONE\"","ok":true,"actual":2},{"desc":"mock-llm được gọi 2 lần","ok":true,"actual":2}],"metrics":{"done_at_version_1":"2026-11-17T17:20:10.778Z","done_at_version_2":"2026-11-17T17:20:08.798Z","workers":{"version_1":"W1","version_2":"W2"}},"commands":[],"steps":[{"at":"2026-11-17T17:20:02.669Z","text":"Reset, 2 worker"},{"at":"2026-11-17T17:20:07.725Z","text":"Cài độ trễ ở mock-llm: V7 version 1 chậm 3000 ms, version 2 nhanh 1000 ms"},{"at":"2026-11-17T17:20:07.745Z","text":"POST /summaries V7 (version 1), rồi ngay sau đó POST /summaries V7 (version 2, đổi tùy chọn)"}],"snapshots":[{"label":"cuối cùng","at":"2026-11-17T17:20:12.857Z","jobs":[{"id":1,"video_id":"V7","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:07.751Z","done_at":"2026-11-17T17:20:10.778Z"},{"id":2,"video_id":"V7","version":2,"status":"DONE","err":null,"created_at":"2026-11-17T17:20:07.775Z","done_at":"2026-11-17T17:20:08.798Z"}],"summaries":2,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:20:07.763Z","end":"2026-11-17T17:20:10.780Z","out":"SUCCEEDED","code":null},{"job_id":2,"n":1,"w":"W2","re":false,"start":"2026-11-17T17:20:07.784Z","end":"2026-11-17T17:20:08.803Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V7","last_version":2,"current_version":2,"current_job_id":2}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":2},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":2,"by_job":{"1":1,"2":1}}}]},"F8":{"id":"F8","title":"Tắt worker tại after_llm_before_commit","kind":"Demo, tắt process thật","expected":"Sau khi bật lại: message được giao lại, job DONE, một bản tóm tắt, nhưng LLM được gọi 2 lần. Ghi nhận là khoảng hở 3, không chấm là lỗi.","passed":true,"started_at":"2026-11-17T17:21:51.441Z","finished_at":"2026-11-17T17:22:15.335Z","checks":[{"desc":"POST /summaries trả 202","ok":true,"actual":202},{"desc":"Lúc W1 đứng tại marker: message ở trạng thái unacked (W1 đang giữ)","ok":true,"actual":[0,1]},{"desc":"Job còn QUEUED (chưa commit)","ok":true,"actual":"QUEUED"},{"desc":"Chưa có bản tóm tắt","ok":true,"actual":0},{"desc":"Message quay về ready","ok":true,"actual":1},{"desc":"Nhưng LLM ĐÃ được gọi 1 lần (lời gọi đã gửi ra ngoài)","ok":true,"actual":1},{"desc":"Lần 1 CRASHED, lần 2 SUCCEEDED","ok":true,"actual":["CRASHED","SUCCEEDED"]},{"desc":"Job DONE, 1 bản tóm tắt (UNIQUE vẫn giữ DB đúng)","ok":true,"actual":["DONE",1]},{"desc":"KHOẢNG HỞ 3: LLM được gọi 2 lần (ghi nhận, không che)","ok":true,"actual":2},{"desc":"Mọi queue trống","ok":true,"actual":true}],"metrics":{"marker_line":"{\"ts\":\"2026-11-17T17:22:03.081Z\",\"svc\":\"worker-W1\",\"event\":\"MARKER_REACHED\",\"marker\":\"after_llm_before_commit\",\"job_id\":1,\"message_id\":\"a7b291b7-253b-4306-9351-62abbec135ae\",\"correlation_id\":\"531555a5-f9fd-4eb8-a0ca-3017c8260243\",\"attempt_no\":1}"},"commands":[{"at":"2026-11-17T17:21:58.321Z","cmd":"docker compose stop worker2"},{"at":"2026-11-17T17:22:00.290Z","cmd":"W1_PAUSE_AT=after_llm_before_commit docker compose up -d --no-deps worker1"},{"at":"2026-11-17T17:22:06.660Z","cmd":"docker compose kill worker1"},{"at":"2026-11-17T17:22:11.319Z","cmd":"docker compose start worker1"},{"at":"2026-11-17T17:22:15.334Z","cmd":"W1_PAUSE_AT= docker compose up -d --no-deps worker1 worker2"}],"steps":[{"at":"2026-11-17T17:21:51.443Z","text":"Bước 1: Chuẩn bị: dữ liệu mới, mọi queue trống; dừng W2 để message chắc chắn đến W1"},{"at":"2026-11-17T17:21:58.321Z","text":"Bước 2: Chạy lại W1 với marker PAUSE_AT=after_llm_before_commit"},{"at":"2026-11-17T17:22:02.650Z","text":"Bước 3: Gửi yêu cầu: POST /summaries {video_id: \"V1\"}"},{"at":"2026-11-17T17:22:02.699Z","text":"Bước 4: Chờ W1 chạy tới marker after_llm_before_commit"},{"at":"2026-11-17T17:22:05.980Z","text":"Bước 5: Tắt W1 THẬT: docker compose kill worker1 (SIGKILL, không chạy catch/finally nào)"},{"at":"2026-11-17T17:22:06.660Z","text":"Bước 6: Snapshot khi W1 đang tắt: broker đưa message về ready"},{"at":"2026-11-17T17:22:10.032Z","text":"Bước 7: Bật lại W1: docker compose start worker1 (marker chỉ dừng ở lần xử lý đầu, nên lần giao lại chạy thẳng)"},{"at":"2026-11-17T17:22:11.744Z","text":"Bước 8: Snapshot cuối cùng"},{"at":"2026-11-17T17:22:13.634Z","text":"Bước 9: Đưa hệ thống về cấu hình chuẩn (bỏ marker, bật lại W2)"}],"snapshots":[{"label":"W1 đang dừng tại marker after_llm_before_commit","at":"2026-11-17T17:22:05.978Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:02.677Z","done_at":null}],"summaries":0,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:22:02.712Z","end":null,"out":null,"code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":0,"unacked":1,"consumers":1},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":1,"by_job":{"1":1}}},{"label":"khi W1 đang tắt","at":"2026-11-17T17:22:10.032Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"QUEUED","err":null,"created_at":"2026-11-17T17:22:02.677Z","done_at":null}],"summaries":0,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:22:02.712Z","end":null,"out":null,"code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":0,"current_job_id":null}],"queues":{"summaries":{"ready":1,"unacked":0,"consumers":0},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":1,"by_job":{"1":1}}},{"label":"cuối cùng","at":"2026-11-17T17:22:13.633Z","jobs":[{"id":1,"video_id":"V1","version":1,"status":"DONE","err":null,"created_at":"2026-11-17T17:22:02.677Z","done_at":"2026-11-17T17:22:11.637Z"}],"summaries":1,"attempts":[{"job_id":1,"n":1,"w":"W1","re":false,"start":"2026-11-17T17:22:02.712Z","end":"2026-11-17T17:22:11.277Z","out":"CRASHED","code":null},{"job_id":1,"n":2,"w":"W1","re":true,"start":"2026-11-17T17:22:11.280Z","end":"2026-11-17T17:22:11.639Z","out":"SUCCEEDED","code":null}],"replays":0,"videos":[{"id":"V1","last_version":1,"current_version":1,"current_job_id":1}],"queues":{"summaries":{"ready":0,"unacked":0,"consumers":1},"summaries.retry.1s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.3s":{"ready":0,"unacked":0,"consumers":0},"summaries.retry.9s":{"ready":0,"unacked":0,"consumers":0},"summaries.dlq":{"ready":0,"unacked":0,"consumers":0}},"llm":{"total":2,"by_job":{"1":2}}}]}}};</script>
+<script id="render">
+(() => {
+  const E = (window.EVIDENCE && window.EVIDENCE.cases) || {};
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, d = 0) => Number(n).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: d });
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nodata = (id) => `<div class="nodata">Chưa có dữ liệu ${id}. Chạy <code>npm run evidence:all</code> rồi mở lại slide.</div>`;
+  const pass = (c) => c ? `${c.passed ? '✔ ĐẠT' : '✘ CHƯA ĐẠT'} ${c.checks.filter((x) => x.ok).length}/${c.checks.length}` : 'chưa chạy';
+  const tagFor = (id) => { const el = $(id.toLowerCase() + '-tag'); const c = E[id]; if (!el) return; el.textContent = pass(c); el.className = 'tag ' + (c ? (c.passed ? 'ok' : 'no') : ''); };
+  const last = (c) => c.snapshots[c.snapshots.length - 1];
+  const OUTC = { SUCCEEDED: '#2b7448', TRANSIENT_ERROR: '#8f620f', PERMANENT_ERROR: '#b0382e', DUPLICATE: '#1f5f8b', CRASHED: '#b0382e' };
+  const ORDER = ['B0', 'H0', 'H1', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'];
+  const sec = (a, b) => (new Date(b) - new Date(a)) / 1000;
+
+  // ---- 1. bìa ----
+  const ran = ORDER.filter((id) => E[id]);
+  const passed = ran.filter((id) => E[id].passed).length;
+  const checks = ran.reduce((s, id) => s + E[id].checks.length, 0);
+  const okChecks = ran.reduce((s, id) => s + E[id].checks.filter((c) => c.ok).length, 0);
+  $('cover-stats').innerHTML = [
+    [`${passed}/11`, 'tình huống ĐẠT'], [`${okChecks}/${checks}`, 'phép kiểm trên dữ liệu thật'], ['8', 'quy tắc được giữ'], ['3', 'khoảng hở được ghi nhận'],
+  ].map(([b, s]) => `<div class="stat"><div class="big" style="color:${b.startsWith('11/11') || b.startsWith(String(checks)) ? 'var(--ok)' : 'inherit'}">${b}</div><span>${s}</span></div>`).join('');
+  $('cover-run').textContent = window.EVIDENCE ? `Số liệu trong slide lấy từ lần chạy npm run evidence:all lúc ${new Date(window.EVIDENCE.generated_at).toLocaleString('vi-VN')}` : 'Chưa có dữ liệu: chạy npm run evidence:all';
+
+  // ---- 2. B0 ----
+  (() => {
+    tagFor('B0');
+    const c = E.B0; if (!c) { $('b0-chart').innerHTML = nodata('B0'); return; }
+    const m = c.metrics, max = Math.max(...m.sync_response_ms, ...m.queue_created_to_done_ms);
+    const W = 640, L = 120, BW = W - L - 80, RH = 17;
+    const rows = [];
+    m.sync_response_ms.forEach((v, i) => rows.push(['V0 · request ' + (i + 1), v, '#b0382e']));
+    m.queue_response_ms.forEach((v, i) => rows.push(['Queue · request ' + (i + 1), v, '#2b7448']));
+    const y0 = rows.length * RH + 34;
+    let s = `<svg viewBox="0 0 ${W} ${y0 + 46}" width="100%">`;
+    rows.forEach(([l, v, col], i) => { const y = 4 + i * RH + (i >= 5 ? 8 : 0); const w = Math.max(3, v / max * BW); s += `<text x="0" y="${y + 11}" font-size="12">${l}</text><rect x="${L}" y="${y}" width="${w}" height="12" rx="3" fill="${col}"/><text x="${L + w + 6}" y="${y + 11}" font-size="12" font-weight="700" fill="${col}">${fmt(v, v < 100 ? 1 : 0)} ms</text>`; });
+    s += `<text x="0" y="${y0}" font-size="12.5" font-weight="700">Queue: tạo job → DONE</text><line x1="${L}" y1="${y0 + 18}" x2="${L + BW}" y2="${y0 + 18}" stroke="#ddd7cb"/>`;
+    m.queue_created_to_done_ms.forEach((v, i) => { const x = L + v / max * BW; s += `<circle cx="${x}" cy="${y0 + 18}" r="5" fill="#1f5f8b"/><text x="${x}" y="${y0 + (i % 2 ? 40 : 6)}" text-anchor="middle" font-size="11.5" fill="#1f5f8b">${fmt(v / 1000, 1)} s</text>`; });
+    s += `</svg>`;
+    s += `<div style="display:flex;gap:12px;margin-top:6px"><div class="stat" style="flex:1;padding:10px 14px"><div class="big" style="font-size:30px;color:var(--bad)">${fmt(m.sync_avg_ms)} ms</div><span>V0: client chờ trung bình</span></div><div class="stat" style="flex:1;padding:10px 14px"><div class="big" style="font-size:30px;color:var(--ok)">${fmt(m.queue_avg_ms, 1)} ms</div><span>Queue: nhận 202, nhanh hơn ~${fmt(m.sync_avg_ms / m.queue_avg_ms)} lần</span></div></div>`;
+    $('b0-chart').innerHTML = s;
+  })();
+
+  // ---- 3. bảng quy tắc ----
+  (() => {
+    const R = [
+      ['1', 'A', 'Trả 202 sau publisher confirm; queue durable, message persistent; không confirm → 503', ['F6']],
+      ['2', 'B', 'Tắt auto-ack; ack sau commit', ['F1']],
+      ['3', 'B', 'Chỉ xử lý khi job còn QUEUED; UNIQUE(job_id); nhận lại → DUPLICATE rồi ack', ['F5', 'H1']],
+      ['4', 'C', 'Lỗi tạm thời: chờ 1, 3, 9 s rồi thử lại; không nack để đưa về queue ngay', ['F2']],
+      ['5', 'C', 'Đếm số lần xử lý trong processing_attempts, tối đa 4', ['F4']],
+      ['6', 'C', 'Lỗi vĩnh viễn / hết lượt: job DEAD_LETTERED, DLQ kèm loại lỗi, số lần, correlation_id', ['F3', 'F4']],
+      ['7', 'C', 'Replay giữ nguyên message_id', ['F4']],
+      ['8', 'D', 'Chỉ cập nhật bản tóm tắt hiện tại khi version mới hơn', ['F7']],
+    ];
+    $('rules-table').innerHTML = `<table><tr><th>#</th><th>Phần</th><th>Quy tắc</th><th>Ca kiểm</th><th>Kết quả</th></tr>${R.map(([n, p, r, cs]) => `<tr><td><b>${n}</b></td><td><span class="tag in">${p}</span></td><td>${esc(r)}</td><td>${cs.join(', ')}</td><td>${cs.map((id) => E[id] ? (E[id].passed ? `<span class="y">✔ ${id}</span>` : `<span class="n">✘ ${id}</span>`) : `<span class="muted">${id}?</span>`).join(' ')}</td></tr>`).join('')}</table>
+    <p class="sm muted" style="margin-top:12px">Ràng buộc: không gọi LLM thật, chỉ mở cổng loopback. Test tự động: H0, F2, F3, F4, F7. Demo: H1, F1, F5, F6, F8. Đo: B0.</p>`;
+  })();
+
+  // ---- 6. chips ----
+  const chip = (id) => `<span class="chip ${E[id] ? (E[id].passed ? 'ok' : 'no') : ''}">${id} ${E[id] ? E[id].title : ''}</span>`;
+  $('auto-chips').innerHTML = ['H0', 'F2', 'F3', 'F4', 'F7'].map(chip).join('');
+  $('demo-chips').innerHTML = ['H1', 'F1', 'F5', 'F6', 'F8', 'B0'].map(chip).join('');
+
+  // ---- 7. H0 ----
+  (() => {
+    tagFor('H0');
+    const c = E.H0; if (!c) { $('h0-box').innerHTML = nodata('H0'); return; }
+    const s = last(c);
+    $('h0-box').innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div><div class="big" style="font-size:30px;color:var(--ok)">202</div><span class="xs muted">sau ${fmt(c.metrics.response_ms, 1)} ms; hỏi ngay vẫn QUEUED</span></div>
+      <div><div class="big" style="font-size:30px">${fmt(c.metrics.created_to_done_ms)} ms</div><span class="xs muted">từ tạo job đến DONE</span></div>
+      <div><div class="big" style="font-size:30px">${s.llm?.total ?? '?'} lần</div><span class="xs muted">gọi LLM; ${s.summaries} bản tóm tắt; mọi queue trống</span></div></div>`;
+  })();
+
+  // ---- 9. F1 F5 F8 ----
+  (() => {
+    const rows = [['F1', 'before_llm_call'], ['F5', 'after_commit_before_ack'], ['F8', 'after_llm_before_commit']];
+    if (!rows.some(([id]) => E[id])) { $('crash-table').innerHTML = nodata('F1, F5, F8'); return; }
+    const chipsOf = (s) => s.attempts.map((a) => `<span class="chip ${a.out === 'SUCCEEDED' ? 'ok' : a.out === 'DUPLICATE' ? 'in' : a.out ? 'no' : ''}">${a.n}·${a.out ?? 'đang chạy'}${a.re ? ' ↻' : ''}</span>`).join(' ');
+    let h = `<table><tr><th>Ca</th><th>Tắt W1 tại</th><th>Khi W1 đang tắt</th><th>Sau khi bật lại: các lần xử lý</th><th>Bản tóm tắt</th><th>Gọi LLM</th><th></th></tr>`;
+    for (const [id, mk] of rows) {
+      const c = E[id]; if (!c) { h += `<tr><td>${id}</td><td colspan="6" class="muted">chưa chạy</td></tr>`; continue; }
+      const down = c.snapshots.find((x) => x.label === 'khi W1 đang tắt'), fin = last(c);
+      const q = down.queues?.summaries;
+      h += `<tr><td><b>${id}</b></td><td><code>${mk}</code></td><td class="sm">job ${down.jobs[0].status}, ${down.summaries} bản, queue ${q?.ready} ready / ${q?.unacked} unacked, LLM ${down.llm?.total}</td><td>${chipsOf(fin)}</td><td style="text-align:center"><b>${fin.summaries}</b></td><td style="text-align:center;font-size:22px" class="${fin.llm?.total > 1 ? 'n' : 'y'}">${fin.llm?.total}</td><td>${c.passed ? '<span class="y">✔</span>' : '<span class="n">✘</span>'}</td></tr>`;
+    }
+    h += '</table><p class="xs muted" style="margin-top:6px">↻ = message có cờ redelivered (broker giao lại sau khi W1 bị kill). Lệnh tắt: <code>docker compose kill worker1</code> (SIGKILL); lệnh bật: <code>docker compose start worker1</code>.</p>';
+    $('crash-table').innerHTML = h;
+  })();
+
+  // ---- timeline lần thử (F2, F4) ----
+  function attemptsTimeline(c, el, { replayLabel } = {}) {
+    if (!c) { el.innerHTML = nodata('ca này'); return; }
+    const s = last(c), a = s.attempts.filter((x) => x.job_id === 1).sort((x, y) => x.n - y.n);
+    const t0 = new Date(a[0].start), tEnd = Math.max(...a.map((x) => sec(t0, x.end || x.start))) + 0.6;
+    const W = 1100, L = 30, R = 20, X = (t) => L + t / tEnd * (W - L - R), H = 150;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${L}" y1="70" x2="${W - R}" y2="70" stroke="#ddd7cb" stroke-width="2"/>`;
+    const step = tEnd > 8 ? 2 : 1;
+    for (let t = 0; t <= tEnd; t += step) svg += `<line x1="${X(t)}" y1="66" x2="${X(t)}" y2="74" stroke="#5b6470"/><text x="${X(t)}" y="${H - 8}" text-anchor="middle" class="s">${t} s</text>`;
+    a.forEach((x, i) => {
+      const ts = sec(t0, x.start), col = OUTC[x.out] || '#5b6470';
+      svg += `<circle cx="${X(ts)}" cy="70" r="9" fill="${col}"/><text x="${X(ts)}" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">lần ${x.n}</text><text x="${X(ts)}" y="100" text-anchor="middle" font-size="11.5" fill="${col}">${x.out === 'SUCCEEDED' ? 'SUCCEEDED' : (x.code || x.out)}</text>`;
+      if (i > 0 && a[i - 1].end) {
+        const g = sec(a[i - 1].end, x.start), xm = (X(sec(t0, a[i - 1].end)) + X(ts)) / 2;
+        const isReplay = replayLabel && i === a.length - 1;
+        svg += `<text x="${xm}" y="${isReplay ? 125 : 22}" text-anchor="middle" font-size="13" font-weight="700" fill="${isReplay ? '#1f5f8b' : '#8f620f'}">${isReplay ? 'gỡ lỗi + replay' : 'chờ ' + fmt(g, 2) + ' s'}</text>`;
+      }
+    });
+    svg += '</svg>';
+    const llm = s.llm?.total, gaps = (c.metrics.retry_gaps_s || []).map((g) => fmt(g, 2) + ' s').join(' · ');
+    el.innerHTML = svg + `<p class="sm" style="margin-top:2px">Khoảng chờ đo từ bảng <code>processing_attempts</code>: <b>${gaps}</b> · LLM được gọi <b>${llm}</b> lần · ${s.summaries} bản tóm tắt · cùng một <code>message_id</code>${s.replays ? ` · bảng replays: ${s.replays} dòng` : ''}</p>`;
+  }
+  tagFor('F2'); tagFor('F4');
+  attemptsTimeline(E.F2, $('f2-chart'));
+  attemptsTimeline(E.F4, $('f4-chart'), { replayLabel: true });
+
+  // ---- 12. F3 ----
+  (() => {
+    tagFor('F3');
+    const c = E.F3; if (!c) { $('f3-headers').innerHTML = nodata('F3'); return; }
+    const h = c.metrics.dlq_headers || {};
+    $('f3-headers').innerHTML = `<table>${Object.entries(h).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td class="sm">${esc(v)}</td></tr>`).join('')}</table>`;
+    const s = last(c);
+    $('f3-stats').innerHTML = [
+      [s.attempts.length, 'lần xử lý (PERMANENT_ERROR, không thử lại)', 'var(--bad)'],
+      [s.llm?.total ?? '?', 'lời gọi LLM', 'var(--ok)'],
+      [s.jobs[0].status, 'trạng thái job', 'var(--bad)'],
+      [s.queues?.['summaries.dlq']?.ready ?? '?', 'message trong DLQ', 'var(--warn)'],
+    ].map(([b, t, col]) => `<div class="stat"><div class="big" style="font-size:${String(b).length > 4 ? 24 : 40}px;color:${col}">${b}</div><span>${t}</span></div>`).join('');
+  })();
+
+  // ---- 13. H1 ----
+  (() => {
+    tagFor('H1');
+    const c = E.H1; if (!c) { $('h1-chart').innerHTML = nodata('H1'); return; }
+    const s = last(c), a = s.attempts.filter((x) => x.out === 'SUCCEEDED');
+    const t0 = Math.min(...a.map((x) => +new Date(x.start))), tEnd = Math.max(...a.map((x) => +new Date(x.end))) - t0;
+    const W = 560, L = 40, X = (t) => L + t / tEnd * (W - L - 10);
+    let svg = `<svg viewBox="0 0 ${W} 230" width="100%">`;
+    ['W1', 'W2'].forEach((w, i) => {
+      const y = 14 + i * 92;
+      svg += `<text x="0" y="${y + 38}" font-size="15" font-weight="700">${w}</text>`;
+      a.filter((x) => x.w === w).forEach((x) => { const xs = X(+new Date(x.start) - t0), xe = X(+new Date(x.end) - t0); svg += `<rect x="${xs}" y="${y}" width="${Math.max(2, xe - xs - 2)}" height="64" rx="5" fill="${w === 'W1' ? '#1f5f8b' : '#2b7448'}" opacity=".85"/><text x="${(xs + xe) / 2}" y="${y + 37}" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">${x.job_id}</text>`; });
+    });
+    for (let t = 0; t <= tEnd / 1000; t += 2) svg += `<text x="${X(t * 1000)}" y="222" text-anchor="middle" class="s">${t} s</text>`;
+    svg += '</svg>';
+    $('h1-chart').innerHTML = svg + '<p class="xs muted">Mỗi ô là một job (số là job_id), dài bằng thời gian worker xử lý. Hai làn chạy song song, mỗi worker chỉ giữ 1 message tại một thời điểm.</p>';
+    const m = c.metrics, rq = m.running_queue || {};
+    $('h1-stats').innerHTML = `
+      <div class="stat"><div class="big" style="color:var(--ok)">${fmt(m.total_ms / 1000, 1)} s</div><span>xong 20 job; một worker cần ít nhất ${fmt(m.single_worker_estimate_ms / 1000)} s</span></div>
+      <div class="stat"><div class="big">${m.jobs_per_worker?.W1 ?? 0} / ${m.jobs_per_worker?.W2 ?? 0}</div><span>job do W1 / W2 xử lý</span></div>
+      <div class="stat"><div class="big">${rq.ready ?? '?'} · ${rq.unacked ?? '?'}</div><span>lúc đang chạy: message ready · unacked (2 worker × prefetch 1)</span></div>
+      <div class="stat"><div class="big">${s.llm?.total}</div><span>lời gọi LLM, ${s.summaries} bản tóm tắt, không job nào SUCCEEDED 2 lần</span></div>`;
+  })();
+
+  // ---- 14. F7 ----
+  (() => {
+    tagFor('F7');
+    const c = E.F7; if (!c) { $('f7-chart').innerHTML = nodata('F7'); return; }
+    const s = last(c), a = s.attempts;
+    const t0 = Math.min(...a.map((x) => +new Date(x.start))), tEnd = Math.max(...a.map((x) => +new Date(x.end))) - t0 + 500;
+    const W = 640, L = 120, X = (t) => L + t / tEnd * (W - L - 130);
+    let svg = `<svg viewBox="0 0 ${W} 250" width="100%">`;
+    a.forEach((x, i) => {
+      const job = s.jobs.find((j) => j.id === x.job_id), y = 20 + i * 64, xs = X(+new Date(x.start) - t0), xe = X(+new Date(x.end) - t0);
+      const col = job.version === 2 ? '#2b7448' : '#1f5f8b';
+      svg += `<text x="0" y="${y + 18}" font-size="14" font-weight="700">version ${job.version}</text><text x="0" y="${y + 36}" class="s">job ${job.id} · ${x.w}</text>`;
+      svg += `<rect x="${xs}" y="${y}" width="${xe - xs}" height="40" rx="6" fill="${col}" opacity=".9"/><text x="${xs + 8}" y="${y + 25}" font-size="13" fill="#fff" font-weight="700">LLM ${fmt(sec(x.start, x.end), 1)} s</text>`;
+      svg += `<text x="${xe + 6}" y="${y + 25}" font-size="12.5" fill="${col}" font-weight="700">commit ${fmt((+new Date(x.end) - t0) / 1000, 2)} s</text>`;
+    });
+    const v = s.videos?.find((x) => x.id === 'V7');
+    svg += `<rect x="0" y="160" width="${W}" height="56" rx="10" fill="#e1f1e6"/><text x="16" y="194" font-size="18" font-weight="800" fill="#2b7448">Bản hiện tại của V7: version ${v?.current_version ?? '?'} (job ${v?.current_job_id ?? '?'})</text>`;
+    svg += '</svg>';
+    $('f7-chart').innerHTML = svg + `<p class="sm">Version 1 commit <b>sau</b> version 2, nhưng lệnh cập nhật bản hiện tại không đổi dòng nào. <code>GET /videos/V7/summary</code> trả version ${v?.current_version}. LLM ${s.llm?.total} lần, ${s.summaries} bản tóm tắt.</p>`;
+  })();
+
+  // ---- 15. F6 ----
+  (() => {
+    tagFor('F6');
+    const c = E.F6; if (!c) { $('f6-timeline').innerHTML = nodata('F6'); return; }
+    const t0 = new Date(c.started_at);
+    const ev = [
+      ...c.steps.filter((x) => /Gửi|Dừng broker|Chạy lại broker|Bật lại/.test(x.text)).map((x) => ({ at: x.at, text: x.text.replace(/^Bước \d+: /, ''), kind: 'step' })),
+      ...c.commands.map((x) => ({ at: x.at, text: x.cmd, kind: 'cmd' })),
+    ].sort((a, b) => new Date(a.at) - new Date(b.at));
+    $('f6-timeline').innerHTML = `<table>${ev.map((e) => `<tr><td class="xs" style="white-space:nowrap;font-family:var(--mono)">+${fmt(sec(t0, e.at), 1)} s</td><td class="sm">${e.kind === 'cmd' ? `<code>${esc(e.text)}</code>` : esc(e.text)}</td></tr>`).join('')}</table>`;
+    const before = c.snapshots.find((x) => x.label.startsWith('broker vừa chạy lại')), fin = last(c);
+    const j6 = fin.jobs.find((j) => j.id === 6);
+    $('f6-stats').innerHTML = `
+      <div class="stat"><div class="big" style="color:var(--bad)">503</div><span>khi broker dừng, trả về sau ${fmt(c.metrics['503_response_ms'], 1)} ms (không treo)</span></div>
+      <div class="stat"><div class="big" style="color:var(--ok)">${before?.queues?.summaries?.ready ?? '?'}</div><span>message còn nguyên sau khi broker khởi động lại (durable + persistent)</span></div>
+      <div class="stat"><div class="big" style="color:var(--ok)">${fin.jobs.filter((j) => j.status === 'DONE').length}/5</div><span>job DONE sau khi bật lại worker; LLM ${fin.llm?.total} lần</span></div>
+      <div class="note r"><b>Khoảng hở 1:</b> job 6 ${j6 ? j6.status : '?'} trong DB nhưng không có message, 0 lần xử lý. Ghi nhận, không che.</div>`;
+  })();
+
+  // ---- 16. tổng hợp ----
+  (() => {
+    $('sum-title').textContent = `Kết quả: ${passed}/11 tình huống đạt, ${okChecks}/${checks} phép kiểm`;
+    const key = {
+      B0: (c) => `V0 ${fmt(c.metrics.sync_avg_ms)} ms · queue ${fmt(c.metrics.queue_avg_ms, 1)} ms`,
+      H0: (c) => `202 sau ${fmt(c.metrics.response_ms, 1)} ms; LLM 1`,
+      H1: (c) => `${fmt(c.metrics.total_ms / 1000, 1)} s; W1/W2 = ${c.metrics.jobs_per_worker?.W1}/${c.metrics.jobs_per_worker?.W2}`,
+      F1: (c) => `CRASHED → SUCCEEDED; LLM ${last(c).llm?.total}`,
+      F2: (c) => `chờ ${(c.metrics.retry_gaps_s || []).map((g) => fmt(g, 2)).join(' / ')} s; LLM ${last(c).llm?.total}`,
+      F3: (c) => `PERMANENT 1 lần; LLM ${last(c).llm?.total}; DLQ 1`,
+      F4: (c) => `4 × TRANSIENT → DLQ → replay → lần 5 OK; LLM ${last(c).llm?.total}`,
+      F5: (c) => `SUCCEEDED → DUPLICATE; LLM ${last(c).llm?.total}`,
+      F6: (c) => `503 sau ${fmt(c.metrics['503_response_ms'], 1)} ms; 5 message còn; 5 DONE`,
+      F7: () => 'v1 commit sau v2; bản hiện tại = v2',
+      F8: (c) => `1 bản tóm tắt; LLM ${last(c).llm?.total} (khoảng hở 3)`,
+    };
+    $('sum-table').innerHTML = `<table><tr><th>Ca</th><th>Tình huống</th><th>Loại</th><th>Số liệu chính</th><th>Phép kiểm</th></tr>${ORDER.map((id) => { const c = E[id]; return c ? `<tr><td><b>${id}</b></td><td>${esc(c.title)}</td><td><span class="tag ${c.kind.startsWith('Test') ? 'ok' : c.kind === 'Đo' ? 'in' : 'wa'}">${esc(c.kind)}</span></td><td class="sm">${key[id](c)}</td><td class="${c.passed ? 'y' : 'n'}">${c.passed ? '✔' : '✘'} ${c.checks.filter((x) => x.ok).length}/${c.checks.length}</td></tr>` : `<tr><td>${id}</td><td colspan="4" class="muted">chưa chạy</td></tr>`; }).join('')}</table>`;
+    if (E.F6) $('gap1').innerHTML = `F6: job 6 QUEUED, 0 lần xử lý`;
+    if (E.F8) $('gap3').innerHTML = `F8: mock-llm đếm <b class="n">${last(E.F8).llm?.total}</b>`;
+  })();
+})();
+</script>
+<script>
+(() => {
+  const pages = [...document.querySelectorAll('.page')];
+  const slides = pages.map((p) => p.querySelector('.slide'));
+  const deck = document.getElementById('deck');
+  const overlay = document.getElementById('overlay');
+  slides.forEach((s, i) => {
+    const f = document.createElement('div'); f.className = 'foot';
+    f.innerHTML = '<span class="seg">' + (i + 1 >= 19 && i < slides.length - 1 ? 'REPORT · phần bổ sung' : 'REPORT · ' + (s.dataset.seg ? 'thuyết trình ' + s.dataset.seg : 'thuyết trình')) + '</span><span>Block 8 · Nhóm 07 · ' + s.dataset.title + '</span><span class="num">' + (i + 1) + ' / ' + slides.length + '</span>';
+    s.appendChild(f);
+  });
+  let cur = 0, doc = false;
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+    document.getElementById('count').textContent = (cur + 1) + ' / ' + slides.length;
+    overlay.innerHTML = pages[cur].querySelector('.rnote').innerHTML;
+    if (!doc && location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  }
+  function fit() {
+    deck.style.setProperty('--s', Math.min(innerWidth / 1300, innerHeight / 740));
+    document.documentElement.style.setProperty('--z', Math.min(1, (innerWidth - 48) / 1280).toFixed(4));
+  }
+  function setDoc(on) {
+    doc = on; document.body.classList.toggle('doc', on); document.documentElement.classList.toggle('doc', on);
+    document.getElementById('mode').textContent = on ? '🖥 Trình chiếu' : '📖 Đọc tài liệu';
+    overlay.classList.remove('on'); fit();
+    if (on) pages[cur].scrollIntoView(); else { scrollTo(0, 0); show(cur); }
+  }
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (n && !doc) show(n - 1); });
+  document.getElementById('toc').addEventListener('click', (e) => { const a = e.target.closest('a[data-go]'); if (!a) return; e.preventDefault(); cur = +a.dataset.go - 1; pages[cur].scrollIntoView({ behavior: 'smooth' }); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'd' || e.key === 'D') return setDoc(!doc);
+    if (doc) return;
+    if (['ArrowRight', 'PageDown', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'n' || e.key === 'N') overlay.classList.toggle('on');
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  });
+  document.getElementById('mode').onclick = () => setDoc(!doc);
+  document.getElementById('shownote').onclick = () => { if (!doc) overlay.classList.toggle('on'); };
+  document.getElementById('prev').onclick = () => show(cur - 1);
+  document.getElementById('next').onclick = () => show(cur + 1);
+  document.getElementById('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  fit(); show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  if (new URLSearchParams(location.search).get('mode') === 'doc') setDoc(true);
+})();
+</script>
+</body>
+</html>

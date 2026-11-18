@@ -6,9 +6,12 @@ import path from 'node:path';
 import { ROOT } from '../tests/helpers/stack.js';
 
 const node = process.execPath;
-const TESTS = ['h0', 'f2', 'f3', 'f4', 'f7'].map((n) => `tests/${n}.test.js`);
+const UNIT = ['openapi', 'errors', 'topology'].map((n) => `tests/unit/${n}.test.js`);
+const INTEGRATION = ['h0', 'f2', 'f3', 'f4', 'f7'].map((n) => `tests/integration/${n}.test.js`);
+// Kết quả test ghi cả ra màn hình lẫn evidence/test-output.txt (để nộp kèm).
+const REPORTERS = ['--test-reporter=spec', '--test-reporter-destination=stdout', '--test-reporter=spec', '--test-reporter-destination=evidence/test-output.txt'];
 const PLAN = [
-  ['Test tự động: H0, F2, F3, F4, F7', [node, '--test', '--test-concurrency=1', ...TESTS]],
+  ['Test: 16 unit test (không cần Docker) + 5 test tích hợp H0, F2, F3, F4, F7', [node, '--test', '--test-concurrency=1', ...REPORTERS, ...UNIT, ...INTEGRATION]],
   ['B0: đo bản đồng bộ và bản queue', [node, 'scripts/b0-measure.js', '--auto']],
   ['H1: 20 job, hai worker', [node, 'scripts/demo/h1.js', '--auto']],
   ['F1: tắt worker tại before_llm_call', [node, 'scripts/demo/f1.js', '--auto']],
@@ -50,5 +53,6 @@ console.log('\n\x1b[1m══ Tổng hợp ══\x1b[0m');
 for (const r of rows) console.log(`  ${r[3] === 'ĐẠT' ? '\x1b[32m✔' : '\x1b[31m✘'} ${r[0].padEnd(3)} ${r[1].padEnd(42)} ${r[4]}\x1b[0m`);
 console.log('\nĐã ghi evidence/SUMMARY.md');
 
-console.log('\n\x1b[1m\x1b[35m▶▶ Cập nhật dữ liệu cho slide\x1b[0m');
+console.log('\n\x1b[1m\x1b[35m▶▶ Cập nhật số liệu cho slide và REPORT.html\x1b[0m');
 await run([node, 'scripts/build-slides-data.js']);
+await run([node, 'scripts/build-report.js']);

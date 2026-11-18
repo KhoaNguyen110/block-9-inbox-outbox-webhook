@@ -1,8 +1,8 @@
 // H0 · Chạy bình thường (test tự động)
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, db, reset, snapshot, waitJob, outcomes, llmCalls, allQueuesEmpty } from './helpers/stack.js';
-import { Evidence } from './helpers/evidence.js';
+import { api, db, reset, snapshot, waitJob, outcomes, llmCalls, allQueuesEmpty } from '../helpers/stack.js';
+import { Evidence } from '../helpers/evidence.js';
 
 after(() => db.end());
 

@@ -33,7 +33,7 @@ Số liệu trích dẫn lấy từ lần chạy `npm run evidence:all` gần nh
 
 | | Bản đồng bộ `POST /v0/summaries` | Bản dùng queue `POST /summaries` |
 |---|---|---|
-| Client chờ | khoảng **2 000 ms** mỗi request | khoảng **10 ms** mỗi request |
+| Client chờ | khoảng **2 000 ms** mỗi request | khoảng **10–20 ms** mỗi request |
 | Việc thật | xong khi response trả về | xong sau 2 đến 6 giây, client hỏi lại để biết |
 
 Thời gian chờ của client không còn phụ thuộc thời gian xử lý. Đổi lại, client phải hiểu thêm trạng thái `QUEUED` và tự hỏi lại kết quả.
@@ -73,7 +73,7 @@ tests/ + scripts/ (chạy trên máy): reset · gọi API · đọc DB · đếm
 | `worker1`, `worker2` | Xử lý message theo 7 bước, retry, DLQ | `services/worker/index.js`, `services/worker/markers.js` |
 | `mock-llm` | LLM giả: độ trễ, luật lỗi, bộ đếm | `services/mock-llm/index.js` |
 | RabbitMQ | Giữ và phát message | `shared/topology.js`, `rabbitmq/90-block8.conf` |
-| PostgreSQL | `videos`, `jobs`, `summaries`, `processing_attempts`, `replays`, `worker_heartbeats` | `db/001_schema.sql`, `db/002_seed.sql` |
+| PostgreSQL | `videos`, `jobs`, `summaries`, `processing_attempts`, `replays`, `worker_heartbeats` | `db/001_schema.sql`, `data/seed.sql` |
 | Dùng chung | Kết nối lại broker + publisher confirm, transaction, phân loại lỗi | `shared/amqp.js`, `shared/db.js`, `shared/errors.js` |
 
 ---
@@ -223,7 +223,7 @@ Không chọn plugin delayed-message-exchange vì image mặc định không có
 
 **Lỗi vĩnh viễn hoặc hết lượt** (hàm `deadLetter`): một transaction (attempt + job `DEAD_LETTERED`) → publish sang `summaries.dlq` kèm header lỗi, chờ confirm → ack. Thứ tự này đúng như bài giảng mô tả khoảng hở 2.
 
-Kết quả đo được: F2 chờ khoảng **1,01 s** rồi **3,01 s**; F4 chờ khoảng **1,01 s, 3,01 s, 9,02 s** (đo từ lúc lần trước kết thúc đến lúc lần sau bắt đầu, lấy từ `processing_attempts`; mỗi lần chạy lệch nhau vài phần trăm giây).
+Kết quả đo được: F2 chờ khoảng **1,01 s** rồi **3,02 s**; F4 chờ khoảng **1,02 s, 3,05 s, 9,02 s** (đo từ lúc lần trước kết thúc đến lúc lần sau bắt đầu, lấy từ `processing_attempts`; mỗi lần chạy lệch nhau vài phần trăm giây).
 
 ### Đếm lượt trong DB
 
@@ -287,6 +287,10 @@ Version được cấp trong transaction tạo job bằng `UPDATE videos SET las
 | `node:test` + script Node | Có sẵn trong Node 22. Script Node chạy giống nhau trên Windows và macOS, không vướng cú pháp shell và CRLF | Jest/Vitest: thêm dependency mà không cần cho test tích hợp |
 | Đếm message bằng `rabbitmqctl list_queues` | Hỏi thẳng các queue process, số liệu tức thời | Management HTTP API: với queue đang rảnh, số liệu có thể cũ hàng chục giây (xem mục 12) |
 | `clock_timestamp()` trong SQL | Giờ thật lúc chạy lệnh | `now()` là giờ bắt đầu transaction, khoảng cách retry sẽ đo sai |
+| **OpenAPI 3.1** viết tay + **Swagger UI** tại `/docs` | Chuẩn mở, thử request ngay trên trình duyệt; mô tả cả message `SummarizeVideo`; unit test so route trong code với đặc tả | swagger-jsdoc (đặc tả rải trong comment), Postman (không phải chuẩn mở), Redoc (không thử được request) |
+| Log **JSON Lines** ra stdout + `correlation_id` | Mỗi sự kiện một dòng JSON; `correlation_id` nối log API → worker → DLQ; ELK/Loki gom được mà không đổi code | Dựng ELK/Loki trong lab (nặng, không thêm giá trị cho bài queue), winston/pino (thêm dependency) |
+
+Lý do đầy đủ của từng lựa chọn, kèm phương án đã loại và đánh đổi, nằm ở [REPORT.md](../REPORT.md) mục 4.
 
 ---
 

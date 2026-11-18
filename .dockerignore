@@ -1,6 +1,10 @@
 node_modules
 evidence
-docs
+docs/*.md
+docs/*.html
 tests
 scripts
+report
+data
+REPORT.*
 .git

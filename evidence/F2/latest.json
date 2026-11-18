@@ -3,23 +3,23 @@
   "title": "LLM trả 429 hai lần đầu",
   "kind": "Test tự động",
   "expected": "Ba lần xử lý: hai TRANSIENT_ERROR, một SUCCEEDED. Khoảng cách giữa các lần đúng policy (1 s, 3 s). Một bản tóm tắt; LLM được gọi 3 lần.",
-  "started_at": "2026-11-16T15:04:44.943Z",
-  "finished_at": "2026-11-16T15:04:55.491Z",
+  "started_at": "2026-11-17T17:19:12.988Z",
+  "finished_at": "2026-11-17T17:19:24.722Z",
   "steps": [
     {
-      "at": "2026-11-16T15:04:44.944Z",
+      "at": "2026-11-17T17:19:12.990Z",
       "text": "Reset"
     },
     {
-      "at": "2026-11-16T15:04:49.305Z",
+      "at": "2026-11-17T17:19:18.016Z",
       "text": "Cài lỗi ở mock-llm: video V1 trả 429 cho 2 lời gọi đầu"
     },
     {
-      "at": "2026-11-16T15:04:49.326Z",
+      "at": "2026-11-17T17:19:18.039Z",
       "text": "POST /summaries {video_id: \"V1\"}"
     },
     {
-      "at": "2026-11-16T15:04:49.358Z",
+      "at": "2026-11-17T17:19:18.077Z",
       "text": "Chờ job DONE (sau 2 lần thử lại có khoảng chờ)"
     }
   ],
@@ -27,7 +27,7 @@
   "metrics": {
     "retry_gaps_s": [
       1.01,
-      3.01
+      3.02
     ]
   },
   "checks": [
@@ -103,7 +103,7 @@
   "snapshots": [
     {
       "label": "cuối cùng",
-      "at": "2026-11-16T15:04:55.489Z",
+      "at": "2026-11-17T17:19:24.716Z",
       "jobs": [
         {
           "id": 1,
@@ -111,10 +111,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "eb4c92ff-8547-4cea-97a3-faab1843fa0e",
-          "correlation_id": "5d82a0ff-60be-405c-b0eb-641aec2bae19",
-          "created_at": "2026-11-16T15:04:49.340Z",
-          "done_at": "2026-11-16T15:04:53.717Z"
+          "message_id": "09004dc3-c722-4a25-b9e0-49e9df24c50f",
+          "correlation_id": "905d2dfc-df04-4c6b-963f-28d7f125a633",
+          "created_at": "2026-11-17T17:19:18.075Z",
+          "done_at": "2026-11-17T17:19:22.587Z"
         }
       ],
       "summaries": [
@@ -128,34 +128,34 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "eb4c92ff-8547-4cea-97a3-faab1843fa0e",
+          "message_id": "09004dc3-c722-4a25-b9e0-49e9df24c50f",
           "attempt_no": 1,
-          "worker_id": "W1",
-          "redelivered": false,
-          "started_at": "2026-11-16T15:04:49.358Z",
-          "finished_at": "2026-11-16T15:04:49.374Z",
-          "outcome": "TRANSIENT_ERROR",
-          "error_code": "LLM_429"
-        },
-        {
-          "job_id": 1,
-          "message_id": "eb4c92ff-8547-4cea-97a3-faab1843fa0e",
-          "attempt_no": 2,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-16T15:04:50.387Z",
-          "finished_at": "2026-11-16T15:04:50.396Z",
+          "started_at": "2026-11-17T17:19:18.094Z",
+          "finished_at": "2026-11-17T17:19:18.173Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_429"
         },
         {
           "job_id": 1,
-          "message_id": "eb4c92ff-8547-4cea-97a3-faab1843fa0e",
-          "attempt_no": 3,
+          "message_id": "09004dc3-c722-4a25-b9e0-49e9df24c50f",
+          "attempt_no": 2,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-16T15:04:53.407Z",
-          "finished_at": "2026-11-16T15:04:53.721Z",
+          "started_at": "2026-11-17T17:19:19.187Z",
+          "finished_at": "2026-11-17T17:19:19.259Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_429"
+        },
+        {
+          "job_id": 1,
+          "message_id": "09004dc3-c722-4a25-b9e0-49e9df24c50f",
+          "attempt_no": 3,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-17T17:19:22.274Z",
+          "finished_at": "2026-11-17T17:19:22.590Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         }

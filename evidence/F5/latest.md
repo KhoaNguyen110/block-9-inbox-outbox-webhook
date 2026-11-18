@@ -1,36 +1,36 @@
 # F5: Tắt worker tại after_commit_before_ack
 
 - Loại: Demo, tắt process thật
-- Bắt đầu: 2026-11-16T15:08:25.313Z
-- Kết thúc: 2026-11-16T15:08:45.806Z
+- Bắt đầu: 2026-11-17T17:21:28.197Z
+- Kết thúc: 2026-11-17T17:21:50.947Z
 - Kết quả: **ĐẠT** (11/11 phép kiểm)
 - Kết quả mong đợi (theo đề): Trước khi tắt, DB đã có bản tóm tắt. Sau khi bật lại: message được giao lại, lần xử lý mới ghi DUPLICATE, vẫn một bản tóm tắt, LLM vẫn chỉ được gọi 1 lần, message đã được ack.
 
 ## Các bước
 
-- `15:08:25.317` Bước 1: Chuẩn bị: dữ liệu mới, mọi queue trống; dừng W2 để message chắc chắn đến W1
-- `15:08:30.562` Bước 2: Chạy lại W1 với marker PAUSE_AT=after_commit_before_ack
-- `15:08:33.835` Bước 3: Gửi yêu cầu: POST /summaries {video_id: "V1"}
-- `15:08:33.875` Bước 4: Chờ W1 chạy tới marker after_commit_before_ack
-- `15:08:37.150` Bước 5: Tắt W1 THẬT: docker compose kill worker1 (SIGKILL, không chạy catch/finally nào)
-- `15:08:37.844` Bước 6: Snapshot khi W1 đang tắt: broker đưa message về ready
-- `15:08:41.324` Bước 7: Bật lại W1: docker compose start worker1 (marker chỉ dừng ở lần xử lý đầu, nên lần giao lại chạy thẳng)
-- `15:08:42.572` Bước 8: Snapshot cuối cùng
-- `15:08:44.206` Bước 9: Đưa hệ thống về cấu hình chuẩn (bỏ marker, bật lại W2)
+- `17:21:28.201` Bước 1: Chuẩn bị: dữ liệu mới, mọi queue trống; dừng W2 để message chắc chắn đến W1
+- `17:21:34.756` Bước 2: Chạy lại W1 với marker PAUSE_AT=after_commit_before_ack
+- `17:21:38.724` Bước 3: Gửi yêu cầu: POST /summaries {video_id: "V1"}
+- `17:21:38.756` Bước 4: Chờ W1 chạy tới marker after_commit_before_ack
+- `17:21:41.896` Bước 5: Tắt W1 THẬT: docker compose kill worker1 (SIGKILL, không chạy catch/finally nào)
+- `17:21:42.597` Bước 6: Snapshot khi W1 đang tắt: broker đưa message về ready
+- `17:21:45.949` Bước 7: Bật lại W1: docker compose start worker1 (marker chỉ dừng ở lần xử lý đầu, nên lần giao lại chạy thẳng)
+- `17:21:47.352` Bước 8: Snapshot cuối cùng
+- `17:21:49.111` Bước 9: Đưa hệ thống về cấu hình chuẩn (bỏ marker, bật lại W2)
 
 ## Lệnh đã chạy
 
-- `15:08:30.561` `docker compose stop worker2`
-- `15:08:31.977` `W1_PAUSE_AT=after_commit_before_ack docker compose up -d --no-deps worker1`
-- `15:08:37.844` `docker compose kill worker1`
-- `15:08:42.563` `docker compose start worker1`
-- `15:08:45.806` `W1_PAUSE_AT= docker compose up -d --no-deps worker1 worker2`
+- `17:21:34.756` `docker compose stop worker2`
+- `17:21:36.357` `W1_PAUSE_AT=after_commit_before_ack docker compose up -d --no-deps worker1`
+- `17:21:42.596` `docker compose kill worker1`
+- `17:21:47.346` `docker compose start worker1`
+- `17:21:50.946` `W1_PAUSE_AT= docker compose up -d --no-deps worker1 worker2`
 
 ## Số đo
 
 | chỉ số | giá trị |
 | --- | --- |
-| marker_line | 2026-11-16T15:08:34.298Z worker-W1 MARKER_REACHED marker=after_commit_before_ack job_id=1 message_id=7d833b9c-94fb-4344-acb8-645e794999db attempt_no=1 |
+| marker_line | {"ts":"2026-11-17T17:21:39.146Z","svc":"worker-W1","event":"MARKER_REACHED","marker":"after_commit_before_ack","job_id":1,"message_id":"da87347c-e831-4c7c-9ad7-c108da76230a","correlation_id":"92ca4dc8-0ae7-4dc9-999d-90820d7434da","attempt_no":1} |
 
 ## Phép kiểm
 
@@ -48,13 +48,13 @@
 | ✅ | LLM vẫn chỉ được gọi 1 lần | 1 | 1 |
 | ✅ | Message đã được ack: mọi queue trống | true | true |
 
-## Snapshot: W1 đang dừng tại marker after_commit_before_ack (15:08:37.147)
+## Snapshot: W1 đang dừng tại marker after_commit_before_ack (17:21:41.895)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | DONE |  | 7d833b9c… | 15:08:33.862 | 15:08:34.286 |
+| 1 | V1 | 1 | DONE |  | da87347c… | 17:21:38.745 | 17:21:39.132 |
 
 **summaries**: 1 bản
 
@@ -66,7 +66,7 @@
 
 | job | lần | worker | giao lại | bắt đầu | kết thúc | kết quả | mã lỗi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | W1 |  | 15:08:33.881 | 15:08:34.291 | SUCCEEDED |  |
+| 1 | 1 | W1 |  | 17:21:38.760 | 17:21:39.138 | SUCCEEDED |  |
 
 **videos (bản hiện tại)**
 
@@ -86,13 +86,13 @@
 
 **mock-llm**: tổng 1 lời gọi; theo job: {"1":1}
 
-## Snapshot: khi W1 đang tắt (15:08:41.324)
+## Snapshot: khi W1 đang tắt (17:21:45.948)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | DONE |  | 7d833b9c… | 15:08:33.862 | 15:08:34.286 |
+| 1 | V1 | 1 | DONE |  | da87347c… | 17:21:38.745 | 17:21:39.132 |
 
 **summaries**: 1 bản
 
@@ -104,7 +104,7 @@
 
 | job | lần | worker | giao lại | bắt đầu | kết thúc | kết quả | mã lỗi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | W1 |  | 15:08:33.881 | 15:08:34.291 | SUCCEEDED |  |
+| 1 | 1 | W1 |  | 17:21:38.760 | 17:21:39.138 | SUCCEEDED |  |
 
 **videos (bản hiện tại)**
 
@@ -124,13 +124,13 @@
 
 **mock-llm**: tổng 1 lời gọi; theo job: {"1":1}
 
-## Snapshot: cuối cùng (15:08:44.205)
+## Snapshot: cuối cùng (17:21:49.110)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | DONE |  | 7d833b9c… | 15:08:33.862 | 15:08:34.286 |
+| 1 | V1 | 1 | DONE |  | da87347c… | 17:21:38.745 | 17:21:39.132 |
 
 **summaries**: 1 bản
 
@@ -142,8 +142,8 @@
 
 | job | lần | worker | giao lại | bắt đầu | kết thúc | kết quả | mã lỗi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | W1 |  | 15:08:33.881 | 15:08:34.291 | SUCCEEDED |  |
-| 1 | 2 | W1 | có | 15:08:42.503 | 15:08:42.510 | DUPLICATE |  |
+| 1 | 1 | W1 |  | 17:21:38.760 | 17:21:39.138 | SUCCEEDED |  |
+| 1 | 2 | W1 | có | 17:21:47.327 | 17:21:47.334 | DUPLICATE |  |
 
 **videos (bản hiện tại)**
 

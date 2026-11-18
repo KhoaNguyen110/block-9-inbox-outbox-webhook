@@ -1,23 +1,23 @@
 # F2: LLM trả 429 hai lần đầu
 
 - Loại: Test tự động
-- Bắt đầu: 2026-11-16T15:04:44.943Z
-- Kết thúc: 2026-11-16T15:04:55.491Z
+- Bắt đầu: 2026-11-17T17:19:12.988Z
+- Kết thúc: 2026-11-17T17:19:24.722Z
 - Kết quả: **ĐẠT** (9/9 phép kiểm)
 - Kết quả mong đợi (theo đề): Ba lần xử lý: hai TRANSIENT_ERROR, một SUCCEEDED. Khoảng cách giữa các lần đúng policy (1 s, 3 s). Một bản tóm tắt; LLM được gọi 3 lần.
 
 ## Các bước
 
-- `15:04:44.944` Reset
-- `15:04:49.305` Cài lỗi ở mock-llm: video V1 trả 429 cho 2 lời gọi đầu
-- `15:04:49.326` POST /summaries {video_id: "V1"}
-- `15:04:49.358` Chờ job DONE (sau 2 lần thử lại có khoảng chờ)
+- `17:19:12.990` Reset
+- `17:19:18.016` Cài lỗi ở mock-llm: video V1 trả 429 cho 2 lời gọi đầu
+- `17:19:18.039` POST /summaries {video_id: "V1"}
+- `17:19:18.077` Chờ job DONE (sau 2 lần thử lại có khoảng chờ)
 
 ## Số đo
 
 | chỉ số | giá trị |
 | --- | --- |
-| retry_gaps_s | [1.01,3.01] |
+| retry_gaps_s | [1.01,3.02] |
 
 ## Phép kiểm
 
@@ -33,13 +33,13 @@
 | ✅ | mock-llm được gọi 3 lần (mỗi lần thử là một lời gọi) | 3 | 3 |
 | ✅ | Mọi queue trống | true | true |
 
-## Snapshot: cuối cùng (15:04:55.489)
+## Snapshot: cuối cùng (17:19:24.716)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | DONE |  | eb4c92ff… | 15:04:49.340 | 15:04:53.717 |
+| 1 | V1 | 1 | DONE |  | 09004dc3… | 17:19:18.075 | 17:19:22.587 |
 
 **summaries**: 1 bản
 
@@ -51,9 +51,9 @@
 
 | job | lần | worker | giao lại | bắt đầu | kết thúc | kết quả | mã lỗi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | W1 |  | 15:04:49.358 | 15:04:49.374 | TRANSIENT_ERROR | LLM_429 |
-| 1 | 2 | W2 |  | 15:04:50.387 | 15:04:50.396 | TRANSIENT_ERROR | LLM_429 |
-| 1 | 3 | W1 |  | 15:04:53.407 | 15:04:53.721 | SUCCEEDED |  |
+| 1 | 1 | W2 |  | 17:19:18.094 | 17:19:18.173 | TRANSIENT_ERROR | LLM_429 |
+| 1 | 2 | W1 |  | 17:19:19.187 | 17:19:19.259 | TRANSIENT_ERROR | LLM_429 |
+| 1 | 3 | W2 |  | 17:19:22.274 | 17:19:22.590 | SUCCEEDED |  |
 
 **videos (bản hiện tại)**
 

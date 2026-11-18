@@ -1,0 +1,490 @@
+<!-- Slide bổ sung cho REPORT.html: các lựa chọn của nhóm (chọn gì, không chọn gì, vì sao, đánh đổi).
+     Mỗi <section> là một slide 1280×720, dùng chung CSS với docs/slides.html.
+     <aside class="notes"> là phần giải thích hiện ở chế độ "Đọc tài liệu".
+     {{tên}} được scripts/build-report.js thay bằng số liệu thật đọc từ evidence/.
+     Build: npm run report -->
+
+<section class="slide cover" data-title="Phần bổ sung: các lựa chọn của nhóm" style="--pc:#5f4697">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="kick">Phần bổ sung của báo cáo</div>
+    <h1 style="font-size:52px;line-height:1.1;font-weight:800;letter-spacing:-.02em;max-width:22ch">Các lựa chọn của nhóm: chọn gì, không chọn gì, vì sao</h1>
+    <p class="muted" style="font-size:19px;margin-top:14px;max-width:62ch">Mỗi slide tiếp theo là một quyết định dẫn tới kết quả cuối cùng. Cột xanh: lý do chọn. Cột đỏ: phương án đã cân nhắc nhưng không chọn, kèm lý do. Cột vàng: đánh đổi nhóm chấp nhận và bằng chứng. Chi tiết trong REPORT.md mục 4.</p>
+    <div class="chips" style="margin-top:22px;max-width:1080px">
+      <span class="chip in">Queue + 202</span><span class="chip in">RabbitMQ</span><span class="chip in">Node.js + Express</span><span class="chip in">PostgreSQL</span><span class="chip in">amqplib + nối lại</span><span class="chip in">Điều kiện 202</span><span class="chip in">Ack sau commit</span><span class="chip in">Nhật ký lần xử lý</span><span class="chip in">Phân loại lỗi</span><span class="chip in">Retry 3 queue TTL</span><span class="chip in">Đếm lượt trong DB</span><span class="chip in">DLQ + replay</span><span class="chip in">Prefetch 1</span><span class="chip in">Kiểm tra version</span><span class="chip in">mock-llm</span><span class="chip in">Tắt process thật</span><span class="chip in">Docker Compose</span><span class="chip in">Kiểm thử + evidence</span><span class="chip in">OpenAPI + Swagger</span><span class="chip in">Logging + health</span>
+    </div>
+  </div>
+  <aside class="notes">Phần này bổ sung vào bộ slide thuyết trình theo yêu cầu nộp REPORT.html: giải thích các lựa chọn nhóm đã đưa ra cho kết quả cuối cùng. Có 20 lựa chọn, đi theo thứ tự từ kiến trúc tổng thể (vì sao dùng queue, broker nào, ngôn ngữ nào, cơ sở dữ liệu nào), qua từng cơ chế của bài (202, ack, retry, DLQ, thứ tự), tới cách kiểm thử, tài liệu API, logging và triển khai. Mỗi slide theo cùng một khung ba cột. Bản đầy đủ, có thêm vị trí trong code, nằm ở REPORT.md mục 4; bảng tóm tắt ở slide gần cuối.</aside>
+</section>
+
+<section class="slide" data-title="Kết quả cuối cùng" style="--pc:#2b7448">
+  <div class="kick">Báo cáo · Kết quả cuối cùng</div>
+  <h2 style="margin-bottom:12px">Kết quả cuối cùng, đo trên hệ thống chạy thật</h2>
+  <table style="font-size:13.5px">
+    <tr><th>Đại lượng</th><th>Bản đồng bộ (V0)</th><th>Bản nộp (V3)</th><th>Minh chứng</th></tr>
+    <tr><td>Client chờ mỗi yêu cầu (LLM giả 2 s)</td><td><span class="tag no">≈ {{b0_sync}} ms</span></td><td><span class="tag ok">≈ {{b0_queue}} ms, nhanh hơn ~{{b0_ratio}} lần</span></td><td><code>evidence/B0</code></td></tr>
+    <tr><td>11 tình huống B0, H0, H1, F1 – F8 đạt kết quả mong đợi của đề</td><td>—</td><td><b>{{cases}}</b> · <b>{{checks}}</b> phép kiểm</td><td><code>evidence/SUMMARY.md</code></td></tr>
+    <tr><td>Test tự động (unit + tích hợp trên stack thật)</td><td>—</td><td><b>{{tests}}</b></td><td><code>evidence/test-output.txt</code></td></tr>
+    <tr><td>Worker sập trước khi gọi LLM / sau commit (F1, F5)</td><td>client lỗi, không biết việc đã xong chưa</td><td>không mất việc, không làm lặp; LLM {{f1_llm}} lần / {{f5_llm}} lần</td><td><code>F1</code>, <code>F5</code></td></tr>
+    <tr><td>LLM trả 429 / 503 (F2, F4)</td><td>client nhận lỗi</td><td>chờ {{f2_gaps}} s rồi thành công; 503 kéo dài: chờ {{f4_gaps}} s → DLQ → replay</td><td><code>F2</code>, <code>F4</code></td></tr>
+    <tr><td>Broker dừng (F6)</td><td>—</td><td>503 sau {{f6_503}} ms; 5 message còn nguyên sau khi broker chạy lại</td><td><code>F6</code></td></tr>
+    <tr><td>Hai worker (H1, 20 job, LLM giả 1 s)</td><td>—</td><td>{{h1_total}} s, chia {{h1_split}}; lúc chạy {{h1_running}}</td><td><code>H1</code></td></tr>
+    <tr><td>Khoảng hở được ghi nhận, không che</td><td>—</td><td>F6: job QUEUED không có message · F8: LLM {{f8_llm}} lần</td><td><code>F6</code>, <code>F8</code></td></tr>
+    <tr><td>Tài liệu API khớp code</td><td>—</td><td>OpenAPI 3.1 + Swagger UI <code>/docs</code>; test khóa route và trường message</td><td><code>tests/unit/openapi.test.js</code></td></tr>
+  </table>
+  <p class="xs muted" style="margin-top:6px">Số liệu chèn tự động từ lần chạy <code>npm run evidence:all</code> ngày {{run_at}}. Các con số đếm (số lần gọi LLM, số bản tóm tắt, số message) giống nhau ở mọi lần chạy; số mili giây lệch nhẹ.</p>
+  <aside class="notes">Bảng trả lời câu hỏi "nhóm đạt được gì". Cột bên trái là bản đồng bộ V0 mà đề yêu cầu giữ lại để so sánh (route /v0/summaries); cột bên phải là bản nộp cuối cùng V3. Mọi con số trong bảng được script build-report đọc từ thư mục evidence lúc dựng REPORT.html, không gõ tay. Các con số đếm như số lần gọi LLM, số bản tóm tắt hay số message ở từng queue giống nhau ở mọi lần chạy; số mili giây thay đổi nhẹ tùy máy.</aside>
+</section>
+
+<section class="slide" data-title="Đối chiếu yêu cầu nộp" style="--pc:#1f5f8b">
+  <div class="kick">Báo cáo · Yêu cầu nộp</div>
+  <h2>Đối chiếu yêu cầu nộp với gói bài</h2>
+  <table>
+    <tr><th>Yêu cầu</th><th>Đáp ứng ở đâu</th></tr>
+    <tr><td><b>Mã nguồn</b></td><td><code>services/</code> (api, worker, mock-llm), <code>shared/</code>, <code>db/</code>, <code>tests/</code>, <code>scripts/</code>, <code>docker-compose.yml</code>, <code>Dockerfile</code></td></tr>
+    <tr><td><b>Data</b></td><td><code>data/seed.sql</code> (9 video, V7 cho F7, V9 không có âm thanh) + <code>data/README.md</code>; dữ liệu đo được của 11 ca trong <code>evidence/</code></td></tr>
+    <tr><td><b>README.md hướng dẫn triển khai</b></td><td><code>README.md</code>: môi trường, triển khai 3 lệnh, cấu hình, dữ liệu, sử dụng, tái tạo evidence, API, sự cố thường gặp</td></tr>
+    <tr><td><b>REPORT.md: chọn X vì…, không chọn Y vì…</b></td><td><code>REPORT.md</code> §4: 20 lựa chọn, mỗi lựa chọn có <b>Nhóm chọn / Không chọn / Đánh đổi chấp nhận</b>; §5 bảng tóm tắt</td></tr>
+    <tr><td><b>REPORT.html: slide kèm giải thích</b></td><td>File này: 19 slide thuyết trình + phần bổ sung giải thích kết quả, 20 lựa chọn và giới hạn; mỗi slide có giải thích (nút <b>📖 Đọc tài liệu</b>)</td></tr>
+    <tr><td>Ví dụ của thầy: stack, tài liệu API, logging</td><td>Lựa chọn 3 (Node.js + Express), 19 (OpenAPI + Swagger UI), 20 (JSON Lines + correlation_id, không dựng ELK)</td></tr>
+    <tr><td>Yêu cầu bài thực hành (contract, V0 – V3, 11 ca, bằng chứng)</td><td><code>AUDIT.md</code>: từng yêu cầu ↔ code ↔ bằng chứng</td></tr>
+  </table>
+  <aside class="notes">Slide này đối chiếu từng mục trong yêu cầu nộp của thầy với chỗ đáp ứng trong gói bài. Ba ví dụ thầy nêu trong đề (chọn stack, chọn công cụ tài liệu API như Swagger, chọn giải pháp logging như ELK) đều có slide riêng trong phần bổ sung. Phần đối chiếu chi tiết với yêu cầu của bài thực hành (contract API, bốn phiên bản, 11 tình huống, bằng chứng) nằm trong AUDIT.md.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 1: queue + 202" style="--pc:#1f5f8b">
+  <div class="kick">Lựa chọn 1/20 · Cách xử lý yêu cầu</div>
+  <h2>Giao việc qua queue, trả 202 + status_url, client hỏi lại</h2>
+  <p class="lead">Thời gian chờ của client không còn phụ thuộc thời gian xử lý: B0 đo được ≈ {{b0_sync}} ms (đồng bộ) so với ≈ {{b0_queue}} ms (queue)</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Việc tóm tắt dài và không đoán trước: client không còn timeout giữa chừng rồi gửi lại, tính tiền LLM hai lần</li>
+      <li>Worker có thể đang tắt: message nằm chờ trong queue</li>
+      <li>Lỗi tạm thời được thử lại phía sau, client không phải chờ</li>
+      <li>Điều tiết được tốc độ gọi nhà cung cấp LLM bằng số worker và prefetch</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Xử lý đồng bộ</b> (giữ ở <code>/v0</code> để đo): client giữ kết nối suốt thời gian gọi LLM</li>
+      <li><b>RPC qua broker</b> (<code>reply_to</code>, <code>correlation_id</code>): client vẫn chờ; API khởi động lại là mất danh sách chờ trong RAM</li>
+      <li><b>Webhook / WebSocket / SSE</b> báo kết quả: thêm hạ tầng, thông báo vẫn có thể thất lạc; vẫn cần API trạng thái làm nguồn sự thật</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Client phải hiểu thêm trạng thái <code>QUEUED</code> và tự hỏi lại. Hệ thống có thêm broker và các khoảng hở ghi hai nơi.</p><p><b>Bằng chứng:</b> B0, H0 (hỏi ngay sau 202 vẫn QUEUED).</p></div>
+  </div>
+  <aside class="notes">Đây là quyết định nền tảng. Bản đồng bộ bắt client chờ bằng đúng thời gian gọi LLM; với video thật cỡ 2 phút, client sẽ timeout rồi gửi lại, và LLM bị gọi hai lần. RPC qua broker như đã học ở môn Kiến trúc phần mềm vẫn bắt client chờ, và nếu API khởi động lại giữa chừng thì kết quả về mà không còn ai nhận. Cách giao việc cho worker chỉ cần chắc chắn yêu cầu đã được lưu an toàn rồi trả 202 kèm status_url. Đổi lại client phải polling và hệ thống có thêm trạng thái QUEUED.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 2: RabbitMQ" style="--pc:#1c6f69">
+  <div class="kick">Lựa chọn 2/20 · Message broker</div>
+  <h2>RabbitMQ 4.1, classic queue durable</h2>
+  <p class="lead">Có sẵn đúng các khái niệm của bài: publisher confirm, ack từng message, cờ redelivered, TTL + dead-letter exchange</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Khớp một-một với contract của đề: không phải nộp bảng đối chiếu ack, giao lại, retry, DLQ</li>
+      <li>Worker chết là broker tự giao lại message chưa ack, kèm cờ <code>redelivered</code></li>
+      <li>TTL + dead-letter exchange làm retry có hẹn giờ mà không cần plugin</li>
+      <li>Giao diện quản trị để demo; <code>rabbitmqctl</code> để đếm ready / unacked chính xác</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Kafka</b>: commit offset theo partition, không ack từng message; retry, DLQ phải tự dựng; phải nộp bảng đối chiếu</li>
+      <li><b>Amazon SQS</b>: cần tài khoản AWS, không chạy được hoàn toàn trên loopback</li>
+      <li><b>Redis + BullMQ</b>: độ bền phụ thuộc cấu hình lưu đĩa của Redis; khái niệm khác bài giảng</li>
+      <li><b>Quorum queue</b>: 1 node không bền hơn; có delivery limit riêng chồng lên bộ đếm của nhóm</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Chạy một node, không có HA. Không có transaction chung với PostgreSQL nên còn khoảng hở dual-write (Block 9).</p><p><b>Bằng chứng:</b> F6 (5 message còn sau khi broker khởi động lại).</p></div>
+  </div>
+  <aside class="notes">Tiêu chí chọn broker là thể hiện được trực tiếp các cơ chế bài yêu cầu chứng minh. RabbitMQ có sẵn tất cả, nên mỗi quy tắc trong đề ánh xạ thẳng vào một tính năng của broker. Kafka phù hợp cho luồng sự kiện lớn cần đọc lại, nhưng mô hình offset theo partition khác hẳn ack từng message, và đề yêu cầu nộp thêm bảng đối chiếu nếu dùng broker khác. Nhóm dùng classic queue vì chạy một node; quorum queue từ bản 4.0 có giới hạn số lần giao mặc định, sẽ tự bỏ message theo bộ đếm riêng của broker.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 3: Node.js + Express" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 3/20 · Ngôn ngữ và framework</div>
+  <h2>Node.js 22 + Express 5, JavaScript ESM</h2>
+  <p class="lead">Một ngôn ngữ cho API, worker, mock-llm và test; thấy rõ từng bước ack, confirm, retry trong code</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Cùng hệ sinh thái các block trước; dùng chung <code>shared/</code> (topology, lỗi, DB) giữa mọi service</li>
+      <li><code>amqplib</code> có ConfirmChannel; <code>fetch</code> + <code>AbortSignal.timeout</code> có sẵn cho timeout gọi LLM</li>
+      <li>Express 5 tự chuyển lỗi của handler async sang error handler</li>
+      <li>Process khởi động khoảng 0,3 s: kill/start trong demo phản ánh đúng logic phục hồi</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Spring Boot + Spring AMQP</b>: listener container tự ack khi <code>@RabbitListener</code> trả về, tự requeue khi lỗi: che cơ chế cần trình bày; JVM khởi động chậm</li>
+      <li><b>NestJS microservices</b>: transport RMQ ẩn ack sau decorator</li>
+      <li><b>Python + Celery</b>: Celery tự quản ack (<code>acks_late</code>) và retry; nhóm không chứng minh được cơ chế của chính mình</li>
+      <li><b>TypeScript</b>: thêm bước build, không đổi thiết kế</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Không có kiểm kiểu tĩnh. Bù bằng unit test (phân loại lỗi, topology, OpenAPI) và test tích hợp trên stack thật.</p><p><b>Bằng chứng:</b> {{tests}} test đạt.</p></div>
+  </div>
+  <aside class="notes">Tiêu chí quan trọng nhất ở bài này là nhìn thấy cơ chế. Các framework lớn như Spring AMQP hay Celery tự quản việc ack và thử lại; dùng chúng thì nhóm chỉ đang cấu hình chứ không chứng minh được thứ tự commit rồi mới ack, hay khoảng chờ 1, 3, 9 giây. Với amqplib, mỗi lệnh ack, nack, publish có confirm đều nằm rõ trong services/worker/index.js. Node khởi động gần như tức thì nên khi kill rồi start worker, thời gian đo được phản ánh đúng logic chứ không bị thời gian khởi động che.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 4: PostgreSQL" style="--pc:#1c6f69">
+  <div class="kick">Lựa chọn 4/20 · Cơ sở dữ liệu</div>
+  <h2>PostgreSQL 17</h2>
+  <p class="lead">Nơi chứa sự thật nghiệp vụ (job, bản tóm tắt) và nhật ký từng lần xử lý</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Transaction cho bước 6: bản tóm tắt + job DONE + version + lần xử lý trong một lần commit</li>
+      <li>Ràng buộc chặn làm lặp: <code>UNIQUE(job_id)</code>, <code>UNIQUE(video_id, version)</code>, <code>UNIQUE(message_id, attempt_no)</code></li>
+      <li><code>pg_advisory_xact_lock</code> đánh số lần xử lý tuần tự theo message</li>
+      <li>Mã lỗi chuẩn (<code>23505</code>, <code>40P01</code>, <code>40001</code>) để phân loại; <code>clock_timestamp()</code> đo khoảng chờ</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>MySQL</b>: dùng được, nhưng không có khóa advisory gắn với transaction tiện như Postgres</li>
+      <li><b>SQLite</b>: một file, ba container cùng ghi đồng thời qua mạng không phù hợp</li>
+      <li><b>MongoDB</b>: transaction nhiều document và ràng buộc UNIQUE ghép phức tạp hơn cho đúng việc cần</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Thêm một container. Không có transaction chung với broker: đây là gốc của ba khoảng hở.</p><p><b>Bằng chứng:</b> F5 (UNIQUE + trạng thái chặn bản tóm tắt thứ hai).</p></div>
+  </div>
+  <aside class="notes">Cơ sở dữ liệu là nơi worker kiểm tra "việc đã xong chưa" và là nơi chặn làm lặp ở lớp cuối cùng bằng ràng buộc UNIQUE. PostgreSQL có đủ các thứ đó cùng mã lỗi chuẩn: lỗi 23505 là vi phạm UNIQUE, được worker hiểu là DUPLICATE chứ không phải lỗi; 40P01 là deadlock, được hiểu là lỗi tạm thời. Nhóm dùng clock_timestamp() cho mọi mốc thời gian vì now() trả về giờ bắt đầu transaction, sẽ làm sai phép đo khoảng chờ retry.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 5: amqplib + kết nối lại" style="--pc:#1f5f8b">
+  <div class="kick">Lựa chọn 5/20 · Thư viện AMQP</div>
+  <h2>amqplib + lớp kết nối lại tự viết, không đệm message</h2>
+  <p class="lead">Mất kết nối broker thì API trả 503 ngay; nối lại nền 1 → 2 → 4 … tối đa 10 s, khai báo lại topology</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li><code>amqplib</code>: client AMQP 0-9-1 phổ biến của Node, có ConfirmChannel</li>
+      <li>amqplib không tự nối lại; lớp <code>Broker</code> (khoảng 100 dòng) lo việc đó cho cả API và worker</li>
+      <li>Worker nối lại thì gọi lại <code>prefetch</code> rồi <code>consume</code></li>
+      <li>Không có kết nối → <code>ready = false</code> → 503 ngay, không treo</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>amqp-connection-manager</b>: mặc định giữ message trong RAM khi mất kết nối rồi gửi sau, API sẽ "hứa" dựa trên RAM</li>
+      <li><b>rascal</b>: cấu hình lớn, ẩn cơ chế ack/confirm sau lớp trừu tượng</li>
+      <li><b>Không nối lại</b>: sau khi broker khởi động lại (F6), API và worker chết hẳn</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Tự bảo trì đoạn code kết nối.</p><p><b>Bằng chứng:</b> F6: 503 sau {{f6_503}} ms khi broker dừng; <code>/health</code> báo broker ok trở lại, API tự nối lại.</p></div>
+  </div>
+  <aside class="notes">Ca F6 kiểm đúng chỗ này: broker dừng thì API phải từ chối ngay chứ không được hứa. Thư viện amqp-connection-manager rất tiện, nhưng hành vi mặc định là xếp message vào hàng chờ trong RAM khi mất kết nối rồi gửi sau; như vậy API trả 202 trong khi message chưa hề tới broker, trái quy tắc 1, và đề còn dặn không được che khoảng hở bằng cách thử lại trong RAM. Lớp Broker của nhóm không xếp hàng: không có kết nối là ném lỗi, API trả 503.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 6: điều kiện trả 202" style="--pc:#1f5f8b">
+  <div class="kick">Lựa chọn 6/20 · Phần A · Quy tắc 1</div>
+  <h2>Ghi job → publish persistent → chờ confirm ≤ 5 s → 202</h2>
+  <p class="lead">Ba điều kiện cùng lúc: queue durable, message persistent, publisher confirm. Thiếu một là 202 có thể sai</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>202 là lời hứa: chỉ trả khi message đã nằm trên đĩa của broker</li>
+      <li>Ghi job trước để client có <code>job_id</code> và hỏi trạng thái được ngay</li>
+      <li>Version cấp trong cùng transaction (<code>UPDATE … RETURNING</code>): hai request đồng thời không trùng version</li>
+      <li>Publish lỗi → 503 kèm <code>job_id</code>, job vẫn QUEUED: khoảng hở 1 nhìn thấy được</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Publish trước, ghi job sau</b>: worker có thể nhận message của job chưa tồn tại</li>
+      <li><b>Không chờ confirm</b>: broker sập trước khi ghi đĩa thì mất message dù client đã nhận 202</li>
+      <li><b>Xóa job hoặc thử lại trong RAM khi publish lỗi</b>: che khoảng hở mà F6 yêu cầu ghi nhận</li>
+      <li><b>Transactional outbox</b>: đúng hướng nhưng là nội dung Block 9</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>202 chậm thêm vài mili giây để chờ confirm (H0: {{h0_ms}} ms). Khoảng hở 1 vẫn còn và được ghi nhận.</p><p><b>Bằng chứng:</b> H0, F6.</p></div>
+  </div>
+  <aside class="notes">Thứ tự ghi job rồi mới publish là lựa chọn có chủ đích. Nếu ngược lại, worker có thể nhận message của một job chưa có trong DB. Với thứ tự này, trường hợp xấu nhất là job nằm ở QUEUED mà không có message: vẫn là lỗi, nhưng nhìn thấy được trong DB, đó chính là khoảng hở 1 mà F6 yêu cầu chỉ ra. Nhóm không xóa job lỗi và không thử publish lại trong RAM, vì như vậy là che khoảng hở. Cách xử lý triệt để là transactional outbox, nội dung của Block 9.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 7: ack sau commit" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 7/20 · Phần B · Quy tắc 2, 3</div>
+  <h2>Ack sau commit, worker không làm lặp (at-least-once + idempotent)</h2>
+  <p class="lead">Quyết định "đã xong chưa" bằng trạng thái job trong DB, chặn lần cuối bằng ràng buộc UNIQUE</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Auto-ack làm mất việc trong im lặng; ack sau commit thì việc được giao lại: nhìn thấy được, chặn được</li>
+      <li>Job không còn QUEUED → ghi DUPLICATE, ack, không gọi LLM</li>
+      <li>Lớp chặn cuối: <code>UPDATE … WHERE status='QUEUED'</code> và <code>UNIQUE(job_id)</code>; vi phạm (23505) cũng là DUPLICATE</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Auto-ack / ack trước commit</b>: F1 sẽ mất việc, job kẹt QUEUED mãi</li>
+      <li><b>Dựa vào cờ redelivered</b>: F1 và F5 cùng có cờ nhưng một bên phải làm lại, một bên phải bỏ qua</li>
+      <li><b>Bảng / Redis chống trùng riêng</b>: trùng chức năng với <code>jobs.status</code>, thêm chỗ lệch</li>
+      <li><b>Tin "exactly-once"</b>: không có cho lời gọi ra ngoài</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Khoảng hở 3: sập sau khi gọi LLM, trước commit thì LLM bị gọi lại (F8: {{f8_llm}} lần).</p><p><b>Bằng chứng:</b> F1 (LLM {{f1_llm}}), F5 (DUPLICATE, LLM {{f5_llm}}), F8.</p></div>
+  </div>
+  <aside class="notes">Đây là đánh đổi trung tâm của phần B. Ack trước thì nhanh nhưng mất việc khi worker sập, và không ai biết; ack sau commit thì không mất việc nhưng một message có thể đến nhiều lần. Nhóm chọn vế sau và làm worker idempotent. Hai ca F1 và F5 cho thấy vì sao không dùng cờ redelivered: ở cả hai ca message giao lại đều mang cờ đó, nhưng F1 phải làm lại từ đầu còn F5 phải bỏ qua. Chỉ trạng thái job trong DB phân biệt được.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 8: nhật ký lần xử lý" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 8/20 · Bảng processing_attempts</div>
+  <h2>Mở lần xử lý bằng transaction riêng; lần dở bị đánh dấu CRASHED</h2>
+  <p class="lead">Một bảng vừa là nhật ký nghiệp vụ, vừa là nguồn đếm lượt, vừa là nơi đo khoảng chờ retry</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Commit ngay khi nhận message: worker chết vẫn còn dấu vết (<code>outcome IS NULL</code>)</li>
+      <li>Message giao lại thấy lần dở → đánh dấu <code>CRASHED</code>; process đã chết thì không tự ghi được</li>
+      <li><code>pg_advisory_xact_lock</code> + <code>UNIQUE(message_id, attempt_no)</code>: hai worker không trùng số thứ tự</li>
+      <li>Có đủ cột đề yêu cầu: lần thứ mấy, worker, giao lại, giờ, kết quả, loại lỗi</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Gộp vào transaction bước 6</b>: worker sập thì không còn gì để đánh dấu CRASHED</li>
+      <li><b>Chỉ ghi log ra stdout</b>: không truy vấn được, mất khi xóa container</li>
+      <li><b>Ghi CRASHED trong handler tắt</b>: SIGKILL không chạy handler nào</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Thêm hai câu SQL cho mỗi message.</p><p><b>Bằng chứng:</b> F1, F8: [CRASHED, SUCCEEDED]; F5: [SUCCEEDED, DUPLICATE]; <code>GET /summaries/:id/attempts</code>.</p></div>
+  </div>
+  <aside class="notes">Đề yêu cầu năm kết quả cho mỗi lần xử lý, trong đó có CRASHED. Một process bị kill thì không thể tự ghi chữ CRASHED, nên nhóm mở dòng lần xử lý bằng một transaction riêng và commit ngay khi nhận message. Khi message được giao lại, worker mới thấy dòng còn dở và đánh dấu nó. Cùng bảng này được dùng để đếm lượt theo quy tắc 5 và để đo khoảng chờ thật giữa các lần thử ở F2, F4.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 9: phân loại lỗi" style="--pc:#8f620f">
+  <div class="kick">Lựa chọn 9/20 · Phần C · V2</div>
+  <h2>Phân loại lỗi theo mã, không theo nội dung thông báo</h2>
+  <p class="lead">Tạm thời: 429, 502, 503, 504, timeout, lỗi mạng, deadlock, lỗi lạ. Vĩnh viễn: NO_AUDIO, message hỏng, job không tồn tại, 400/422</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Đề yêu cầu: mã HTTP, SQLSTATE, errno ổn định; câu thông báo đổi theo phiên bản thư viện</li>
+      <li>Các lớp lỗi trong <code>shared/errors.js</code>, một hàm <code>classify()</code> dùng chung</li>
+      <li>Nhận lại message của job đã DONE không phải lỗi: DUPLICATE rồi ack</li>
+      <li>Unit test: cùng câu thông báo, khác mã → khác loại</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Dò chữ trong thông báo lỗi</b>: vỡ khi thư viện đổi câu chữ</li>
+      <li><b>Retry mọi lỗi</b>: V9 sẽ bị thử 4 lần vô ích, chậm vào DLQ</li>
+      <li><b>DLQ mọi lỗi</b>: một lần 429 thoáng qua thành việc của người vận hành</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Lỗi không nhận ra được coi là tạm thời: tối đa 4 lần rồi vào DLQ, sửa bug xong thì replay.</p><p><b>Bằng chứng:</b> F3 (1 lần PERMANENT, LLM 0), F2, <code>tests/unit/errors.test.js</code>.</p></div>
+  </div>
+  <aside class="notes">Phân loại quyết định đường đi của message: tạm thời thì chờ rồi thử lại, vĩnh viễn thì vào DLQ ngay. Nhóm phân loại theo mã vì câu thông báo không ổn định. Trường hợp lỗi chưa từng gặp được coi là tạm thời, vì đã có trần 4 lần nên cùng lắm nó cũng vào DLQ với đủ thông tin để người vận hành xem, sửa và replay. Unit test errors.test.js kiểm từng nhóm mã và cả trường hợp cùng câu thông báo nhưng khác mã.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 10: retry 3 queue TTL" style="--pc:#8f620f">
+  <div class="kick">Lựa chọn 10/20 · Phần C · Quy tắc 4</div>
+  <h2>Retry có hẹn giờ: ba queue TTL cố định + dead-letter về queue chính</h2>
+  <p class="lead"><code>summaries.retry.1s</code>, <code>.3s</code>, <code>.9s</code>; không worker nào đọc; hết TTL broker tự chuyển về <code>summaries</code></p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Dùng tính năng có sẵn của RabbitMQ, không cần plugin</li>
+      <li>TTL cố định theo queue: thứ tự hết hạn đúng thứ tự vào, không chặn đầu hàng</li>
+      <li>Ghi DB → publish bản sao (confirm) → ack bản gốc: việc không bao giờ mất</li>
+      <li>Khoảng chờ đo được: F2 {{f2_gaps}} s; F4 {{f4_gaps}} s</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b><code>nack(requeue=true)</code></b>: message quay lại ngay, gọi dồn vào nhà cung cấp đang trả 429</li>
+      <li><b>Một queue, TTL theo từng message</b>: RabbitMQ chỉ loại message ở đầu queue, message chờ 9 s chặn message chờ 1 s</li>
+      <li><b>Plugin delayed-message-exchange</b>: không có sẵn trong image chuẩn, phải cài thêm</li>
+      <li><b><code>setTimeout</code> trong worker</b>: giữ message unacked, chiếm prefetch, worker sập là mất hẹn</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Ba queue thay cho một tên <code>summaries.retry</code> của đề (ghi rõ trong tài liệu). Khe nhỏ: sập giữa publish bản sao và ack → hai bản, bị chặn bởi lựa chọn 7.</p><p><b>Bằng chứng:</b> F2, F4.</p></div>
+  </div>
+  <aside class="notes">RabbitMQ không có lệnh giao lại sau N giây; ghép TTL với dead-letter exchange là cách chuẩn. Điểm tinh tế là TTL theo từng message trong một queue chung: broker chỉ loại message hết hạn khi nó lên đầu queue, nên một message chờ 9 giây đứng đầu sẽ giữ chân message chờ 1 giây phía sau. Ba queue với TTL cố định tránh được việc này. Khoảng chờ đo từ bảng processing_attempts khớp policy với sai lệch vài phần trăm giây.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 11: đếm lượt trong DB" style="--pc:#8f620f">
+  <div class="kick">Lựa chọn 11/20 · Phần C · Quy tắc 5</div>
+  <h2>Đếm lượt trong DB; tối đa 4 lần tính từ lần replay gần nhất</h2>
+  <p class="lead">Số thứ tự lần xử lý đánh liên tục theo message_id; lần CRASHED cũng tính vào lượt</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Bộ đếm trong RAM về 0 khi worker sập: message làm sập worker sẽ bị giao lại mãi</li>
+      <li>Tính cả CRASHED: đủ 4 lần thì chuyển thẳng DLQ với lý do <code>ATTEMPTS_EXHAUSTED</code></li>
+      <li>Đề vừa yêu cầu "tối đa 4" vừa yêu cầu replay chạy được (F4 cần lần 5): trần tính từ lần replay gần nhất</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Biến đếm trong RAM</b>: mất khi worker khởi động lại</li>
+      <li><b>Đếm bằng header <code>x-death</code> / tự gắn header</b>: mất khi worker sập trước lúc republish; không thấy được trong DB</li>
+      <li><b><code>x-delivery-count</code> của quorum queue</b>: chỉ đếm lần giao lại, không đếm retry qua TTL</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Thêm một truy vấn đếm mỗi lần nhận message. Cách hiểu trần 4 lần ghi rõ trong REPORT.md.</p><p><b>Bằng chứng:</b> F4: lần 1–4 TRANSIENT, lần 5 (sau replay) SUCCEEDED, cùng message_id; LLM {{f4_llm}} lần.</p></div>
+  </div>
+  <aside class="notes">Đề để ngỏ một mâu thuẫn: tối đa 4 lần, nhưng F4 yêu cầu sau khi replay thì job phải DONE, tức có lần thứ 5. Nhóm chọn cách hiểu tối đa 4 lần kể từ lần replay gần nhất, còn số thứ tự lần xử lý vẫn đánh liên tục để lịch sử của một message đọc liền một mạch. Mỗi lần replay được ghi vào bảng replays, và truy vấn đếm lượt chỉ đếm các lần bắt đầu sau lần replay mới nhất.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 12: DLQ + replay" style="--pc:#b0382e">
+  <div class="kick">Lựa chọn 12/20 · Phần C · Quy tắc 6, 7</div>
+  <h2>DLQ kèm header lỗi; replay đúng một message, giữ nguyên message_id</h2>
+  <p class="lead">Lỗi vĩnh viễn hoặc hết lượt: DB (DEAD_LETTERED) → publish DLQ có confirm → ack. Replay: <code>POST /admin/dlq/:message_id/replay</code></p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Header: loại lỗi, mã, chi tiết, số lần, lý do, <code>correlation_id</code>, worker, thời điểm</li>
+      <li>Thứ tự DB trước, DLQ sau đúng như bài giảng mô tả khoảng hở 2</li>
+      <li>Replay: lấy từng message (giữ chưa ack) đến đúng id → job QUEUED + ghi <code>replays</code> → publish có confirm → ack; trả lại các message khác</li>
+      <li>Giữ message_id: lịch sử một mạch, đếm lượt đúng</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>"Move messages" / shovel trên giao diện quản trị</b>: không cập nhật job, không ghi replays, không chọn được từng message</li>
+      <li><b>Replay bằng message mới</b>: lịch sử tách đôi, đếm lượt lại từ đầu</li>
+      <li><b>Bỏ message lỗi vĩnh viễn</b>: mất dấu, không sửa rồi chạy lại được</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Replay quét DLQ tuyến tính (DLQ nhỏ, chấp nhận). Khoảng hở 2 còn.</p><p><b>Bằng chứng:</b> F3 (header DLQ), F4 (replay, DLQ trống, replays 1 dòng).</p></div>
+  </div>
+  <aside class="notes">RabbitMQ không có lệnh lấy một message theo id. Nhóm mở một channel riêng, lấy lần lượt từng message trong DLQ và giữ chúng ở trạng thái chưa ack cho tới khi gặp đúng message_id; message cần replay được publish lại vào queue chính với nguyên message_id và chỉ ack sau khi broker xác nhận, các message còn lại được trả về DLQ. Như vậy không message nào bị mất kể cả khi API sập giữa chừng.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 13: prefetch 1" style="--pc:#2b7448">
+  <div class="kick">Lựa chọn 13/20 · Phần D · Competing consumers</div>
+  <h2>Hai worker cùng đọc một queue, prefetch = 1</h2>
+  <p class="lead">Mỗi worker giữ tối đa một message chưa ack; broker chia việc cho worker nào rảnh</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Việc dài và tốn tiền: chia đều quan trọng hơn vài mili giây chờ broker giao message kế tiếp</li>
+      <li>H1: chia {{h1_split}}, xong sau {{h1_total}} s (một worker cần ít nhất 20 s)</li>
+      <li>Lúc đang chạy: {{h1_running}}</li>
+      <li>Worker sập chỉ làm 1 message bị giao lại</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Prefetch lớn</b>: worker kết nối trước ôm hết việc, worker sau ngồi không; sập là nhiều message bị giao lại</li>
+      <li><b>Không giới hạn prefetch</b>: broker đẩy cả queue vào một worker</li>
+      <li><b>Một worker</b>: chậm gấp đôi, không chứng minh được competing consumers</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Worker phải chờ broker giao message kế tiếp sau mỗi ack; không đáng kể so với vài giây đến vài phút mỗi việc. Giá trị ghi ở <code>docs/CONFIG.md</code>.</p><p><b>Bằng chứng:</b> H1.</p></div>
+  </div>
+  <aside class="notes">Đề yêu cầu ghi giá trị prefetch nhóm chọn vào bảng cấu hình. Prefetch lớn chỉ có lợi khi mỗi việc rất ngắn và rất nhiều. Ở bài này mỗi việc là một lời gọi LLM dài và tốn tiền, nên nhóm ưu tiên chia đều và giảm số message bị giao lại khi worker sập. Snapshot chụp ngay sau khi gửi 20 yêu cầu ở H1 cho thấy đúng 2 message unacked, mỗi worker một cái.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 14: kiểm tra version" style="--pc:#2b7448">
+  <div class="kick">Lựa chọn 14/20 · Phần D · Quy tắc 8</div>
+  <h2>Giữ thứ tự theo video bằng kiểm tra version</h2>
+  <p class="lead"><code>UPDATE videos SET current_version=$v … WHERE id=$vid AND current_version &lt; $v</code></p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Bài giảng (slide V1) và ca F7 chỉ định cách này</li>
+      <li>Hai worker vẫn chạy song song cho cùng một video</li>
+      <li>Version cấp trong transaction tạo job; <code>UNIQUE(video_id, version)</code> làm lớp chặn cuối</li>
+      <li>F7: version 1 commit sau version 2, bản hiện tại vẫn là version 2</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Cùng key thì một worker</b> (chia queue theo hash, consistent-hash exchange): thêm topology, mất cân bằng tải</li>
+      <li><b>Chỉ chạy một worker</b>: hết song song</li>
+      <li><b>Kafka partition theo key</b>: phải đổi broker</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Yêu cầu cũ vẫn tốn một lời gọi LLM dù kết quả không thành bản hiện tại.</p><p><b>Bằng chứng:</b> F7: <code>GET /videos/V7/summary</code> trả version 2, khớp truy vấn "version lớn nhất đã DONE".</p></div>
+  </div>
+  <aside class="notes">Queue giao đúng thứ tự, nhưng worker nào xử lý nhanh hơn thì commit trước, và retry cũng có thể làm message cũ đến sau. Có hai cách giữ đúng: dồn mọi message cùng video về một worker, hoặc chỉ cho bản mới hơn ghi đè. Nhóm chọn cách thứ hai vì giữ được song song và không cần thêm topology. Test F7 còn đối chiếu kết quả của con trỏ bản hiện tại với truy vấn trực tiếp "version lớn nhất đã DONE".</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 15: mock-llm" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 15/20 · LLM giả</div>
+  <h2>mock-llm là một service HTTP riêng, lỗi giả nằm ngoài worker</h2>
+  <p class="lead">Độ trễ chỉnh được; luật lỗi 429 N lần, 503 kéo dài, timeout khớp theo video / version / job; đếm mọi lời gọi</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Đề cấm gọi LLM thật, không cần API key</li>
+      <li>Worker gọi mock-llm qua mạng y như gọi nhà cung cấp thật: không có nhánh code "nếu đang test"</li>
+      <li>Đếm cả lời gọi bị lỗi: F2 ra 3, F4 ra 4 rồi 5</li>
+      <li>Luật khớp theo video/version: test cài lỗi trước khi biết <code>job_id</code> (F7)</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Stub trong process</b> (nock, thay <code>fetch</code>): không qua mạng thật, worker phải biết đang test</li>
+      <li><b>LLM thật</b>: đề cấm; tốn tiền, không lặp lại được kết quả</li>
+      <li><b>WireMock / MockServer</b>: cấu hình JSON dài, khó đếm lời gọi theo job</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Bộ đếm nằm trong RAM của mock-llm (reset ở đầu mỗi ca, chấp nhận được). Đặc tả: <code>docs/openapi-mock-llm.yaml</code>.</p><p><b>Bằng chứng:</b> F2, F4, F7, F8.</p></div>
+  </div>
+  <aside class="notes">Bộ đếm của mock-llm là bằng chứng quan trọng nhất ở F5 và F8: nó cho biết LLM có bị gọi lặp hay không. Vì lỗi giả nằm ở mock-llm, đường gọi LLM trong worker giống hệt khi chạy với nhà cung cấp thật; worker không biết mình đang bị test. Luật lỗi khớp theo video và version giúp test F7 cài trước độ trễ khác nhau cho version 1 và version 2.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 16: tắt process thật" style="--pc:#b0382e">
+  <div class="kick">Lựa chọn 16/20 · V3 · F1, F5, F8</div>
+  <h2>Marker dừng chờ, rồi <code style="font-size:.8em">docker compose kill</code> từ bên ngoài</h2>
+  <p class="lead"><code>PAUSE_AT=&lt;marker&gt;</code>: lần xử lý đầu tới marker thì in log <code>MARKER_REACHED</code> và đứng chờ; script thấy log thì kill</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>SIGKILL: process chết ngay, không chạy catch hay finally nào, giống mất điện</li>
+      <li>Kết nối đứt, chính broker đưa message về ready: đi đúng đường code của sự cố thật</li>
+      <li>Lệnh tắt, lệnh bật và thời điểm do script chạy nên được ghi vào evidence</li>
+      <li>Chỉ dừng ở lần đầu: bật lại cùng cấu hình thì lần giao lại chạy thẳng</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Ném exception tại marker</b>: đề nói không giống process bị tắt; code vẫn bắt được lỗi</li>
+      <li><b><code>process.exit()</code> trong code</b>: vẫn là code tự quyết, chạy exit handler</li>
+      <li><b>Worker tự gửi SIGKILL cho mình</b>: là tắt thật nhưng không có lệnh tắt từ ngoài để ghi</li>
+      <li><b><code>docker compose stop</code></b>: SIGTERM, worker tắt êm</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Script phải đọc log container. Trong ca kill, tạm dừng W2 để message chắc chắn tới W1.</p><p><b>Bằng chứng:</b> F1, F5, F8: mục "Lệnh đã chạy" trong <code>evidence/&lt;ca&gt;/latest.md</code>.</p></div>
+  </div>
+  <aside class="notes">Exception và process bị tắt đi qua hai đường code khác nhau: exception vẫn được bắt, worker còn sống, còn tự ghi kết quả và tự quyết định retry; process bị kill thì không chạy được dòng nào nữa, kết nối TCP đứt và broker là bên đưa message về ready. Đề yêu cầu chứng minh đường thứ hai. Marker chỉ dừng ở lần xử lý đầu tiên nên chạy lại worker với nguyên cấu hình là đủ, không cần đổi biến môi trường giữa chừng.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 17: Docker Compose" style="--pc:#1c6f69">
+  <div class="kick">Lựa chọn 17/20 · Triển khai</div>
+  <h2>Docker Compose: 6 service, một lệnh, cổng chỉ mở trên 127.0.0.1</h2>
+  <p class="lead"><code>npm run up</code> = <code>docker compose up -d --build --wait</code>; một image Node dùng chung cho api, worker, mock-llm</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Máy nào có Docker cũng chạy giống nhau; không cài RabbitMQ, Postgres lên máy</li>
+      <li>Cổng dạng <code>127.0.0.1:port</code>: đúng ràng buộc chỉ mở loopback</li>
+      <li>Image ghim phiên bản (<code>postgres:17</code>, <code>rabbitmq:4.1-management</code>, <code>node:22-slim</code>), có healthcheck</li>
+      <li><code>restart: "no"</code>: worker bị kill nằm yên đến khi script bật lại</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Chạy Node trực tiếp trên máy</b>: tắt process bằng PID, khác nhau giữa Windows và macOS</li>
+      <li><b>Kubernetes / Helm</b>: nặng cho lab; pod bị kill sẽ tự khởi động lại</li>
+      <li><b>Cài broker, DB lên máy chấm</b>: phụ thuộc môi trường từng người</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Cần Docker Desktop; lần đầu tải image vài trăm MB.</p><p><b>Bằng chứng:</b> <code>docker compose ps</code>; đã chạy thử trên bản giải nén sạch từ gói ZIP.</p></div>
+  </div>
+  <aside class="notes">Triển khai bằng Docker Compose giúp lệnh tắt và bật process giống nhau trên mọi máy, đúng thứ đề yêu cầu ghi làm bằng chứng. Mọi cổng khai báo kèm 127.0.0.1 nên không dịch vụ nào lộ ra mạng ngoài. Worker có restart no để khi bị kill nó nằm yên; nếu để Docker tự khởi động lại thì không còn quan sát được trạng thái lúc worker đang tắt.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 18: kiểm thử + evidence" style="--pc:#1c6f69">
+  <div class="kick">Lựa chọn 18/20 · Kiểm thử và bằng chứng</div>
+  <h2>node:test trên stack thật; reset mỗi ca; một hàm snapshot cho cả kiểm tra lẫn bằng chứng</h2>
+  <p class="lead">Unit test (không cần Docker) + 5 test tích hợp + 5 script demo + B0; <code>npm run evidence:all</code> chạy trọn 11 ca</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li><code>node:test</code> có sẵn trong Node 22, không thêm dependency</li>
+      <li>Kiểm trên dữ liệu: ba bảng, ready/unacked từng queue, bộ đếm LLM; không kiểm bằng log</li>
+      <li>Đếm message bằng <code>rabbitmqctl list_queues</code>: số tức thời</li>
+      <li>Mỗi ca ghi <code>evidence/&lt;ca&gt;/latest.md</code> + JSON; slide và REPORT.html tự lấy số liệu</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Management HTTP API để đếm</b>: số liệu của queue rảnh bị cũ; F2–F4 từng rớt vì vậy</li>
+      <li><b>Testcontainers</b>: mỗi test dựng container mới, chậm, khó kill đúng marker</li>
+      <li><b>Jest / Vitest</b>: thêm dependency, không cần cho test tích hợp</li>
+      <li><b>Chụp màn hình làm bằng chứng</b>: không kiểm lại được</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Test tích hợp cần Docker và chạy tuần tự (khoảng 1 phút cho 5 ca); trọn 11 ca khoảng 3 phút.</p><p><b>Bằng chứng:</b> {{tests}} test; {{checks}} phép kiểm.</p></div>
+  </div>
+  <aside class="notes">Đề chấm bằng dữ liệu chứ không bằng log. Hàm snapshot đọc ba bảng, số message ready và unacked của năm queue, và bộ đếm của mock-llm; cùng một hàm vừa để test kiểm tra vừa để xuất bằng chứng, nên thứ nộp đúng là thứ đã kiểm. Bài học đáng giá nhất là công cụ đo cũng phải được kiểm chứng: bản đầu đếm message bằng HTTP API của giao diện quản trị và ba test rớt vì số liệu cũ, đổi sang rabbitmqctl thì đúng.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 19: OpenAPI + Swagger" style="--pc:#1f5f8b">
+  <div class="kick">Lựa chọn 19/20 · Tài liệu API</div>
+  <h2>OpenAPI 3.1 viết tay + Swagger UI tại <code style="font-size:.8em">/docs</code></h2>
+  <p class="lead"><code>docs/openapi.yaml</code> (API, cả message AMQP <code>SummarizeVideo</code>) và <code>docs/openapi-mock-llm.yaml</code>; một trang Swagger chọn được hai đặc tả</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li>Chuẩn mở, đọc được trên GitHub lẫn Swagger UI; "Try it out" gọi thẳng service</li>
+      <li>Ghi rõ ngữ nghĩa: 202 chỉ sau confirm, 503 kèm <code>job_id</code>, header DLQ, outcome</li>
+      <li>Test khóa: route trong code ↔ đặc tả, có <code>operationId</code>, trường message ↔ schema</li>
+      <li><code>swagger-ui-express</code> đóng gói sẵn giao diện: chạy offline</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>swagger-jsdoc</b>: YAML rải trong comment route, khó đọc</li>
+      <li><b>Postman collection</b>: không phải chuẩn mở, khó đối chiếu với code bằng test</li>
+      <li><b>Redoc</b>: đẹp nhưng không có "Try it out"</li>
+      <li><b>AsyncAPI</b> cho message: đúng chuẩn cho AMQP nhưng thêm công cụ cho đúng một message</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Schema phản hồi viết tay; test khóa path, method và trường message, chưa khóa từng schema phản hồi.</p><p><b>Bằng chứng:</b> <code>tests/unit/openapi.test.js</code>; http://127.0.0.1:3000/docs.</p></div>
+  </div>
+  <aside class="notes">Tài liệu API viết tay theo OpenAPI 3.1 vì đây là chuẩn mở và có Swagger UI để thử request ngay. Message AMQP SummarizeVideo không phải HTTP nhưng vẫn được mô tả thành một schema trong cùng file, để người đọc biết chính xác các trường mà worker nhận. Test openapi.test.js đọc route trực tiếp từ mã nguồn của API và mock-llm rồi so với đặc tả; thêm route mà quên tài liệu là test đỏ.</aside>
+</section>
+
+<section class="slide choice" data-title="Lựa chọn 20: logging + health" style="--pc:#5f4697">
+  <div class="kick">Lựa chọn 20/20 · Logging, trace, health</div>
+  <h2>JSON Lines ra stdout + correlation_id; nhật ký nghiệp vụ trong DB</h2>
+  <p class="lead">Mỗi sự kiện một dòng JSON (<code>ts</code>, <code>svc</code>, <code>event</code>, <code>job_id</code>, <code>message_id</code>, <code>correlation_id</code>); <code>docker compose logs</code> gom theo service</p>
+  <div class="grid">
+    <div class="card c-ok"><h3>Vì sao chọn</h3><ul>
+      <li><code>correlation_id</code> đi từ header HTTP → message → log worker → header DLQ: nối được cả hành trình</li>
+      <li>JSON Lines là định dạng ELK, Loki, CloudWatch gom được mà không đổi code</li>
+      <li>Bảng <code>processing_attempts</code> là nhật ký nghiệp vụ truy vấn được bằng SQL</li>
+      <li>Health: worker ghi nhịp tim vào DB 5 s một lần; <code>/health</code> tổng hợp</li></ul></div>
+    <div class="card c-bad"><h3>Không chọn</h3><ul>
+      <li><b>Dựng ELK / Loki trong lab</b>: vài GB RAM, không thêm giá trị cho bài queue</li>
+      <li><b>OpenTelemetry + Jaeger</b>: cần collector; <code>correlation_id</code> đã đủ nối log</li>
+      <li><b>winston / pino</b>: thêm dependency cho vài loại sự kiện</li>
+      <li><b>Worker mở cổng HTTP health</b>: thêm cổng chỉ để báo còn sống</li></ul></div>
+    <div class="card c-warn"><h3>Đánh đổi · bằng chứng</h3><p>Chưa có dashboard log tập trung và chưa có metric (Prometheus) cho độ dài queue.</p><p><b>Bằng chứng:</b> <code>npm run logs</code>; script demo đọc log JSON để bắt <code>MARKER_REACHED</code>.</p></div>
+  </div>
+  <aside class="notes">Thầy lấy ví dụ ELK cho phần logging. Nhóm không dựng ELK trong lab vì tốn tài nguyên mà không chứng minh thêm điều gì cho bài message broker, nhưng chọn định dạng JSON Lines ra stdout để có thể đẩy vào ELK hay Loki về sau mà không đổi code. Thứ quan trọng hơn với bài này là correlation_id: nó đi từ header của request, theo message qua broker, vào từng dòng log của worker và vào header khi message rơi vào DLQ. Bằng chứng nghiệp vụ thì nằm trong bảng processing_attempts, truy vấn được bằng SQL.</aside>
+</section>
+
+<section class="slide" data-title="Bảng tóm tắt lựa chọn" style="--pc:#5f4697">
+  <div class="kick">Báo cáo · Tóm tắt</div>
+  <h2 style="margin-bottom:10px">Bảng tóm tắt 20 lựa chọn</h2>
+  <table class="dense">
+    <tr><th>#</th><th>Hạng mục</th><th>Nhóm chọn</th><th>Không chọn</th><th>Bằng chứng</th></tr>
+    <tr><td>1</td><td>Cách xử lý</td><td>Queue + 202 + status_url</td><td>Đồng bộ, RPC qua broker, webhook</td><td>B0, H0</td></tr>
+    <tr><td>2</td><td>Broker</td><td>RabbitMQ 4.1 classic durable</td><td>Kafka, SQS, Redis/BullMQ, quorum queue</td><td>F6</td></tr>
+    <tr><td>3</td><td>Stack</td><td>Node.js 22 + Express 5</td><td>Spring AMQP, NestJS, Celery, TypeScript</td><td>test</td></tr>
+    <tr><td>4</td><td>Cơ sở dữ liệu</td><td>PostgreSQL 17</td><td>MySQL, SQLite, MongoDB</td><td>F5</td></tr>
+    <tr><td>5</td><td>Thư viện AMQP</td><td>amqplib + nối lại tự viết, không đệm</td><td>amqp-connection-manager, rascal</td><td>F6</td></tr>
+    <tr><td>6</td><td>Điều kiện 202</td><td>Ghi job → persistent → confirm ≤ 5 s</td><td>Publish trước, không confirm, outbox (Block 9)</td><td>H0, F6</td></tr>
+    <tr><td>7</td><td>Ack</td><td>Sau commit; idempotent theo trạng thái + UNIQUE</td><td>Auto-ack, cờ redelivered, bảng chống trùng</td><td>F1, F5</td></tr>
+    <tr><td>8</td><td>Nhật ký lần xử lý</td><td>Transaction riêng; CRASHED khi giao lại</td><td>Gộp bước 6, chỉ log stdout</td><td>F1, F8</td></tr>
+    <tr><td>9</td><td>Phân loại lỗi</td><td>Theo mã; lỗi lạ = tạm thời</td><td>Dò chữ, retry hết, DLQ hết</td><td>F3, unit</td></tr>
+    <tr><td>10</td><td>Retry</td><td>3 queue TTL cố định + DLX</td><td>nack requeue, TTL theo message, plugin, setTimeout</td><td>F2, F4</td></tr>
+    <tr><td>11</td><td>Đếm lượt</td><td>DB theo message_id, trần từ lần replay</td><td>RAM, header x-death, x-delivery-count</td><td>F4</td></tr>
+    <tr><td>12</td><td>DLQ + replay</td><td>Header lỗi; replay giữ message_id</td><td>Move/shovel, message mới</td><td>F3, F4</td></tr>
+    <tr><td>13</td><td>Nhiều worker</td><td>2 worker, prefetch 1</td><td>Prefetch lớn, 1 worker</td><td>H1</td></tr>
+    <tr><td>14</td><td>Thứ tự</td><td>Kiểm tra version</td><td>Key về một worker, Kafka partition</td><td>F7</td></tr>
+    <tr><td>15</td><td>LLM giả</td><td>mock-llm service riêng, luật lỗi, bộ đếm</td><td>Stub trong process, LLM thật, WireMock</td><td>F2, F8</td></tr>
+    <tr><td>16</td><td>Tắt process</td><td>PAUSE_AT + docker compose kill</td><td>Exception, process.exit, docker stop</td><td>F1, F5, F8</td></tr>
+    <tr><td>17</td><td>Triển khai</td><td>Docker Compose, loopback, healthcheck</td><td>Chạy trực tiếp, Kubernetes</td><td>compose</td></tr>
+    <tr><td>18</td><td>Kiểm thử</td><td>node:test, stack thật, snapshot, rabbitmqctl</td><td>Management API, Testcontainers, Jest</td><td>evidence/</td></tr>
+    <tr><td>19</td><td>Tài liệu API</td><td>OpenAPI 3.1 + Swagger UI, có test khóa</td><td>swagger-jsdoc, Postman, Redoc, AsyncAPI</td><td>unit</td></tr>
+    <tr><td>20</td><td>Logging</td><td>JSON Lines + correlation_id; nhịp tim DB</td><td>ELK/Loki trong lab, OpenTelemetry, winston</td><td>logs</td></tr>
+  </table>
+  <aside class="notes">Bảng gom 20 lựa chọn ở các slide trước trên một trang, cùng nội dung với REPORT.md mục 5. Cột bằng chứng chỉ ra tình huống hoặc tệp chứng minh lựa chọn đó cho kết quả đúng.</aside>
+</section>
+
+<section class="slide" data-title="Giới hạn và hướng phát triển" style="--pc:#b0382e">
+  <div class="kick">Báo cáo · Giới hạn</div>
+  <h2>Giới hạn, trường hợp chưa kiểm và hướng phát triển</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Giới hạn đã biết</h3><ul class="sm">
+      <li><b>Khoảng hở 1</b> (F6): API ghi job rồi publish lỗi → job QUEUED không có message</li>
+      <li><b>Khoảng hở 2</b>: ghi DEAD_LETTERED rồi sập trước khi vào DLQ</li>
+      <li><b>Khoảng hở 3</b> (F8): sập sau khi gọi LLM, trước commit → LLM bị gọi lại</li>
+      <li>Khe nhỏ: sập giữa publish bản sao sang retry và ack → hai bản cùng message_id (bị chặn ở DB)</li>
+      <li>RabbitMQ và PostgreSQL chạy một node, không có HA</li>
+      <li>Không có xác thực ở API và các route <code>/admin</code>; tài khoản <code>app/app</code> chỉ dùng trong lab, mọi cổng chỉ mở trên 127.0.0.1</li></ul></div>
+    <div class="card"><h3>Chưa kiểm bằng ca riêng · hướng phát triển</h3><ul class="sm">
+      <li>Fault <code>timeout</code> của mock-llm có sẵn, phân loại có unit test, nhưng chưa có ca tích hợp riêng</li>
+      <li>Khoảng hở 2 chưa có ca tái hiện (cần marker giữa hai bước ghi)</li>
+      <li>Chưa thử tải lớn, chưa đo độ dài queue theo thời gian</li>
+      <li><b>Block 9:</b> transactional outbox cho khoảng hở 1 và 2</li>
+      <li>Idempotency key phía nhà cung cấp LLM cho khoảng hở 3</li>
+      <li>Metric Prometheus (độ dài queue, số lần retry), dashboard log tập trung</li></ul></div>
+  </div>
+  <aside class="notes">Nhóm liệt kê thẳng những gì bài làm chưa làm hoặc chưa kiểm. Ba khoảng hở là giới hạn mà đề yêu cầu ghi nhận chứ không phải sửa trong block này. Các route quản trị như replay DLQ không có xác thực vì nằm ngoài phạm vi bài message broker; bù lại mọi cổng chỉ mở trên 127.0.0.1. Hướng phát triển chính là transactional outbox ở Block 9.</aside>
+</section>

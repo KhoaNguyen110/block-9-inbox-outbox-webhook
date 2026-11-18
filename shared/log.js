@@ -1,9 +1,12 @@
-// Log một dòng, dạng "giờ dịch-vụ SỰ_KIỆN khóa=giá-trị …", dễ đọc khi demo và dễ grep trong script.
+// Log dạng JSON Lines ra stdout: mỗi sự kiện một dòng JSON.
+// Docker gom stdout của từng container (`docker compose logs`); ELK, Loki hay CloudWatch đọc được định dạng này
+// mà không phải đổi code. Mọi dòng liên quan tới một yêu cầu đều mang `correlation_id` để nối log API → worker.
 export function createLogger(service) {
   return function log(event, fields = {}) {
-    const parts = Object.entries(fields)
-      .filter(([, v]) => v !== undefined && v !== null && v !== '')
-      .map(([k, v]) => `${k}=${typeof v === 'string' && /\s/.test(v) ? JSON.stringify(v) : v}`);
-    console.log(`${new Date().toISOString()} ${service} ${event}${parts.length ? ' ' + parts.join(' ') : ''}`);
+    const record = { ts: new Date().toISOString(), svc: service, event };
+    for (const [k, v] of Object.entries(fields)) {
+      if (v !== undefined && v !== null && v !== '') record[k] = v;
+    }
+    console.log(JSON.stringify(record));
   };
 }

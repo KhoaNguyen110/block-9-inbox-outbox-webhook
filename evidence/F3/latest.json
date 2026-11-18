@@ -3,15 +3,15 @@
   "title": "Video V9 không có âm thanh",
   "kind": "Test tự động",
   "expected": "Một lần PERMANENT_ERROR, không thử lại, LLM không được gọi. Job DEAD_LETTERED. Message trong DLQ có message_id, loại lỗi, số lần xử lý, correlation_id.",
-  "started_at": "2026-11-16T15:04:55.683Z",
-  "finished_at": "2026-11-16T15:05:01.991Z",
+  "started_at": "2026-11-17T17:19:25.003Z",
+  "finished_at": "2026-11-17T17:19:33.858Z",
   "steps": [
     {
-      "at": "2026-11-16T15:04:55.684Z",
+      "at": "2026-11-17T17:19:25.005Z",
       "text": "Reset"
     },
     {
-      "at": "2026-11-16T15:04:59.946Z",
+      "at": "2026-11-17T17:19:31.217Z",
       "text": "POST /summaries {video_id: \"V9\"} kèm header X-Correlation-Id"
     }
   ],
@@ -20,13 +20,13 @@
     "dlq_headers": {
       "x-attempts": 1,
       "x-attempts-since-replay": 1,
-      "x-correlation-id": "demo-f3-1794841499946",
-      "x-dead-lettered-at": "2026-11-16T15:05:00.007Z",
+      "x-correlation-id": "demo-f3-1794935971217",
+      "x-dead-lettered-at": "2026-11-17T17:19:31.267Z",
       "x-error-code": "NO_AUDIO",
       "x-error-detail": "Video V9 không có âm thanh, không tách được audio",
       "x-error-type": "PERMANENT",
       "x-reason": "PERMANENT_ERROR",
-      "x-worker-id": "W2"
+      "x-worker-id": "W1"
     }
   },
   "checks": [
@@ -92,8 +92,8 @@
     },
     {
       "desc": "Message trong DLQ giữ đúng message_id",
-      "actual": "e489e020-522f-4137-b34f-5916bcd91eff",
-      "expected": "e489e020-522f-4137-b34f-5916bcd91eff",
+      "actual": "8c37a4c1-4e11-41bd-9b71-5f2e5a1f2b55",
+      "expected": "8c37a4c1-4e11-41bd-9b71-5f2e5a1f2b55",
       "ok": true
     },
     {
@@ -116,15 +116,15 @@
     },
     {
       "desc": "Header DLQ: correlation_id",
-      "actual": "demo-f3-1794841499946",
-      "expected": "demo-f3-1794841499946",
+      "actual": "demo-f3-1794935971217",
+      "expected": "demo-f3-1794935971217",
       "ok": true
     }
   ],
   "snapshots": [
     {
       "label": "cuối cùng",
-      "at": "2026-11-16T15:05:01.932Z",
+      "at": "2026-11-17T17:19:33.793Z",
       "jobs": [
         {
           "id": 1,
@@ -132,9 +132,9 @@
           "version": 1,
           "status": "DEAD_LETTERED",
           "last_error_type": "NO_AUDIO",
-          "message_id": "e489e020-522f-4137-b34f-5916bcd91eff",
-          "correlation_id": "demo-f3-1794841499946",
-          "created_at": "2026-11-16T15:04:59.974Z",
+          "message_id": "8c37a4c1-4e11-41bd-9b71-5f2e5a1f2b55",
+          "correlation_id": "demo-f3-1794935971217",
+          "created_at": "2026-11-17T17:19:31.242Z",
           "done_at": null
         }
       ],
@@ -142,12 +142,12 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "e489e020-522f-4137-b34f-5916bcd91eff",
+          "message_id": "8c37a4c1-4e11-41bd-9b71-5f2e5a1f2b55",
           "attempt_no": 1,
-          "worker_id": "W2",
+          "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-16T15:04:59.992Z",
-          "finished_at": "2026-11-16T15:05:00.002Z",
+          "started_at": "2026-11-17T17:19:31.254Z",
+          "finished_at": "2026-11-17T17:19:31.262Z",
           "outcome": "PERMANENT_ERROR",
           "error_code": "NO_AUDIO"
         }

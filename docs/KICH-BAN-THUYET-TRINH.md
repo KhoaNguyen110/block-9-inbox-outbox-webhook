@@ -74,9 +74,9 @@ Kịch bản đọc nguyên văn được. Mỗi đoạn ghi rõ: **slide nào**
 >
 > Bước 3: gửi 5 request y như vậy vào bản dùng queue.
 
-**[Enter]** · 5 dòng `HTTP 202 sau khoảng 10 ms`.
+**[Enter]** · 5 dòng `HTTP 202` sau khoảng 10 đến 20 ms.
 
-> Bản dùng queue trả `202 Accepted` chỉ sau khoảng 10 mili giây: API ghi job, đưa message vào RabbitMQ, chờ RabbitMQ xác nhận rồi trả lời ngay, kèm đường dẫn để client hỏi lại trạng thái.
+> Bản dùng queue trả `202 Accepted` chỉ sau khoảng mười mấy mili giây: API ghi job, đưa message vào RabbitMQ, chờ RabbitMQ xác nhận rồi trả lời ngay, kèm đường dẫn để client hỏi lại trạng thái.
 >
 > Bước 4: chờ worker làm xong và đo thời gian từ lúc tạo job đến lúc job xong.
 
@@ -88,7 +88,7 @@ Kịch bản đọc nguyên văn được. Mỗi đoạn ghi rõ: **slide nào**
 
 **Thao tác:** quay lại trình duyệt, slide 2.
 
-> Đây là số đo của lần chạy chính thức: bản đồng bộ trung bình khoảng 2 nghìn mili giây, bản dùng queue khoảng 10 mili giây, nhanh hơn khoảng hai trăm lần ở phía client. Đổi lại, client phải hiểu thêm trạng thái QUEUED và tự hỏi lại kết quả.
+> Đây là số đo của lần chạy chính thức: bản đồng bộ trung bình khoảng 2 nghìn mili giây, bản dùng queue khoảng mười mấy mili giây, nhanh hơn hơn một trăm lần ở phía client (con số chính xác ghi ở ô dưới biểu đồ). Đổi lại, client phải hiểu thêm trạng thái QUEUED và tự hỏi lại kết quả.
 
 **Nếu trục trặc:** không cần chạy lại; nói "em xin dùng số đo của lần chạy chính thức trên slide" và tiếp tục.
 
@@ -224,7 +224,7 @@ Kịch bản đọc nguyên văn được. Mỗi đoạn ghi rõ: **slide nào**
 
 > Bước 4: chờ worker 1 chạy tới marker.
 
-**[Enter]** · dòng `MARKER_REACHED marker=before_llm_call` và snapshot.
+**[Enter]** · dòng log JSON có `"event":"MARKER_REACHED","marker":"before_llm_call"` và snapshot.
 
 > Worker 1 đang đứng ở marker. Thầy nhìn dòng queue: `S 0/1`, tức message đang ở trạng thái unacked, worker 1 đang giữ nó và chưa ack. Lần xử lý số 1 đang chạy, LLM chưa được gọi.
 >
@@ -364,7 +364,7 @@ Kịch bản đọc nguyên văn được. Mỗi đoạn ghi rõ: **slide nào**
 
 **[Enter]** bước 2 · 20 dòng gửi xong và một snapshot.
 
-> 20 request đều được nhận trong khoảng 200 mili giây. Snapshot chụp ngay sau đó: `S 16/2`, tức 2 message đang ở hai worker, mỗi worker đúng một cái, 16 message còn chờ. Đó chính là prefetch bằng 1.
+> 20 request đều được nhận trong chưa tới một giây. Snapshot chụp ngay sau đó: số sau dấu gạch chéo ở queue S là 2, tức đúng 2 message đang ở hai worker, mỗi worker một cái; số đứng trước là các message còn chờ. Đó chính là prefetch bằng 1.
 
 **[Enter]** bước 3 · dòng "Xong 20 job sau khoảng 10 200 ms".
 
@@ -426,7 +426,7 @@ Kịch bản đọc nguyên văn được. Mỗi đoạn ghi rõ: **slide nào**
 >
 > Bước 4: gửi yêu cầu thứ 6 trong lúc broker đang dừng.
 
-**[Enter]** · `HTTP 503 sau khoảng 10 ms`.
+**[Enter]** · `HTTP 503` sau khoảng 10 đến 20 ms.
 
 > API trả 503 ngay lập tức, không treo chờ, và không hứa điều nó không chắc chắn. Nhưng thầy để ý: job 6 đã được ghi vào DB ở trạng thái QUEUED trước khi publish thất bại. Snapshot cho thấy job 6 QUEUED mà không có message nào. Đó là khoảng hở 1, và nhóm em giữ nguyên nó làm bằng chứng.
 >
@@ -452,7 +452,7 @@ Khi màn hình hiện `GET /health: broker = ok (API tự nối lại)` và snap
 
 `✔ ĐẠT F6`. **Thao tác:** quay lại slide 15.
 
-> Slide tóm lại lần chạy chính thức: 503 sau khoảng 12 mili giây, 5 message còn nguyên sau khi broker khởi động lại, 5 trên 5 job DONE.
+> Slide tóm lại lần chạy chính thức: 503 sau chưa tới 20 mili giây, 5 message còn nguyên sau khi broker khởi động lại, 5 trên 5 job DONE.
 
 **Nếu trục trặc:** nếu bước 5 chờ quá 60 giây, nói "broker khởi động chậm hơn thường lệ, em xin dùng kết quả lần chạy chính thức trên slide" và chuyển slide.
 
@@ -556,6 +556,12 @@ Khi màn hình hiện `GET /health: broker = ok (API tự nối lại)` và snap
 **16. Vì sao API không kiểm tra video có âm thanh luôn cho nhanh?**
 > Dạ, vì kiểm tra âm thanh là một phần của việc xử lý, có thể tốn thời gian với video thật, và ca F3 yêu cầu chính worker phát hiện lỗi vĩnh viễn rồi đưa vào DLQ. API chỉ kiểm tra video có tồn tại, không tồn tại thì trả 404.
 
+**17. Nhóm làm tài liệu API thế nào, vì sao không dùng công cụ khác?**
+> Dạ, nhóm viết tay đặc tả OpenAPI 3.1 cho API và cho mock-llm, phục vụ bằng Swagger UI tại địa chỉ 127.0.0.1:3000/docs, thử request được ngay. Đặc tả mô tả cả message SummarizeVideo đi qua RabbitMQ. Có unit test đọc route trực tiếp từ code rồi so với đặc tả, thêm route mà quên tài liệu thì test đỏ. Nhóm không dùng swagger-jsdoc vì đặc tả rải trong comment khó đọc, không dùng Postman vì không phải chuẩn mở, không dùng Redoc vì không thử được request.
+
+**18. Logging làm thế nào, sao không dùng ELK?**
+> Dạ, mỗi service ghi log dạng JSON Lines ra stdout, mỗi sự kiện một dòng, và dòng nào liên quan tới một yêu cầu cũng có correlation_id, đi từ header của request, theo message, vào log của worker và vào header khi message rơi vào DLQ. Định dạng này đẩy vào ELK hay Loki được mà không phải đổi code. Nhóm không dựng ELK trong lab vì tốn vài GB RAM mà không chứng minh thêm gì cho bài message broker; bằng chứng nghiệp vụ thì nằm trong bảng processing_attempts, truy vấn bằng SQL được.
+
 ---
 
 ## Phụ lục B · Bản rút gọn 10 phút
@@ -565,7 +571,7 @@ Dùng khi thầy giới hạn thời gian. Chạy 3 demo trực tiếp, phần c
 | Phút | Đoạn | Slide | Làm gì |
 |---|---|---|---|
 | 0:00 | 1 | 1 | Mở đầu, nói ngắn 2 câu đầu |
-| 0:30 | 2 | 2 | **Không chạy** `b0`; đọc số trên slide: 2 nghìn mili giây so với 10 mili giây |
+| 0:30 | 2 | 2 | **Không chạy** `b0`; đọc số trên slide: khoảng 2 nghìn mili giây so với mười mấy mili giây |
 | 1:15 | 4 | 4 | Kiến trúc, câu job và message |
 | 2:00 | 8 | 8 | Worker 7 bước, ack sau commit, cách tắt process thật |
 | 3:00 | 10 | 9 | **Demo F5** `npm run demo:f5 -- --auto`, chỉ snapshot cuối: DUPLICATE, LLM 1 |

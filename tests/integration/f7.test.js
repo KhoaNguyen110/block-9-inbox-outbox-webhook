@@ -1,8 +1,8 @@
 // F7 · Hai yêu cầu tóm tắt lại video V7 (test tự động) · quy tắc 8
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, mock, db, reset, snapshot, waitJob, llmCalls } from './helpers/stack.js';
-import { Evidence } from './helpers/evidence.js';
+import { api, mock, db, reset, snapshot, waitJob, llmCalls } from '../helpers/stack.js';
+import { Evidence } from '../helpers/evidence.js';
 
 after(() => db.end());
 

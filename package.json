@@ -2,7 +2,7 @@
   "name": "block8-video-summary",
   "version": "1.0.0",
   "private": true,
-  "description": "Web Nâng Cao, Block 8: dịch vụ tóm tắt video bằng LLM qua message queue (RabbitMQ).",
+  "description": "Web Nâng Cao, Block 8, Nhóm 07: dịch vụ tóm tắt video bằng LLM qua message queue (RabbitMQ).",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -13,10 +13,12 @@
     "clean": "docker compose down -v",
     "ps": "docker compose ps",
     "logs": "docker compose logs -f --tail 50 api worker1 worker2",
-    "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
-    "test:h0": "node --test tests/h0.test.js",
-    "test:retry": "node --test --test-concurrency=1 tests/f2.test.js tests/f3.test.js tests/f4.test.js",
-    "test:f7": "node --test tests/f7.test.js",
+    "test": "node --test --test-concurrency=1 \"tests/unit/*.test.js\" \"tests/integration/*.test.js\"",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 \"tests/integration/*.test.js\"",
+    "test:h0": "node --test tests/integration/h0.test.js",
+    "test:retry": "node --test --test-concurrency=1 tests/integration/f2.test.js tests/integration/f3.test.js tests/integration/f4.test.js",
+    "test:f7": "node --test tests/integration/f7.test.js",
     "b0": "node scripts/b0-measure.js",
     "demo:h1": "node scripts/demo/h1.js",
     "demo:f1": "node scripts/demo/f1.js",
@@ -24,11 +26,13 @@
     "demo:f6": "node scripts/demo/f6.js",
     "demo:f8": "node scripts/demo/f8.js",
     "evidence:all": "node scripts/run-all.js",
-    "slides:data": "node scripts/build-slides-data.js"
+    "report": "node scripts/build-slides-data.js && node scripts/build-report.js"
   },
   "dependencies": {
     "amqplib": "^0.10.5",
     "express": "^5.1.0",
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1"
   }
 }

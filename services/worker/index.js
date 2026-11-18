@@ -59,8 +59,9 @@ async function handle(ch, m) {
     try { ch.nack(m, false, true); } catch { /* channel đã đóng: broker tự giao lại */ }
     return;
   }
-  const ctx = { messageId, jobId, attemptNo: att.attemptNo };
-  log('RECEIVED', { job_id: jobId, message_id: messageId, attempt_no: att.attemptNo, used: att.used, redelivered, marked_crashed: att.crashed || undefined });
+  const correlationId = m.properties.correlationId ?? msg?.correlation_id;
+  const ctx = { messageId, jobId, attemptNo: att.attemptNo, correlationId };
+  log('RECEIVED', { job_id: jobId, message_id: messageId, correlation_id: correlationId, attempt_no: att.attemptNo, used: att.used, redelivered, marked_crashed: att.crashed || undefined });
 
   if (att.exhausted) {
     await safely(ch, m, () => deadLetter(ch, m, ctx, att, { kind: 'TRANSIENT', code: 'ATTEMPTS_EXHAUSTED', detail: `đã dùng hết ${config.maxAttempts} lượt (tính cả các lần worker sập)` }, { noAttemptRow: true }));
@@ -144,7 +145,7 @@ async function processMessage(ctx, msg, attemptId) {
     if (err instanceof AlreadyDone || err.code === '23505') return finishDuplicate(attemptId, ctx, err.message);
     throw err;
   }
-  log('COMMITTED', { job_id: job.id, video_id: job.video_id, version: job.version, message_id: ctx.messageId });
+  log('COMMITTED', { job_id: job.id, video_id: job.video_id, version: job.version, message_id: ctx.messageId, correlation_id: ctx.correlationId });
 
   await marker('after_commit_before_ack', ctx);
   return 'SUCCEEDED';
@@ -154,7 +155,7 @@ async function finishDuplicate(attemptId, ctx, reason) {
   await pool.query(
     `UPDATE processing_attempts SET outcome = 'DUPLICATE', finished_at = clock_timestamp(), error_detail = $2 WHERE id = $1`,
     [attemptId, reason]);
-  log('DUPLICATE', { job_id: ctx.jobId, message_id: ctx.messageId, reason });
+  log('DUPLICATE', { job_id: ctx.jobId, message_id: ctx.messageId, correlation_id: ctx.correlationId, reason });
   return 'DUPLICATE';
 }
 
@@ -163,7 +164,7 @@ async function finishDuplicate(attemptId, ctx, reason) {
 // ---------------------------------------------------------------------------------------------
 async function onFailure(ch, m, ctx, att, err) {
   const c = classify(err);
-  log('FAILED', { job_id: ctx.jobId, message_id: ctx.messageId, attempt_no: att.attemptNo, used: att.used, kind: c.kind, code: c.code });
+  log('FAILED', { job_id: ctx.jobId, message_id: ctx.messageId, correlation_id: ctx.correlationId, attempt_no: att.attemptNo, used: att.used, kind: c.kind, code: c.code });
 
   if (c.kind === 'TRANSIENT' && att.used < config.maxAttempts) {
     // QĐ-16: ghi DB → publish bản sao sang queue retry đúng mức, chờ confirm → ack bản gốc.
@@ -176,7 +177,7 @@ async function onFailure(ch, m, ctx, att, err) {
     const queue = retryQueueName(delay);
     await publishConfirm(ch, queue, m.content, copyProps(m, { 'x-last-error': c.code, 'x-attempts': att.attemptNo }), config.confirmTimeoutMs);
     ch.ack(m);
-    log('RETRY_SCHEDULED', { job_id: ctx.jobId, message_id: ctx.messageId, queue, delay_ms: delay });
+    log('RETRY_SCHEDULED', { job_id: ctx.jobId, message_id: ctx.messageId, correlation_id: ctx.correlationId, queue, delay_ms: delay });
     return;
   }
   await deadLetter(ch, m, ctx, att, c);
@@ -209,7 +210,7 @@ async function deadLetter(ch, m, ctx, att, c, { noAttemptRow = false } = {}) {
   };
   await publishConfirm(ch, DLQ, m.content, copyProps(m, headers), config.confirmTimeoutMs);
   ch.ack(m);
-  log('DEAD_LETTERED', { job_id: ctx.jobId, message_id: ctx.messageId, code: c.code, attempts: att.attemptNo });
+  log('DEAD_LETTERED', { job_id: ctx.jobId, message_id: ctx.messageId, correlation_id: ctx.correlationId, code: c.code, attempts: att.attemptNo });
 }
 
 // Giữ nguyên message_id, correlation_id khi chép message sang queue khác. Bỏ x-death do broker tự thêm.

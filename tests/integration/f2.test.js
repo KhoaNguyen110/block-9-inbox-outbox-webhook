@@ -1,8 +1,8 @@
 // F2 · LLM trả 429 hai lần đầu (test tự động) · quy tắc 4
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, mock, db, reset, snapshot, waitJob, outcomes, llmCalls, retryGaps, allQueuesEmpty } from './helpers/stack.js';
-import { Evidence } from './helpers/evidence.js';
+import { api, mock, db, reset, snapshot, waitJob, outcomes, llmCalls, retryGaps, allQueuesEmpty } from '../helpers/stack.js';
+import { Evidence } from '../helpers/evidence.js';
 
 after(() => db.end());
 

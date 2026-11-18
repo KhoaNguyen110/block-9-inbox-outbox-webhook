@@ -1,6 +1,9 @@
 // API của dịch vụ tóm tắt video.
 import express from 'express';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yaml';
 import { config } from '../../shared/config.js';
 import { pool, tx } from '../../shared/db.js';
 import { Broker } from '../../shared/amqp.js';
@@ -180,6 +183,20 @@ app.get('/health', async (_req, res) => {
   const healthy = out.db === 'ok' && out.broker === 'ok' && out.mock_llm === 'ok';
   res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'degraded', ...out });
 });
+
+// ---------------------------------------------------------------------------------------------
+// Tài liệu API: OpenAPI 3.1 viết tay (docs/openapi*.yaml) + Swagger UI tại /docs
+// ---------------------------------------------------------------------------------------------
+const loadSpec = (file) => YAML.parse(readFileSync(new URL(`../../docs/${file}`, import.meta.url), 'utf8'));
+const apiSpec = loadSpec('openapi.yaml');
+const mockSpec = loadSpec('openapi-mock-llm.yaml');
+app.get('/openapi.json', (_req, res) => res.json(apiSpec));
+app.get('/openapi-mock-llm.json', (_req, res) => res.json(mockSpec));
+app.use('/docs', swaggerUi.serveFiles(null, {}), swaggerUi.setup(null, {
+  customSiteTitle: 'Block 8 · API docs',
+  explorer: true,
+  swaggerOptions: { urls: [{ url: '/openapi.json', name: 'API (cổng 3000)' }, { url: '/openapi-mock-llm.json', name: 'mock-llm (cổng 4000)' }] },
+}));
 
 app.use((err, _req, res, _next) => {
   log('ERROR', { error: err.message });

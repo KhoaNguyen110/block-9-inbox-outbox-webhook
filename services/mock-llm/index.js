@@ -8,6 +8,12 @@ import { createLogger } from '../../shared/log.js';
 const log = createLogger('mock-llm');
 const app = express();
 app.use(express.json({ limit: '1mb' }));
+// Cho phép Swagger UI (phục vụ ở cổng 3000) gọi "Try it out" sang cổng 4000. Chỉ là dịch vụ giả, chỉ mở trên 127.0.0.1.
+app.use((req, res, next) => {
+  res.set({ 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'content-type' });
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 
 const DEFAULT_LATENCY = Number(process.env.LATENCY_MS ?? 300);
 const state = { latencyMs: DEFAULT_LATENCY, calls: [], faults: [], nextFaultId: 1 };
