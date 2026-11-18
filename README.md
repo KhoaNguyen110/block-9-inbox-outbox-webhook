@@ -4,6 +4,8 @@
 
 Nhóm 07 · 23127045 · 23127102 · 23127159 · 23127183 · 23127393
 
+Repository: https://github.com/DuyPham111/block8-video-summary
+
 | Tài liệu | Nội dung |
 | --- | --- |
 | [REPORT.md](REPORT.md) | Báo cáo chi tiết: các lựa chọn của nhóm, chọn gì, không chọn gì, vì sao |

@@ -3,6 +3,7 @@
 - **Đề:** Block 8 · Message broker và xử lý bất đồng bộ · bài thực hành "tóm tắt video qua queue"
 - **Tên gói:** `7-Block8-23127045-23127102-23127159-23127183-23127393.zip`
 - **Nhóm 07:** 23127045 · 23127102 · 23127159 · 23127183 · 23127393
+- **Repository:** https://github.com/DuyPham111/block8-video-summary (nhánh `main`). Nội dung gói ZIP trùng với commit mới nhất trên `main`.
 - **Nội dung:** mã nguồn, dữ liệu (`data/`), README.md (hướng dẫn triển khai), REPORT.md, REPORT.html, AUDIT.md, tài liệu (`docs/`), bằng chứng (`evidence/`).
 - **Không kèm:** `node_modules`, `.git`, dữ liệu lúc chạy (nằm trong volume Docker), các file `evidence/**/run-*.json` (lịch sử từng lần chạy). Cài lại thư viện bằng `npm ci`; dữ liệu tự tạo khi `npm run up`.
 - **Evidence** trong `evidence/` là output của lượt chạy thật `npm run evidence:all` ngày 18/11/2026 (Windows 11, Node 22.16.0, Docker 29.5.2), chạy **trên chính gói này giải nén ra thư mục sạch** (image build lại từ đầu, volume trống). Không sửa tay số liệu. `REPORT.html` và `docs/slides.html` đọc số liệu từ chính các file này.
