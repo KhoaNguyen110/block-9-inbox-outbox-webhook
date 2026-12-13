@@ -1,0 +1,277 @@
+- generic [active] [ref=f3e1]:
+  - link "Đến nội dung chính" [ref=f3e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f3e3]:
+    - link "Webhook Lab, trang chính" [ref=f3e4] [cursor=pointer]:
+      - /url: /
+      - generic [aria-hidden] [ref=f3e5]: W
+      - text: Webhook Lab
+    - navigation "Điều hướng" [ref=f3e6]:
+      - link "Theo dõi trực tiếp" [ref=f3e7] [cursor=pointer]:
+        - /url: "#live"
+      - link "Bằng chứng" [ref=f3e8] [cursor=pointer]:
+        - /url: "#evidence"
+      - link "Hợp đồng API" [ref=f3e9] [cursor=pointer]:
+        - /url: "#contract"
+  - main [ref=f3e10]:
+    - generic [ref=f3e11]:
+      - generic [ref=f3e12]:
+        - paragraph [ref=f3e13]: Thực hành giao kết quả tóm tắt
+        - heading "Một kết quả. Hai phía cùng bền vững." [level=1] [ref=f3e14]: Một kết quả.Hai phía cùng bền vững.
+        - paragraph [ref=f3e15]: Theo dấu một sự kiện từ lúc hoàn tất job, qua webhook có chữ ký, đến bản tóm tắt được lưu ở receiver.
+      - complementary [ref=f3e16]:
+        - generic [aria-hidden] [ref=f3e17]: ✓
+        - strong [ref=f3e18]: HMAC-SHA256
+        - paragraph [ref=f3e19]: Chữ ký trên raw body bất biến.Timestamp lệch tối đa 5 phút.Secret chỉ nằm ở phía server.
+        - code [ref=f3e20]: timestamp + "." + raw_body
+    - region "Dán link để tạo bản tóm tắt mới" [ref=f3e21]:
+      - generic [ref=f3e22]:
+        - generic [ref=f3e23]:
+          - paragraph [ref=f3e24]: Tóm tắt video
+          - heading "Dán link để tạo bản tóm tắt mới" [level=2] [ref=f3e25]
+        - generic [ref=f3e26]: Đang kiểm tra chế độ mock/real…
+      - form "Dán link để tạo bản tóm tắt mới" [ref=f3e27]:
+        - generic [ref=f3e28]:
+          - generic [ref=f3e29]:
+            - generic [ref=f3e30]: Link video *
+            - textbox "Link video" [ref=f3e31]:
+              - /placeholder: https://www.youtube.com/watch?v=…
+            - paragraph [ref=f3e32]: YouTube hoặc link HTTP(S) công khai.
+          - generic [ref=f3e33]:
+            - generic [ref=f3e34]: Tên hiển thị (tùy chọn)
+            - textbox "Tên hiển thị (tùy chọn)" [ref=f3e35]:
+              - /placeholder: Tên video
+        - group [ref=f3e36]:
+          - generic "Thêm bản chép lời hoặc mô tả" [ref=f3e37] [cursor=pointer]
+        - generic [ref=f3e38]:
+          - button "Tạo tóm tắt" [ref=f3e39] [cursor=pointer]
+          - button "Xóa form" [ref=f3e40] [cursor=pointer]
+      - status [ref=f3e41]
+    - region "Video đã tóm tắt" [ref=f3e42]:
+      - generic [ref=f3e43]:
+        - generic [ref=f3e44]:
+          - paragraph [ref=f3e45]: Thư viện
+          - heading "Video đã tóm tắt" [level=2] [ref=f3e46]
+        - button "Làm mới danh sách" [ref=f3e47] [cursor=pointer]
+      - paragraph [ref=f3e49]: Đang tải thư viện…
+    - generic [ref=f3e50]:
+      - generic [ref=f3e51]:
+        - button "Hoàn tất J42 · v1" [ref=f3e52] [cursor=pointer]
+        - button "Hoàn tất J43 · v2" [ref=f3e53] [cursor=pointer]
+        - button "Làm mới" [ref=f3e54] [cursor=pointer]
+      - generic [ref=f3e55]: Cập nhật 11:22:35 19/11/26
+    - status [ref=f3e56]
+    - region "Trạng thái luồng xử lý" [ref=f3e57]:
+      - article [ref=f3e58]:
+        - generic [ref=f3e59]: Sender API
+        - strong [ref=f3e60]: 2 job DONE
+        - paragraph [ref=f3e61]: Job DONE và outbox cùng commit
+        - code [ref=f3e62]: DB sender
+      - article [ref=f3e63]:
+        - generic [ref=f3e64]: Relay
+        - strong [ref=f3e65]: 2 DELIVERED
+        - paragraph [ref=f3e66]: POST có chữ ký · timeout 2 giây
+        - code [ref=f3e67]: 4 lần / vòng
+      - article [ref=f3e68]:
+        - generic [ref=f3e69]: Receiver API
+        - strong [ref=f3e70]: 2 đã nhận
+        - paragraph [ref=f3e71]: Commit inbox trước khi trả 202
+        - code [ref=f3e72]: DB receiver
+      - article [ref=f3e73]:
+        - generic [ref=f3e74]: Receiver worker
+        - strong [ref=f3e75]: 2 PROCESSED
+        - paragraph [ref=f3e76]: Projection và PROCESSED cùng commit
+        - code [ref=f3e77]: Version chỉ tăng
+    - paragraph [ref=f3e78]: DELIVERED xác nhận receiver đã nhận bền vững. PROCESSED xác nhận worker đã xử lý. Hai DB không có transaction chung.
+    - region "Dữ liệu đang lưu" [ref=f3e79]:
+      - article [ref=f3e80]:
+        - generic [ref=f3e81]:
+          - heading "Sender / Outbox" [level=2] [ref=f3e82]
+          - generic [ref=f3e83]: 2 event
+        - generic [ref=f3e84]:
+          - generic [ref=f3e85]:
+            - generic [ref=f3e86]:
+              - strong [ref=f3e87]: E42 / J42
+              - generic [ref=f3e88]: DELIVERED
+            - paragraph [ref=f3e89]: Vòng 1 · 11:10:43 19/11/26
+            - group [ref=f3e90]:
+              - generic "Xem raw body bất biến" [ref=f3e91] [cursor=pointer]
+          - generic [ref=f3e92]:
+            - generic [ref=f3e93]:
+              - strong [ref=f3e94]: E43 / J43
+              - generic [ref=f3e95]: DELIVERED
+            - paragraph [ref=f3e96]: Vòng 1 · 11:11:45 19/11/26
+            - group [ref=f3e97]:
+              - generic "Xem raw body bất biến" [ref=f3e98] [cursor=pointer]
+      - article [ref=f3e99]:
+        - generic [ref=f3e100]:
+          - heading "Receiver / Inbox" [level=2] [ref=f3e101]
+          - generic [ref=f3e102]: 2 event
+        - generic [ref=f3e103]:
+          - generic [ref=f3e104]:
+            - generic [ref=f3e105]:
+              - strong [ref=f3e106]: E42
+              - generic [ref=f3e107]: PROCESSED
+            - paragraph [ref=f3e108]: "Nhận: 11:10:43 19/11/26"
+            - paragraph [ref=f3e109]: "Xử lý: 11:10:44 19/11/26"
+          - generic [ref=f3e110]:
+            - generic [ref=f3e111]:
+              - strong [ref=f3e112]: E43
+              - generic [ref=f3e113]: PROCESSED
+            - paragraph [ref=f3e114]: "Nhận: 11:11:45 19/11/26"
+            - paragraph [ref=f3e115]: "Xử lý: 11:11:45 19/11/26"
+      - article [ref=f3e116]:
+        - generic [ref=f3e117]:
+          - heading "Bản tóm tắt hiện tại" [level=2] [ref=f3e118]
+          - generic [ref=f3e119]: V7
+        - generic [ref=f3e120]:
+          - generic [ref=f3e121]: Version 2
+          - paragraph [ref=f3e122]: Nội dung tóm tắt cập nhật của video V7, phiên bản 2.
+          - paragraph [ref=f3e123]: 2 lần áp dụng · Event E43
+    - generic [ref=f3e124]:
+      - generic [ref=f3e125]:
+        - heading "Lịch sử gửi webhook" [level=2] [ref=f3e126]
+        - generic [ref=f3e127]: Mỗi lần gửi được ghi bền vững trong DB
+      - region "Các lần gửi webhook" [ref=f3e128]:
+        - table "Các lần relay gửi webhook" [ref=f3e129]:
+          - caption [ref=f3e130]: Các lần relay gửi webhook
+          - rowgroup [ref=f3e131]:
+            - row [ref=f3e132]:
+              - columnheader "Event" [ref=f3e133]
+              - columnheader "Vòng / lần" [ref=f3e134]
+              - columnheader "Kết quả" [ref=f3e135]
+              - columnheader "HTTP" [ref=f3e136]
+              - columnheader "Bắt đầu" [ref=f3e137]
+              - columnheader "Attempt ID" [ref=f3e138]
+          - rowgroup [ref=f3e139]:
+            - row [ref=f3e140]:
+              - rowheader "E42" [ref=f3e141]
+              - cell "1 / 1" [ref=f3e142]
+              - cell "ACKNOWLEDGED" [ref=f3e143]
+              - cell "202" [ref=f3e144]
+              - cell "11:10:43 19/11/26" [ref=f3e145]
+              - cell [ref=f3e146]:
+                - code [ref=f3e147]: dcb297b0-5e6d-4d0c-9d98-732d25e69cd1
+            - row [ref=f3e148]:
+              - rowheader "E43" [ref=f3e149]
+              - cell "1 / 1" [ref=f3e150]
+              - cell "ACKNOWLEDGED" [ref=f3e151]
+              - cell "202" [ref=f3e152]
+              - cell "11:11:45 19/11/26" [ref=f3e153]
+              - cell [ref=f3e154]:
+                - code [ref=f3e155]: c746918c-ba02-4310-8dbe-b9e1847ae09e
+    - generic [ref=f3e156]:
+      - generic [ref=f3e157]:
+        - generic [ref=f3e158]:
+          - paragraph [ref=f3e159]: Demo từng tình huống
+          - heading "Bắt đầu từ đầu đến cuối" [level=2] [ref=f3e160]
+        - generic [ref=f3e161]: Chưa chạy
+      - generic [ref=f3e162]:
+        - generic [ref=f3e163]:
+          - generic [ref=f3e164]: Tình huống
+          - combobox "Tình huống" [ref=f3e165]:
+            - option "H0 — Hoàn tất J42, không lỗi" [selected]
+        - generic [ref=f3e166]:
+          - strong [ref=f3e167]: Không tạo lỗi.
+          - paragraph [ref=f3e168]: DONE → DELIVERED → PROCESSED; V7 version 1, applied_count = 1.
+        - generic [ref=f3e169]:
+          - button "Chạy tình huống" [ref=f3e170] [cursor=pointer]
+          - button "Chạy lại" [disabled] [ref=f3e171]
+      - generic "Luồng xử lý webhook" [ref=f3e172]:
+        - article [ref=f3e173]:
+          - generic [ref=f3e174]: ◎
+          - strong [ref=f3e175]: Client
+          - generic [ref=f3e176]: Yêu cầu gửi
+          - generic [ref=f3e177]: ○ Chưa chạy
+        - article [ref=f3e178]:
+          - generic [ref=f3e179]: S
+          - strong [ref=f3e180]: Sender API
+          - generic [ref=f3e181]: HTTP 200
+          - generic [ref=f3e182]: ○ Chưa chạy
+        - article [ref=f3e183]:
+          - generic [ref=f3e184]: O
+          - strong [ref=f3e185]: Outbox
+          - generic [ref=f3e186]: DB Sender
+          - generic [ref=f3e187]: ○ Chưa chạy
+        - article [ref=f3e188]:
+          - generic [ref=f3e189]: R
+          - strong [ref=f3e190]: Relay
+          - generic [ref=f3e191]: HMAC + attempt
+          - generic [ref=f3e192]: ○ Chưa chạy
+        - article [ref=f3e193]:
+          - generic [ref=f3e194]: A
+          - strong [ref=f3e195]: Receiver API
+          - generic [ref=f3e196]: HTTP 202 sau commit
+          - generic [ref=f3e197]: ○ Chưa chạy
+        - article [ref=f3e198]:
+          - generic [ref=f3e199]: I
+          - strong [ref=f3e200]: Inbox
+          - generic [ref=f3e201]: DB Receiver
+          - generic [ref=f3e202]: ○ Chưa chạy
+        - article [ref=f3e203]:
+          - generic [ref=f3e204]: W
+          - strong [ref=f3e205]: Worker
+          - generic [ref=f3e206]: Xử lý bền vững
+          - generic [ref=f3e207]: ○ Chưa chạy
+        - article [ref=f3e208]:
+          - generic [ref=f3e209]: V
+          - strong [ref=f3e210]: video_summaries
+          - generic [ref=f3e211]: DB Receiver
+          - generic [ref=f3e212]: ○ Chưa chạy
+      - generic [ref=f3e213]:
+        - generic [ref=f3e214]:
+          - generic [ref=f3e215]:
+            - heading "Timeline thực tế" [level=2] [ref=f3e216]
+            - generic [ref=f3e217]: Chờ bắt đầu
+          - list [ref=f3e218]:
+            - listitem [ref=f3e219]: Chọn tình huống rồi bấm “Chạy tình huống”.
+        - generic [ref=f3e220]:
+          - generic [ref=f3e221]:
+            - heading "Kết quả ca" [level=2] [ref=f3e222]
+            - generic [ref=f3e223]: Chưa chạy
+          - region "Bảng so sánh mong đợi và quan sát" [ref=f3e224]:
+            - table "Mong đợi và quan sát thực tế" [ref=f3e225]:
+              - caption [ref=f3e226]: Mong đợi và quan sát thực tế
+              - rowgroup [ref=f3e227]:
+                - row [ref=f3e228]:
+                  - columnheader "Mong đợi" [ref=f3e229]
+                  - columnheader "Quan sát thực tế" [ref=f3e230]
+                  - columnheader "Kết quả" [ref=f3e231]
+              - rowgroup [ref=f3e232]:
+                - row [ref=f3e233]:
+                  - cell "Chưa có bằng chứng." [ref=f3e234]
+          - button "Xem snapshot hai DB" [ref=f3e236] [cursor=pointer]
+    - generic [ref=f3e237]:
+      - generic [ref=f3e238]:
+        - generic [ref=f3e239]:
+          - paragraph [ref=f3e240]: Tra cứu khi demo
+          - heading "Hợp đồng giữa hai phía" [level=2] [ref=f3e241]
+        - generic [ref=f3e242]: Hai API chỉ mở trên loopback
+      - generic [ref=f3e243]:
+        - article [ref=f3e244]:
+          - heading "Sender · :3100" [level=3] [ref=f3e245]
+          - generic [ref=f3e246]:
+            - term [ref=f3e247]:
+              - code [ref=f3e248]: POST /jobs/:job_id/complete
+            - definition [ref=f3e249]: 200 sau commit. Gọi lại trả cùng event.
+            - term [ref=f3e250]:
+              - code [ref=f3e251]: GET /events/:event_id
+            - definition [ref=f3e252]: Outbox, attempts và lịch sử replay.
+            - term [ref=f3e253]:
+              - code [ref=f3e254]: POST /events/:event_id/replay
+            - definition [ref=f3e255]: Chỉ DEAD; giữ event ID và raw body, mở vòng mới tối đa 4 lần gửi.
+        - article [ref=f3e256]:
+          - heading "Receiver · :3200" [level=3] [ref=f3e257]
+          - generic [ref=f3e258]:
+            - term [ref=f3e259]:
+              - code [ref=f3e260]: POST /webhooks/summaries
+            - definition [ref=f3e261]: 202 sau commit; 409 khi cùng ID khác body; 401 khi chữ ký hoặc timestamp sai; 400 khi schema sai.
+            - term [ref=f3e262]:
+              - code [ref=f3e263]: GET /inbox/:event_id
+            - definition [ref=f3e264]: RECEIVED / PROCESSED và thời điểm.
+            - term [ref=f3e265]:
+              - code [ref=f3e266]: GET /videos/:video_id/summary
+            - definition [ref=f3e267]: Version, summary, applied_count; 404 nếu chưa có.
+  - contentinfo [ref=f3e268]:
+    - generic [ref=f3e269]: Nhóm 07 · Webhook Lab
+    - generic [ref=f3e270]: Một relay · Retry hữu hạn · Chống lặp trong DB · Không cam kết exactly-once đầu cuối

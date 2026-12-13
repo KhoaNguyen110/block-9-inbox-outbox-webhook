@@ -3,62 +3,62 @@
   "title": "Broker dừng rồi chạy lại",
   "kind": "Demo",
   "expected": "Khi broker dừng, POST /summaries trả 503; ghi lại job QUEUED không có message (khoảng hở 1). Với 5 job đã nhận trước khi broker dừng, lúc worker đang tắt: sau khi bật lại broker và worker, cả 5 job DONE.",
-  "started_at": "2026-11-17T17:22:15.607Z",
-  "finished_at": "2026-11-17T17:22:49.561Z",
+  "started_at": "2026-11-19T04:01:06.709Z",
+  "finished_at": "2026-11-19T04:01:32.674Z",
   "steps": [
     {
-      "at": "2026-11-17T17:22:15.609Z",
+      "at": "2026-11-19T04:01:06.710Z",
       "text": "Bước 1: Chuẩn bị: dữ liệu mới; tắt cả hai worker để message nằm chờ trong queue"
     },
     {
-      "at": "2026-11-17T17:22:21.337Z",
+      "at": "2026-11-19T04:01:10.545Z",
       "text": "Bước 2: Gửi 5 yêu cầu (V1 … V5) khi worker đang tắt"
     },
     {
-      "at": "2026-11-17T17:22:24.263Z",
+      "at": "2026-11-19T04:01:12.037Z",
       "text": "Bước 3: Dừng broker: docker compose stop rabbitmq"
     },
     {
-      "at": "2026-11-17T17:22:26.478Z",
+      "at": "2026-11-19T04:01:14.122Z",
       "text": "Bước 4: Gửi yêu cầu thứ 6 (V6) khi broker đang dừng"
     },
     {
-      "at": "2026-11-17T17:22:27.355Z",
+      "at": "2026-11-19T04:01:14.660Z",
       "text": "Bước 5: Chạy lại broker: docker compose start rabbitmq"
     },
     {
-      "at": "2026-11-17T17:22:45.461Z",
+      "at": "2026-11-19T04:01:28.811Z",
       "text": "Bước 6: Bật lại hai worker: docker compose start worker1 worker2"
     },
     {
-      "at": "2026-11-17T17:22:47.910Z",
+      "at": "2026-11-19T04:01:31.028Z",
       "text": "Bước 7: Snapshot cuối cùng"
     }
   ],
   "commands": [
     {
-      "at": "2026-11-17T17:22:21.337Z",
+      "at": "2026-11-19T04:01:10.545Z",
       "cmd": "docker compose stop worker1 worker2",
       "output": "Container block8-worker2-1 Stopping \n Container block8-worker1-1 Stopping \n Container block8-worker2-1 Stopped \n Container block8-worker1-1 Stopped"
     },
     {
-      "at": "2026-11-17T17:22:26.463Z",
+      "at": "2026-11-19T04:01:14.114Z",
       "cmd": "docker compose stop rabbitmq",
       "output": "Container block8-rabbitmq-1 Stopping \n Container block8-rabbitmq-1 Stopped"
     },
     {
-      "at": "2026-11-17T17:22:28.280Z",
+      "at": "2026-11-19T04:01:15.168Z",
       "cmd": "docker compose start rabbitmq",
       "output": "Container block8-rabbitmq-1 Starting \n Container block8-rabbitmq-1 Started"
     },
     {
-      "at": "2026-11-17T17:22:46.877Z",
+      "at": "2026-11-19T04:01:29.967Z",
       "cmd": "docker compose start worker1 worker2",
-      "output": "Container block8-mock-llm-1 Waiting \n Container block8-postgres-1 Waiting \n Container block8-rabbitmq-1 Waiting \n Container block8-postgres-1 Waiting \n Container block8-rabbitmq-1 Waiting \n Container block8-mock-llm-1 Waiting \n Container block8-mock-llm-1 Healthy \n Container block8-postgres-1 Healthy \n Container block8-mock-llm-1 Healthy \n Container block8-rabbitmq-1 Healthy \n Container block8-worker1-1 Starting \n Container block8-rabbitmq-1 Healthy \n Container block8-postgres-1 Healthy \n Container block8-worker2-1 Starting \n Container block8-worker1-1 Started \n Container block8-worker2-1 Started"
+      "output": "Container block8-mock-llm-1 Waiting \n Container block8-postgres-1 Waiting \n Container block8-rabbitmq-1 Waiting \n Container block8-rabbitmq-1 Waiting \n Container block8-mock-llm-1 Waiting \n Container block8-postgres-1 Waiting \n Container block8-mock-llm-1 Healthy \n Container block8-postgres-1 Healthy \n Container block8-rabbitmq-1 Healthy \n Container block8-mock-llm-1 Healthy \n Container block8-worker2-1 Starting \n Container block8-postgres-1 Healthy \n Container block8-rabbitmq-1 Healthy \n Container block8-worker1-1 Starting \n Container block8-worker2-1 Started \n Container block8-worker1-1 Started"
     }
   ],
   "metrics": {
-    "503_response_ms": 11.4
+    "503_response_ms": 9
   },
   "checks": [
     {
@@ -173,7 +173,7 @@
   "snapshots": [
     {
       "label": "5 job đã nhận, worker đang tắt",
-      "at": "2026-11-17T17:22:24.261Z",
+      "at": "2026-11-19T04:01:12.037Z",
       "jobs": [
         {
           "id": 1,
@@ -181,9 +181,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "0375ff39-a4b6-47f4-9d11-f593073b5e3e",
-          "correlation_id": "f64cc76e-fff1-43c1-89ad-26614dc62630",
-          "created_at": "2026-11-17T17:22:21.405Z",
+          "message_id": "571fe19a-957d-481f-9208-441f51d5a79b",
+          "correlation_id": "51f8890e-844a-43c3-bf87-c56fa443fbe2",
+          "created_at": "2026-11-19T04:01:10.554Z",
           "done_at": null
         },
         {
@@ -192,9 +192,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "c3670677-1f1f-4e90-994f-847d9978fcff",
-          "correlation_id": "af497116-6dd4-45e5-8d08-fc9b8ce094fe",
-          "created_at": "2026-11-17T17:22:21.466Z",
+          "message_id": "71684ddd-51c1-48b1-986b-4b6cfec441b8",
+          "correlation_id": "2114f6c1-992b-49db-8d2a-f34a2dfcdf63",
+          "created_at": "2026-11-19T04:01:10.567Z",
           "done_at": null
         },
         {
@@ -203,9 +203,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "19a82f8f-e5c1-4424-b0d8-e9467edd3b6c",
-          "correlation_id": "b74ea11b-677a-449d-819f-592fa1dad95e",
-          "created_at": "2026-11-17T17:22:21.492Z",
+          "message_id": "5d814037-f2a6-4d6b-b18e-738d4f4da748",
+          "correlation_id": "4c1c6b8d-0033-467e-996c-0313ae6e32a9",
+          "created_at": "2026-11-19T04:01:10.577Z",
           "done_at": null
         },
         {
@@ -214,9 +214,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "759e0c36-fac5-4738-87b5-0424542a1a67",
-          "correlation_id": "c1157338-65b7-4853-94a1-e1d11f9db234",
-          "created_at": "2026-11-17T17:22:21.520Z",
+          "message_id": "e1a04d0f-9cb7-4285-8715-d361fa29c73d",
+          "correlation_id": "31395894-8d9e-4c45-b080-7e99da1da9ca",
+          "created_at": "2026-11-19T04:01:10.585Z",
           "done_at": null
         },
         {
@@ -225,9 +225,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "d42bb1a9-60c2-44f5-8b75-4cc393a43a60",
-          "correlation_id": "a8917858-bf9c-4e62-a9a1-4514afc74d99",
-          "created_at": "2026-11-17T17:22:21.552Z",
+          "message_id": "23b5bd16-99c9-4a54-a19b-5f8c02699fe4",
+          "correlation_id": "ce5b4360-9e0d-40b1-ae47-e926b593a9b2",
+          "created_at": "2026-11-19T04:01:10.594Z",
           "done_at": null
         }
       ],
@@ -300,7 +300,7 @@
     },
     {
       "label": "broker đang dừng",
-      "at": "2026-11-17T17:22:27.354Z",
+      "at": "2026-11-19T04:01:14.659Z",
       "jobs": [
         {
           "id": 1,
@@ -308,9 +308,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "0375ff39-a4b6-47f4-9d11-f593073b5e3e",
-          "correlation_id": "f64cc76e-fff1-43c1-89ad-26614dc62630",
-          "created_at": "2026-11-17T17:22:21.405Z",
+          "message_id": "571fe19a-957d-481f-9208-441f51d5a79b",
+          "correlation_id": "51f8890e-844a-43c3-bf87-c56fa443fbe2",
+          "created_at": "2026-11-19T04:01:10.554Z",
           "done_at": null
         },
         {
@@ -319,9 +319,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "c3670677-1f1f-4e90-994f-847d9978fcff",
-          "correlation_id": "af497116-6dd4-45e5-8d08-fc9b8ce094fe",
-          "created_at": "2026-11-17T17:22:21.466Z",
+          "message_id": "71684ddd-51c1-48b1-986b-4b6cfec441b8",
+          "correlation_id": "2114f6c1-992b-49db-8d2a-f34a2dfcdf63",
+          "created_at": "2026-11-19T04:01:10.567Z",
           "done_at": null
         },
         {
@@ -330,9 +330,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "19a82f8f-e5c1-4424-b0d8-e9467edd3b6c",
-          "correlation_id": "b74ea11b-677a-449d-819f-592fa1dad95e",
-          "created_at": "2026-11-17T17:22:21.492Z",
+          "message_id": "5d814037-f2a6-4d6b-b18e-738d4f4da748",
+          "correlation_id": "4c1c6b8d-0033-467e-996c-0313ae6e32a9",
+          "created_at": "2026-11-19T04:01:10.577Z",
           "done_at": null
         },
         {
@@ -341,9 +341,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "759e0c36-fac5-4738-87b5-0424542a1a67",
-          "correlation_id": "c1157338-65b7-4853-94a1-e1d11f9db234",
-          "created_at": "2026-11-17T17:22:21.520Z",
+          "message_id": "e1a04d0f-9cb7-4285-8715-d361fa29c73d",
+          "correlation_id": "31395894-8d9e-4c45-b080-7e99da1da9ca",
+          "created_at": "2026-11-19T04:01:10.585Z",
           "done_at": null
         },
         {
@@ -352,9 +352,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "d42bb1a9-60c2-44f5-8b75-4cc393a43a60",
-          "correlation_id": "a8917858-bf9c-4e62-a9a1-4514afc74d99",
-          "created_at": "2026-11-17T17:22:21.552Z",
+          "message_id": "23b5bd16-99c9-4a54-a19b-5f8c02699fe4",
+          "correlation_id": "ce5b4360-9e0d-40b1-ae47-e926b593a9b2",
+          "created_at": "2026-11-19T04:01:10.594Z",
           "done_at": null
         },
         {
@@ -363,9 +363,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "5e2e58cd-ba93-4b55-9a8e-e54ef4e67a0e",
-          "correlation_id": "83b69643-5686-42ae-ac51-f886df20c0f9",
-          "created_at": "2026-11-17T17:22:26.487Z",
+          "message_id": "3c61503d-555e-41c0-8be9-0e62331d03ce",
+          "correlation_id": "d9ac671d-88e6-436b-8e43-0082bc85868a",
+          "created_at": "2026-11-19T04:01:14.127Z",
           "done_at": null
         }
       ],
@@ -418,7 +418,7 @@
     },
     {
       "label": "broker vừa chạy lại, worker vẫn tắt",
-      "at": "2026-11-17T17:22:45.460Z",
+      "at": "2026-11-19T04:01:28.811Z",
       "jobs": [
         {
           "id": 1,
@@ -426,9 +426,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "0375ff39-a4b6-47f4-9d11-f593073b5e3e",
-          "correlation_id": "f64cc76e-fff1-43c1-89ad-26614dc62630",
-          "created_at": "2026-11-17T17:22:21.405Z",
+          "message_id": "571fe19a-957d-481f-9208-441f51d5a79b",
+          "correlation_id": "51f8890e-844a-43c3-bf87-c56fa443fbe2",
+          "created_at": "2026-11-19T04:01:10.554Z",
           "done_at": null
         },
         {
@@ -437,9 +437,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "c3670677-1f1f-4e90-994f-847d9978fcff",
-          "correlation_id": "af497116-6dd4-45e5-8d08-fc9b8ce094fe",
-          "created_at": "2026-11-17T17:22:21.466Z",
+          "message_id": "71684ddd-51c1-48b1-986b-4b6cfec441b8",
+          "correlation_id": "2114f6c1-992b-49db-8d2a-f34a2dfcdf63",
+          "created_at": "2026-11-19T04:01:10.567Z",
           "done_at": null
         },
         {
@@ -448,9 +448,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "19a82f8f-e5c1-4424-b0d8-e9467edd3b6c",
-          "correlation_id": "b74ea11b-677a-449d-819f-592fa1dad95e",
-          "created_at": "2026-11-17T17:22:21.492Z",
+          "message_id": "5d814037-f2a6-4d6b-b18e-738d4f4da748",
+          "correlation_id": "4c1c6b8d-0033-467e-996c-0313ae6e32a9",
+          "created_at": "2026-11-19T04:01:10.577Z",
           "done_at": null
         },
         {
@@ -459,9 +459,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "759e0c36-fac5-4738-87b5-0424542a1a67",
-          "correlation_id": "c1157338-65b7-4853-94a1-e1d11f9db234",
-          "created_at": "2026-11-17T17:22:21.520Z",
+          "message_id": "e1a04d0f-9cb7-4285-8715-d361fa29c73d",
+          "correlation_id": "31395894-8d9e-4c45-b080-7e99da1da9ca",
+          "created_at": "2026-11-19T04:01:10.585Z",
           "done_at": null
         },
         {
@@ -470,9 +470,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "d42bb1a9-60c2-44f5-8b75-4cc393a43a60",
-          "correlation_id": "a8917858-bf9c-4e62-a9a1-4514afc74d99",
-          "created_at": "2026-11-17T17:22:21.552Z",
+          "message_id": "23b5bd16-99c9-4a54-a19b-5f8c02699fe4",
+          "correlation_id": "ce5b4360-9e0d-40b1-ae47-e926b593a9b2",
+          "created_at": "2026-11-19T04:01:10.594Z",
           "done_at": null
         },
         {
@@ -481,9 +481,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "5e2e58cd-ba93-4b55-9a8e-e54ef4e67a0e",
-          "correlation_id": "83b69643-5686-42ae-ac51-f886df20c0f9",
-          "created_at": "2026-11-17T17:22:26.487Z",
+          "message_id": "3c61503d-555e-41c0-8be9-0e62331d03ce",
+          "correlation_id": "d9ac671d-88e6-436b-8e43-0082bc85868a",
+          "created_at": "2026-11-19T04:01:14.127Z",
           "done_at": null
         }
       ],
@@ -562,7 +562,7 @@
     },
     {
       "label": "cuối cùng",
-      "at": "2026-11-17T17:22:49.558Z",
+      "at": "2026-11-19T04:01:32.673Z",
       "jobs": [
         {
           "id": 1,
@@ -570,10 +570,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "0375ff39-a4b6-47f4-9d11-f593073b5e3e",
-          "correlation_id": "f64cc76e-fff1-43c1-89ad-26614dc62630",
-          "created_at": "2026-11-17T17:22:21.405Z",
-          "done_at": "2026-11-17T17:22:47.177Z"
+          "message_id": "571fe19a-957d-481f-9208-441f51d5a79b",
+          "correlation_id": "51f8890e-844a-43c3-bf87-c56fa443fbe2",
+          "created_at": "2026-11-19T04:01:10.554Z",
+          "done_at": "2026-11-19T04:01:30.250Z"
         },
         {
           "id": 2,
@@ -581,10 +581,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "c3670677-1f1f-4e90-994f-847d9978fcff",
-          "correlation_id": "af497116-6dd4-45e5-8d08-fc9b8ce094fe",
-          "created_at": "2026-11-17T17:22:21.466Z",
-          "done_at": "2026-11-17T17:22:47.203Z"
+          "message_id": "71684ddd-51c1-48b1-986b-4b6cfec441b8",
+          "correlation_id": "2114f6c1-992b-49db-8d2a-f34a2dfcdf63",
+          "created_at": "2026-11-19T04:01:10.567Z",
+          "done_at": "2026-11-19T04:01:30.467Z"
         },
         {
           "id": 3,
@@ -592,10 +592,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "19a82f8f-e5c1-4424-b0d8-e9467edd3b6c",
-          "correlation_id": "b74ea11b-677a-449d-819f-592fa1dad95e",
-          "created_at": "2026-11-17T17:22:21.492Z",
-          "done_at": "2026-11-17T17:22:47.517Z"
+          "message_id": "5d814037-f2a6-4d6b-b18e-738d4f4da748",
+          "correlation_id": "4c1c6b8d-0033-467e-996c-0313ae6e32a9",
+          "created_at": "2026-11-19T04:01:10.577Z",
+          "done_at": "2026-11-19T04:01:30.568Z"
         },
         {
           "id": 4,
@@ -603,10 +603,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "759e0c36-fac5-4738-87b5-0424542a1a67",
-          "correlation_id": "c1157338-65b7-4853-94a1-e1d11f9db234",
-          "created_at": "2026-11-17T17:22:21.520Z",
-          "done_at": "2026-11-17T17:22:47.527Z"
+          "message_id": "e1a04d0f-9cb7-4285-8715-d361fa29c73d",
+          "correlation_id": "31395894-8d9e-4c45-b080-7e99da1da9ca",
+          "created_at": "2026-11-19T04:01:10.585Z",
+          "done_at": "2026-11-19T04:01:30.788Z"
         },
         {
           "id": 5,
@@ -614,10 +614,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "d42bb1a9-60c2-44f5-8b75-4cc393a43a60",
-          "correlation_id": "a8917858-bf9c-4e62-a9a1-4514afc74d99",
-          "created_at": "2026-11-17T17:22:21.552Z",
-          "done_at": "2026-11-17T17:22:47.853Z"
+          "message_id": "23b5bd16-99c9-4a54-a19b-5f8c02699fe4",
+          "correlation_id": "ce5b4360-9e0d-40b1-ae47-e926b593a9b2",
+          "created_at": "2026-11-19T04:01:10.594Z",
+          "done_at": "2026-11-19T04:01:30.888Z"
         },
         {
           "id": 6,
@@ -625,9 +625,9 @@
           "version": 1,
           "status": "QUEUED",
           "last_error_type": null,
-          "message_id": "5e2e58cd-ba93-4b55-9a8e-e54ef4e67a0e",
-          "correlation_id": "83b69643-5686-42ae-ac51-f886df20c0f9",
-          "created_at": "2026-11-17T17:22:26.487Z",
+          "message_id": "3c61503d-555e-41c0-8be9-0e62331d03ce",
+          "correlation_id": "d9ac671d-88e6-436b-8e43-0082bc85868a",
+          "created_at": "2026-11-19T04:01:14.127Z",
           "done_at": null
         }
       ],
@@ -666,56 +666,56 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "0375ff39-a4b6-47f4-9d11-f593073b5e3e",
+          "message_id": "571fe19a-957d-481f-9208-441f51d5a79b",
           "attempt_no": 1,
-          "worker_id": "W1",
+          "worker_id": "W2",
           "redelivered": true,
-          "started_at": "2026-11-17T17:22:46.795Z",
-          "finished_at": "2026-11-17T17:22:47.188Z",
+          "started_at": "2026-11-19T04:01:29.898Z",
+          "finished_at": "2026-11-19T04:01:30.252Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 2,
-          "message_id": "c3670677-1f1f-4e90-994f-847d9978fcff",
+          "message_id": "71684ddd-51c1-48b1-986b-4b6cfec441b8",
           "attempt_no": 1,
-          "worker_id": "W2",
+          "worker_id": "W1",
           "redelivered": true,
-          "started_at": "2026-11-17T17:22:46.833Z",
-          "finished_at": "2026-11-17T17:22:47.207Z",
+          "started_at": "2026-11-19T04:01:30.109Z",
+          "finished_at": "2026-11-19T04:01:30.470Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 3,
-          "message_id": "19a82f8f-e5c1-4424-b0d8-e9467edd3b6c",
+          "message_id": "5d814037-f2a6-4d6b-b18e-738d4f4da748",
           "attempt_no": 1,
-          "worker_id": "W1",
+          "worker_id": "W2",
           "redelivered": true,
-          "started_at": "2026-11-17T17:22:47.204Z",
-          "finished_at": "2026-11-17T17:22:47.520Z",
+          "started_at": "2026-11-19T04:01:30.259Z",
+          "finished_at": "2026-11-19T04:01:30.571Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 4,
-          "message_id": "759e0c36-fac5-4738-87b5-0424542a1a67",
+          "message_id": "e1a04d0f-9cb7-4285-8715-d361fa29c73d",
           "attempt_no": 1,
-          "worker_id": "W2",
+          "worker_id": "W1",
           "redelivered": true,
-          "started_at": "2026-11-17T17:22:47.217Z",
-          "finished_at": "2026-11-17T17:22:47.529Z",
+          "started_at": "2026-11-19T04:01:30.480Z",
+          "finished_at": "2026-11-19T04:01:30.790Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 5,
-          "message_id": "d42bb1a9-60c2-44f5-8b75-4cc393a43a60",
+          "message_id": "23b5bd16-99c9-4a54-a19b-5f8c02699fe4",
           "attempt_no": 1,
-          "worker_id": "W1",
+          "worker_id": "W2",
           "redelivered": true,
-          "started_at": "2026-11-17T17:22:47.542Z",
-          "finished_at": "2026-11-17T17:22:47.855Z",
+          "started_at": "2026-11-19T04:01:30.581Z",
+          "finished_at": "2026-11-19T04:01:30.890Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         }

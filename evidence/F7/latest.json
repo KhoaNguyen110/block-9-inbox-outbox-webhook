@@ -3,26 +3,26 @@
   "title": "Hai yêu cầu tóm tắt lại video V7",
   "kind": "Test tự động",
   "expected": "Version 1 xong sau version 2. Cả hai job DONE; GET /videos/V7/summary trả bản của version 2.",
-  "started_at": "2026-11-17T17:20:02.667Z",
-  "finished_at": "2026-11-17T17:20:12.877Z",
+  "started_at": "2026-11-19T03:59:28.779Z",
+  "finished_at": "2026-11-19T03:59:36.854Z",
   "steps": [
     {
-      "at": "2026-11-17T17:20:02.669Z",
+      "at": "2026-11-19T03:59:28.780Z",
       "text": "Reset, 2 worker"
     },
     {
-      "at": "2026-11-17T17:20:07.725Z",
+      "at": "2026-11-19T03:59:32.184Z",
       "text": "Cài độ trễ ở mock-llm: V7 version 1 chậm 3000 ms, version 2 nhanh 1000 ms"
     },
     {
-      "at": "2026-11-17T17:20:07.745Z",
+      "at": "2026-11-19T03:59:32.202Z",
       "text": "POST /summaries V7 (version 1), rồi ngay sau đó POST /summaries V7 (version 2, đổi tùy chọn)"
     }
   ],
   "commands": [],
   "metrics": {
-    "done_at_version_1": "2026-11-17T17:20:10.778Z",
-    "done_at_version_2": "2026-11-17T17:20:08.798Z",
+    "done_at_version_1": "2026-11-19T03:59:35.223Z",
+    "done_at_version_2": "2026-11-19T03:59:33.239Z",
     "workers": {
       "version_1": "W1",
       "version_2": "W2"
@@ -97,7 +97,7 @@
   "snapshots": [
     {
       "label": "cuối cùng",
-      "at": "2026-11-17T17:20:12.857Z",
+      "at": "2026-11-19T03:59:36.846Z",
       "jobs": [
         {
           "id": 1,
@@ -105,10 +105,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "56596fcd-fddd-498a-b510-caa3ce0f4146",
-          "correlation_id": "bdc1d41a-92c2-40ec-96b0-6373290cb2cf",
-          "created_at": "2026-11-17T17:20:07.751Z",
-          "done_at": "2026-11-17T17:20:10.778Z"
+          "message_id": "5e27490f-be30-4fdc-92b2-54f5bfc12b74",
+          "correlation_id": "823d4e98-27e3-4efe-8e0e-346bc732670a",
+          "created_at": "2026-11-19T03:59:32.209Z",
+          "done_at": "2026-11-19T03:59:35.223Z"
         },
         {
           "id": 2,
@@ -116,10 +116,10 @@
           "version": 2,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "3e4a0390-4266-404e-b142-70fc4bac244f",
-          "correlation_id": "2e509a81-9536-4d17-b54f-62a36d6a23be",
-          "created_at": "2026-11-17T17:20:07.775Z",
-          "done_at": "2026-11-17T17:20:08.798Z"
+          "message_id": "4759fa94-979c-43c3-875a-3cf5b05b892f",
+          "correlation_id": "ba16a539-10f1-4d8a-b295-23be6197292d",
+          "created_at": "2026-11-19T03:59:32.224Z",
+          "done_at": "2026-11-19T03:59:33.239Z"
         }
       ],
       "summaries": [
@@ -139,23 +139,23 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "56596fcd-fddd-498a-b510-caa3ce0f4146",
+          "message_id": "5e27490f-be30-4fdc-92b2-54f5bfc12b74",
           "attempt_no": 1,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-17T17:20:07.763Z",
-          "finished_at": "2026-11-17T17:20:10.780Z",
+          "started_at": "2026-11-19T03:59:32.215Z",
+          "finished_at": "2026-11-19T03:59:35.225Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 2,
-          "message_id": "3e4a0390-4266-404e-b142-70fc4bac244f",
+          "message_id": "4759fa94-979c-43c3-875a-3cf5b05b892f",
           "attempt_no": 1,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:20:07.784Z",
-          "finished_at": "2026-11-17T17:20:08.803Z",
+          "started_at": "2026-11-19T03:59:32.229Z",
+          "finished_at": "2026-11-19T03:59:33.241Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         }

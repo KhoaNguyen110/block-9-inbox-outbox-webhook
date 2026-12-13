@@ -2,3 +2,4 @@ node_modules/
 evidence/**/run-*.json
 .env
 *.log
+.runtime/

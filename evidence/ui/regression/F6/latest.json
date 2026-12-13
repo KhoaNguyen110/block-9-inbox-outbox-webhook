@@ -1,0 +1,802 @@
+{
+  "id": "F6",
+  "title": "Broker dừng rồi chạy lại",
+  "kind": "Demo",
+  "expected": "Khi broker dừng, POST /summaries trả 503; ghi lại job QUEUED không có message (khoảng hở 1). Với 5 job đã nhận trước khi broker dừng, lúc worker đang tắt: sau khi bật lại broker và worker, cả 5 job DONE.",
+  "started_at": "2026-11-19T10:46:26.280Z",
+  "finished_at": "2026-11-19T10:46:51.440Z",
+  "steps": [
+    {
+      "at": "2026-11-19T10:46:26.282Z",
+      "text": "Bước 1: Chuẩn bị: dữ liệu mới; tắt cả hai worker để message nằm chờ trong queue"
+    },
+    {
+      "at": "2026-11-19T10:46:29.767Z",
+      "text": "Bước 2: Gửi 5 yêu cầu (V1 … V5) khi worker đang tắt"
+    },
+    {
+      "at": "2026-11-19T10:46:31.311Z",
+      "text": "Bước 3: Dừng broker: docker compose stop rabbitmq"
+    },
+    {
+      "at": "2026-11-19T10:46:33.087Z",
+      "text": "Bước 4: Gửi yêu cầu thứ 6 (V6) khi broker đang dừng"
+    },
+    {
+      "at": "2026-11-19T10:46:33.650Z",
+      "text": "Bước 5: Chạy lại broker: docker compose start rabbitmq"
+    },
+    {
+      "at": "2026-11-19T10:46:47.949Z",
+      "text": "Bước 6: Bật lại hai worker: docker compose start worker1 worker2"
+    },
+    {
+      "at": "2026-11-19T10:46:50.196Z",
+      "text": "Bước 7: Snapshot cuối cùng"
+    }
+  ],
+  "commands": [
+    {
+      "at": "2026-11-19T10:46:29.767Z",
+      "cmd": "docker compose stop worker1 worker2",
+      "output": "Container block8-swagger-check-1795085018952-worker1-1 Stopping \n Container block8-swagger-check-1795085018952-worker2-1 Stopping \n Container block8-swagger-check-1795085018952-worker2-1 Stopped \n Container block8-swagger-check-1795085018952-worker1-1 Stopped"
+    },
+    {
+      "at": "2026-11-19T10:46:33.080Z",
+      "cmd": "docker compose stop rabbitmq",
+      "output": "Container block8-swagger-check-1795085018952-rabbitmq-1 Stopping \n Container block8-swagger-check-1795085018952-rabbitmq-1 Stopped"
+    },
+    {
+      "at": "2026-11-19T10:46:34.150Z",
+      "cmd": "docker compose start rabbitmq",
+      "output": "Container block8-swagger-check-1795085018952-rabbitmq-1 Starting \n Container block8-swagger-check-1795085018952-rabbitmq-1 Started"
+    },
+    {
+      "at": "2026-11-19T10:46:49.161Z",
+      "cmd": "docker compose start worker1 worker2",
+      "output": "Container block8-swagger-check-1795085018952-rabbitmq-1 Waiting \n Container block8-swagger-check-1795085018952-mock-llm-1 Waiting \n Container block8-swagger-check-1795085018952-postgres-1 Waiting \n Container block8-swagger-check-1795085018952-postgres-1 Waiting \n Container block8-swagger-check-1795085018952-rabbitmq-1 Waiting \n Container block8-swagger-check-1795085018952-mock-llm-1 Waiting \n Container block8-swagger-check-1795085018952-mock-llm-1 Healthy \n Container block8-swagger-check-1795085018952-rabbitmq-1 Healthy \n Container block8-swagger-check-1795085018952-rabbitmq-1 Healthy \n Container block8-swagger-check-1795085018952-postgres-1 Healthy \n Container block8-swagger-check-1795085018952-postgres-1 Healthy \n Container block8-swagger-check-1795085018952-worker1-1 Starting \n Container block8-swagger-check-1795085018952-mock-llm-1 Healthy \n Container block8-swagger-check-1795085018952-worker2-1 Starting \n Container block8-swagger-check-1795085018952-worker1-1 Started \n Container block8-swagger-check-1795085018952-worker2-1 Started"
+    }
+  ],
+  "metrics": {
+    "503_response_ms": 8
+  },
+  "checks": [
+    {
+      "desc": "V1: 202 (broker đã xác nhận lưu message)",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "V2: 202 (broker đã xác nhận lưu message)",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "V3: 202 (broker đã xác nhận lưu message)",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "V4: 202 (broker đã xác nhận lưu message)",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "V5: 202 (broker đã xác nhận lưu message)",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "Queue summaries có 5 message ready",
+      "actual": 5,
+      "expected": 5,
+      "ok": true
+    },
+    {
+      "desc": "API trả 503, không hứa khi không có confirm",
+      "actual": 503,
+      "expected": 503,
+      "ok": true
+    },
+    {
+      "desc": "503 trả về ngay (dưới 1 giây), không treo chờ broker",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "KHOẢNG HỞ 1: job 6 đã ghi vào DB ở trạng thái QUEUED dù không có message",
+      "actual": "QUEUED",
+      "expected": "QUEUED",
+      "ok": true
+    },
+    {
+      "desc": "5 message vẫn còn sau khi broker khởi động lại (durable + persistent)",
+      "actual": 5,
+      "expected": 5,
+      "ok": true
+    },
+    {
+      "desc": "Cả 5 job nhận trước khi broker dừng đều DONE",
+      "actual": [
+        "DONE",
+        "DONE",
+        "DONE",
+        "DONE",
+        "DONE"
+      ],
+      "expected": [
+        "DONE",
+        "DONE",
+        "DONE",
+        "DONE",
+        "DONE"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "5 bản tóm tắt",
+      "actual": 5,
+      "expected": 5,
+      "ok": true
+    },
+    {
+      "desc": "LLM được gọi 5 lần",
+      "actual": 5,
+      "expected": 5,
+      "ok": true
+    },
+    {
+      "desc": "KHOẢNG HỞ 1 (ghi nhận, không che): job 6 vẫn QUEUED và không worker nào nhận",
+      "actual": [
+        "QUEUED",
+        0
+      ],
+      "expected": [
+        "QUEUED",
+        0
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Mọi queue trống",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "5 job đã nhận, worker đang tắt",
+      "at": "2026-11-19T10:46:31.311Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "e2e4a9f3-7f35-473d-a155-8ec5c5c320e8",
+          "correlation_id": "4946e01a-014f-4ce7-a5a4-016313b55d0b",
+          "created_at": "2026-11-19T10:46:29.776Z",
+          "done_at": null
+        },
+        {
+          "id": 2,
+          "video_id": "V2",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "329c3650-f0d0-4519-8865-e65b8795edcc",
+          "correlation_id": "ec94f5b2-b8a2-44db-b646-47b06a1bb103",
+          "created_at": "2026-11-19T10:46:29.788Z",
+          "done_at": null
+        },
+        {
+          "id": 3,
+          "video_id": "V3",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "f5adeb5b-890e-427e-9105-f23c5b6d715c",
+          "correlation_id": "d3f08256-4c62-4688-8084-bc556dad7448",
+          "created_at": "2026-11-19T10:46:29.797Z",
+          "done_at": null
+        },
+        {
+          "id": 4,
+          "video_id": "V4",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "521dfd28-6e28-4a8f-9df2-6461a2a7e2cb",
+          "correlation_id": "0cf1eeae-73cd-414a-9f81-1003af5476b7",
+          "created_at": "2026-11-19T10:46:29.804Z",
+          "done_at": null
+        },
+        {
+          "id": 5,
+          "video_id": "V5",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "47f3b4ea-7e39-46b9-80a6-f85c6a49fd93",
+          "correlation_id": "d5123895-b1e0-4670-ac81-a2f1540f775b",
+          "created_at": "2026-11-19T10:46:29.812Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V2",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V3",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V4",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V5",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 5,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 0,
+        "by_job": {}
+      }
+    },
+    {
+      "label": "broker đang dừng",
+      "at": "2026-11-19T10:46:33.650Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "e2e4a9f3-7f35-473d-a155-8ec5c5c320e8",
+          "correlation_id": "4946e01a-014f-4ce7-a5a4-016313b55d0b",
+          "created_at": "2026-11-19T10:46:29.776Z",
+          "done_at": null
+        },
+        {
+          "id": 2,
+          "video_id": "V2",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "329c3650-f0d0-4519-8865-e65b8795edcc",
+          "correlation_id": "ec94f5b2-b8a2-44db-b646-47b06a1bb103",
+          "created_at": "2026-11-19T10:46:29.788Z",
+          "done_at": null
+        },
+        {
+          "id": 3,
+          "video_id": "V3",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "f5adeb5b-890e-427e-9105-f23c5b6d715c",
+          "correlation_id": "d3f08256-4c62-4688-8084-bc556dad7448",
+          "created_at": "2026-11-19T10:46:29.797Z",
+          "done_at": null
+        },
+        {
+          "id": 4,
+          "video_id": "V4",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "521dfd28-6e28-4a8f-9df2-6461a2a7e2cb",
+          "correlation_id": "0cf1eeae-73cd-414a-9f81-1003af5476b7",
+          "created_at": "2026-11-19T10:46:29.804Z",
+          "done_at": null
+        },
+        {
+          "id": 5,
+          "video_id": "V5",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "47f3b4ea-7e39-46b9-80a6-f85c6a49fd93",
+          "correlation_id": "d5123895-b1e0-4670-ac81-a2f1540f775b",
+          "created_at": "2026-11-19T10:46:29.812Z",
+          "done_at": null
+        },
+        {
+          "id": 6,
+          "video_id": "V6",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "5fd908f6-edbc-4154-87de-b29c43d36f24",
+          "correlation_id": "55fd08b3-2a01-4078-ba27-0569e58493da",
+          "created_at": "2026-11-19T10:46:33.093Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V2",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V3",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V4",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V5",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V6",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": null,
+      "llm": {
+        "total": 0,
+        "by_job": {}
+      }
+    },
+    {
+      "label": "broker vừa chạy lại, worker vẫn tắt",
+      "at": "2026-11-19T10:46:47.949Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "e2e4a9f3-7f35-473d-a155-8ec5c5c320e8",
+          "correlation_id": "4946e01a-014f-4ce7-a5a4-016313b55d0b",
+          "created_at": "2026-11-19T10:46:29.776Z",
+          "done_at": null
+        },
+        {
+          "id": 2,
+          "video_id": "V2",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "329c3650-f0d0-4519-8865-e65b8795edcc",
+          "correlation_id": "ec94f5b2-b8a2-44db-b646-47b06a1bb103",
+          "created_at": "2026-11-19T10:46:29.788Z",
+          "done_at": null
+        },
+        {
+          "id": 3,
+          "video_id": "V3",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "f5adeb5b-890e-427e-9105-f23c5b6d715c",
+          "correlation_id": "d3f08256-4c62-4688-8084-bc556dad7448",
+          "created_at": "2026-11-19T10:46:29.797Z",
+          "done_at": null
+        },
+        {
+          "id": 4,
+          "video_id": "V4",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "521dfd28-6e28-4a8f-9df2-6461a2a7e2cb",
+          "correlation_id": "0cf1eeae-73cd-414a-9f81-1003af5476b7",
+          "created_at": "2026-11-19T10:46:29.804Z",
+          "done_at": null
+        },
+        {
+          "id": 5,
+          "video_id": "V5",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "47f3b4ea-7e39-46b9-80a6-f85c6a49fd93",
+          "correlation_id": "d5123895-b1e0-4670-ac81-a2f1540f775b",
+          "created_at": "2026-11-19T10:46:29.812Z",
+          "done_at": null
+        },
+        {
+          "id": 6,
+          "video_id": "V6",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "5fd908f6-edbc-4154-87de-b29c43d36f24",
+          "correlation_id": "55fd08b3-2a01-4078-ba27-0569e58493da",
+          "created_at": "2026-11-19T10:46:33.093Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V2",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V3",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V4",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V5",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V6",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 5,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 0,
+        "by_job": {}
+      }
+    },
+    {
+      "label": "cuối cùng",
+      "at": "2026-11-19T10:46:51.439Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "e2e4a9f3-7f35-473d-a155-8ec5c5c320e8",
+          "correlation_id": "4946e01a-014f-4ce7-a5a4-016313b55d0b",
+          "created_at": "2026-11-19T10:46:29.776Z",
+          "done_at": "2026-11-19T10:46:49.420Z"
+        },
+        {
+          "id": 2,
+          "video_id": "V2",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "329c3650-f0d0-4519-8865-e65b8795edcc",
+          "correlation_id": "ec94f5b2-b8a2-44db-b646-47b06a1bb103",
+          "created_at": "2026-11-19T10:46:29.788Z",
+          "done_at": "2026-11-19T10:46:49.652Z"
+        },
+        {
+          "id": 3,
+          "video_id": "V3",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "f5adeb5b-890e-427e-9105-f23c5b6d715c",
+          "correlation_id": "d3f08256-4c62-4688-8084-bc556dad7448",
+          "created_at": "2026-11-19T10:46:29.797Z",
+          "done_at": "2026-11-19T10:46:49.737Z"
+        },
+        {
+          "id": 4,
+          "video_id": "V4",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "521dfd28-6e28-4a8f-9df2-6461a2a7e2cb",
+          "correlation_id": "0cf1eeae-73cd-414a-9f81-1003af5476b7",
+          "created_at": "2026-11-19T10:46:29.804Z",
+          "done_at": "2026-11-19T10:46:49.968Z"
+        },
+        {
+          "id": 5,
+          "video_id": "V5",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "47f3b4ea-7e39-46b9-80a6-f85c6a49fd93",
+          "correlation_id": "d5123895-b1e0-4670-ac81-a2f1540f775b",
+          "created_at": "2026-11-19T10:46:29.812Z",
+          "done_at": "2026-11-19T10:46:50.053Z"
+        },
+        {
+          "id": 6,
+          "video_id": "V6",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "5fd908f6-edbc-4154-87de-b29c43d36f24",
+          "correlation_id": "55fd08b3-2a01-4078-ba27-0569e58493da",
+          "created_at": "2026-11-19T10:46:33.093Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [
+        {
+          "job_id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V1 (version 1): Bài giảng giới thiệu message broker"
+        },
+        {
+          "job_id": 2,
+          "video_id": "V2",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V2 (version 1): Video giải thích ack, auto-ack, vì "
+        },
+        {
+          "job_id": 3,
+          "video_id": "V3",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V3 (version 1): Nội dung về lỗi tạm thời, lỗi vĩnh "
+        },
+        {
+          "job_id": 4,
+          "video_id": "V4",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V4 (version 1): Hướng dẫn dùng dead letter queue để"
+        },
+        {
+          "job_id": 5,
+          "video_id": "V5",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V5 (version 1): Nhiều worker cùng đọc một queue, mỗ"
+        }
+      ],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "e2e4a9f3-7f35-473d-a155-8ec5c5c320e8",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": true,
+          "started_at": "2026-11-19T10:46:49.070Z",
+          "finished_at": "2026-11-19T10:46:49.423Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 2,
+          "message_id": "329c3650-f0d0-4519-8865-e65b8795edcc",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": true,
+          "started_at": "2026-11-19T10:46:49.304Z",
+          "finished_at": "2026-11-19T10:46:49.654Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 3,
+          "message_id": "f5adeb5b-890e-427e-9105-f23c5b6d715c",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": true,
+          "started_at": "2026-11-19T10:46:49.429Z",
+          "finished_at": "2026-11-19T10:46:49.740Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 4,
+          "message_id": "521dfd28-6e28-4a8f-9df2-6461a2a7e2cb",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": true,
+          "started_at": "2026-11-19T10:46:49.660Z",
+          "finished_at": "2026-11-19T10:46:49.971Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 5,
+          "message_id": "47f3b4ea-7e39-46b9-80a6-f85c6a49fd93",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": true,
+          "started_at": "2026-11-19T10:46:49.745Z",
+          "finished_at": "2026-11-19T10:46:50.054Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 1
+        },
+        {
+          "id": "V2",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 2
+        },
+        {
+          "id": "V3",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 3
+        },
+        {
+          "id": "V4",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 4
+        },
+        {
+          "id": "V5",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 5
+        },
+        {
+          "id": "V6",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 5,
+        "by_job": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1
+        }
+      }
+    }
+  ],
+  "passed": true
+}

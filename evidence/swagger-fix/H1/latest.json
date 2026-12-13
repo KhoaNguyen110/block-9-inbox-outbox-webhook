@@ -1,0 +1,1116 @@
+{
+  "id": "H1",
+  "title": "20 job, hai worker",
+  "kind": "Demo",
+  "expected": "20 job DONE, 20 bản tóm tắt. Bảng attempts cho thấy cả hai worker đều có xử lý; không job nào có hai lần SUCCEEDED; LLM được gọi 20 lần.",
+  "started_at": "2026-11-19T03:26:12.077Z",
+  "finished_at": "2026-11-19T03:26:26.994Z",
+  "steps": [
+    {
+      "at": "2026-11-19T03:26:12.079Z",
+      "text": "Bước 1: Chuẩn bị: dữ liệu mới, 2 worker, prefetch = 1, mock-llm trả lời sau 1000 ms"
+    },
+    {
+      "at": "2026-11-19T03:26:15.225Z",
+      "text": "Bước 2: Gửi 20 yêu cầu liên tiếp (video V1 … V8 lặp lại)"
+    },
+    {
+      "at": "2026-11-19T03:26:16.341Z",
+      "text": "Bước 3: Chờ cả 20 job DONE"
+    },
+    {
+      "at": "2026-11-19T03:26:25.471Z",
+      "text": "Bước 4: Snapshot cuối cùng và kiểm tra"
+    },
+    {
+      "at": "2026-11-19T03:26:26.987Z",
+      "text": "Bước 5: Trả độ trễ mock-llm về mặc định"
+    }
+  ],
+  "commands": [],
+  "metrics": {
+    "accept_ms_avg": 8.1,
+    "accept_all_ms": 163,
+    "running_queue": {
+      "ready": 16,
+      "unacked": 2,
+      "consumers": 2
+    },
+    "total_ms": 10159,
+    "single_worker_estimate_ms": 20000,
+    "jobs_per_worker": {
+      "W1": 10,
+      "W2": 10
+    }
+  },
+  "checks": [
+    {
+      "desc": "Lúc đang chạy: số message unacked không vượt quá 2 (2 worker × prefetch 1)",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "20 job DONE",
+      "actual": 20,
+      "expected": 20,
+      "ok": true
+    },
+    {
+      "desc": "20 bản tóm tắt",
+      "actual": 20,
+      "expected": 20,
+      "ok": true
+    },
+    {
+      "desc": "Cả hai worker đều có xử lý",
+      "actual": [
+        "W1",
+        "W2"
+      ],
+      "expected": [
+        "W1",
+        "W2"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Không job nào có hai lần SUCCEEDED",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "LLM được gọi 20 lần",
+      "actual": 20,
+      "expected": 20,
+      "ok": true
+    },
+    {
+      "desc": "Mọi queue trống",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "Hai worker chạy song song: tổng thời gian dưới 70% thời gian một worker",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "đang chạy",
+      "at": "2026-11-19T03:26:16.339Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "6fdcf4ce-65e5-4cac-b6ef-d4c77b302326",
+          "correlation_id": "7ad9af2b-84e0-4ff9-983f-336dd9d1abda",
+          "created_at": "2026-11-19T03:26:15.230Z",
+          "done_at": null
+        },
+        {
+          "id": 2,
+          "video_id": "V2",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "4a4af809-c4ca-49b2-8d0f-3c07d09cffdb",
+          "correlation_id": "80db96d6-8f8c-4764-b5a8-3dc18d0806b6",
+          "created_at": "2026-11-19T03:26:15.243Z",
+          "done_at": null
+        },
+        {
+          "id": 3,
+          "video_id": "V3",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "2edbf8df-dd6f-44c3-b9dd-99ae03a91aaa",
+          "correlation_id": "a44f60ce-6dd7-4b6c-a346-87f5749461ee",
+          "created_at": "2026-11-19T03:26:15.251Z",
+          "done_at": null
+        },
+        {
+          "id": 4,
+          "video_id": "V4",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "982c87d5-3ea2-4f48-87d2-05cda6ab4aad",
+          "correlation_id": "6128e62d-8f29-4f25-a39d-caaf34311cb9",
+          "created_at": "2026-11-19T03:26:15.259Z",
+          "done_at": null
+        },
+        {
+          "id": 5,
+          "video_id": "V5",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "5c04ca77-4700-4ba3-a4bc-5832deae412b",
+          "correlation_id": "b360e36e-0e99-46a2-813c-19fe9a80bf6c",
+          "created_at": "2026-11-19T03:26:15.268Z",
+          "done_at": null
+        },
+        {
+          "id": 6,
+          "video_id": "V6",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "ca394074-e4e1-49f5-bccb-471d963c5429",
+          "correlation_id": "41b8bf86-c136-417c-b039-45afe42764d0",
+          "created_at": "2026-11-19T03:26:15.275Z",
+          "done_at": null
+        },
+        {
+          "id": 7,
+          "video_id": "V7",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "1b937804-bb0e-4653-8d94-f5f61b00cf54",
+          "correlation_id": "501b4a5a-8cd3-4882-a763-55c2aeb844c1",
+          "created_at": "2026-11-19T03:26:15.284Z",
+          "done_at": null
+        },
+        {
+          "id": 8,
+          "video_id": "V8",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "fdc69ff9-57a6-49ce-95f4-5fdb21559b27",
+          "correlation_id": "5e43f9c2-fb9e-4f5b-9c09-56e62d6a6c97",
+          "created_at": "2026-11-19T03:26:15.292Z",
+          "done_at": null
+        },
+        {
+          "id": 9,
+          "video_id": "V1",
+          "version": 2,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "aa258079-c883-48a1-a171-84e42ef9b220",
+          "correlation_id": "73b003ca-bb0d-42b2-9c3e-4a02caa7b1d1",
+          "created_at": "2026-11-19T03:26:15.299Z",
+          "done_at": null
+        },
+        {
+          "id": 10,
+          "video_id": "V2",
+          "version": 2,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "c5a40dde-d520-4f42-b0a5-85973f3a7d4d",
+          "correlation_id": "4292562b-2631-498e-9603-c5593fe9450f",
+          "created_at": "2026-11-19T03:26:15.307Z",
+          "done_at": null
+        },
+        {
+          "id": 11,
+          "video_id": "V3",
+          "version": 2,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "34f577e9-9c0b-47c1-acdc-4de19f08de69",
+          "correlation_id": "c30c0ad6-8042-4c47-b306-cfe9f49780b0",
+          "created_at": "2026-11-19T03:26:15.315Z",
+          "done_at": null
+        },
+        {
+          "id": 12,
+          "video_id": "V4",
+          "version": 2,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "daeaafa5-d304-4e8e-b8ab-db2cf57156fc",
+          "correlation_id": "30c54017-e55d-4b55-871b-63ca450a642a",
+          "created_at": "2026-11-19T03:26:15.322Z",
+          "done_at": null
+        },
+        {
+          "id": 13,
+          "video_id": "V5",
+          "version": 2,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "bc6e8bad-ad01-46c4-b347-a2049a223ea4",
+          "correlation_id": "de401c4a-9726-42b2-a9e1-ed5e6e685e2e",
+          "created_at": "2026-11-19T03:26:15.330Z",
+          "done_at": null
+        },
+        {
+          "id": 14,
+          "video_id": "V6",
+          "version": 2,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "39585140-7985-40d4-93ab-8e69f15fbfd7",
+          "correlation_id": "9a16eeb1-8e9a-417d-9cf6-0fa0fc6625ee",
+          "created_at": "2026-11-19T03:26:15.338Z",
+          "done_at": null
+        },
+        {
+          "id": 15,
+          "video_id": "V7",
+          "version": 2,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "85f7cc92-db76-4ed7-bbd5-38a45dabd416",
+          "correlation_id": "be02da6a-8e9b-4c4b-8f71-d6548924b0d0",
+          "created_at": "2026-11-19T03:26:15.345Z",
+          "done_at": null
+        },
+        {
+          "id": 16,
+          "video_id": "V8",
+          "version": 2,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "6cedb4cf-320d-41e8-bd6a-55a2b67629b2",
+          "correlation_id": "bbe43f86-6bd9-4388-b3db-3e49d93f64c2",
+          "created_at": "2026-11-19T03:26:15.354Z",
+          "done_at": null
+        },
+        {
+          "id": 17,
+          "video_id": "V1",
+          "version": 3,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "2ff2e72c-6d3a-4466-8d50-c93142becedd",
+          "correlation_id": "e8f2d0a6-d4da-4513-aa25-22e6805cf158",
+          "created_at": "2026-11-19T03:26:15.361Z",
+          "done_at": null
+        },
+        {
+          "id": 18,
+          "video_id": "V2",
+          "version": 3,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "a7241f05-fed0-4b61-91c2-a10e6d617de5",
+          "correlation_id": "2f68bab5-976e-4090-8a07-aa67dc7d68e3",
+          "created_at": "2026-11-19T03:26:15.369Z",
+          "done_at": null
+        },
+        {
+          "id": 19,
+          "video_id": "V3",
+          "version": 3,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "61dce538-da03-4b9f-9205-7c651d564873",
+          "correlation_id": "ab15963b-1ad6-4561-91d6-4ef720708bfe",
+          "created_at": "2026-11-19T03:26:15.376Z",
+          "done_at": null
+        },
+        {
+          "id": 20,
+          "video_id": "V4",
+          "version": 3,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "86b85876-b60d-45ba-8d16-b367e7250b97",
+          "correlation_id": "3151e588-712c-4be5-aa97-0b683524da8b",
+          "created_at": "2026-11-19T03:26:15.384Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "6fdcf4ce-65e5-4cac-b6ef-d4c77b302326",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:15.237Z",
+          "finished_at": null,
+          "outcome": null,
+          "error_code": null
+        },
+        {
+          "job_id": 2,
+          "message_id": "4a4af809-c4ca-49b2-8d0f-3c07d09cffdb",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:15.248Z",
+          "finished_at": null,
+          "outcome": null,
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 3,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V2",
+          "last_version": 3,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V3",
+          "last_version": 3,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V4",
+          "last_version": 3,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V5",
+          "last_version": 2,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V6",
+          "last_version": 2,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V7",
+          "last_version": 2,
+          "current_version": 0,
+          "current_job_id": null
+        },
+        {
+          "id": "V8",
+          "last_version": 2,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 16,
+          "unacked": 2,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 4,
+        "by_job": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1
+        }
+      }
+    },
+    {
+      "label": "cuối cùng",
+      "at": "2026-11-19T03:26:26.982Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "6fdcf4ce-65e5-4cac-b6ef-d4c77b302326",
+          "correlation_id": "7ad9af2b-84e0-4ff9-983f-336dd9d1abda",
+          "created_at": "2026-11-19T03:26:15.230Z",
+          "done_at": "2026-11-19T03:26:16.247Z"
+        },
+        {
+          "id": 2,
+          "video_id": "V2",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "4a4af809-c4ca-49b2-8d0f-3c07d09cffdb",
+          "correlation_id": "80db96d6-8f8c-4764-b5a8-3dc18d0806b6",
+          "created_at": "2026-11-19T03:26:15.243Z",
+          "done_at": "2026-11-19T03:26:16.255Z"
+        },
+        {
+          "id": 3,
+          "video_id": "V3",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "2edbf8df-dd6f-44c3-b9dd-99ae03a91aaa",
+          "correlation_id": "a44f60ce-6dd7-4b6c-a346-87f5749461ee",
+          "created_at": "2026-11-19T03:26:15.251Z",
+          "done_at": "2026-11-19T03:26:17.259Z"
+        },
+        {
+          "id": 4,
+          "video_id": "V4",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "982c87d5-3ea2-4f48-87d2-05cda6ab4aad",
+          "correlation_id": "6128e62d-8f29-4f25-a39d-caaf34311cb9",
+          "created_at": "2026-11-19T03:26:15.259Z",
+          "done_at": "2026-11-19T03:26:17.269Z"
+        },
+        {
+          "id": 5,
+          "video_id": "V5",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "5c04ca77-4700-4ba3-a4bc-5832deae412b",
+          "correlation_id": "b360e36e-0e99-46a2-813c-19fe9a80bf6c",
+          "created_at": "2026-11-19T03:26:15.268Z",
+          "done_at": "2026-11-19T03:26:18.271Z"
+        },
+        {
+          "id": 6,
+          "video_id": "V6",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "ca394074-e4e1-49f5-bccb-471d963c5429",
+          "correlation_id": "41b8bf86-c136-417c-b039-45afe42764d0",
+          "created_at": "2026-11-19T03:26:15.275Z",
+          "done_at": "2026-11-19T03:26:18.281Z"
+        },
+        {
+          "id": 7,
+          "video_id": "V7",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "1b937804-bb0e-4653-8d94-f5f61b00cf54",
+          "correlation_id": "501b4a5a-8cd3-4882-a763-55c2aeb844c1",
+          "created_at": "2026-11-19T03:26:15.284Z",
+          "done_at": "2026-11-19T03:26:19.284Z"
+        },
+        {
+          "id": 8,
+          "video_id": "V8",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "fdc69ff9-57a6-49ce-95f4-5fdb21559b27",
+          "correlation_id": "5e43f9c2-fb9e-4f5b-9c09-56e62d6a6c97",
+          "created_at": "2026-11-19T03:26:15.292Z",
+          "done_at": "2026-11-19T03:26:19.293Z"
+        },
+        {
+          "id": 9,
+          "video_id": "V1",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "aa258079-c883-48a1-a171-84e42ef9b220",
+          "correlation_id": "73b003ca-bb0d-42b2-9c3e-4a02caa7b1d1",
+          "created_at": "2026-11-19T03:26:15.299Z",
+          "done_at": "2026-11-19T03:26:20.302Z"
+        },
+        {
+          "id": 10,
+          "video_id": "V2",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "c5a40dde-d520-4f42-b0a5-85973f3a7d4d",
+          "correlation_id": "4292562b-2631-498e-9603-c5593fe9450f",
+          "created_at": "2026-11-19T03:26:15.307Z",
+          "done_at": "2026-11-19T03:26:20.306Z"
+        },
+        {
+          "id": 11,
+          "video_id": "V3",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "34f577e9-9c0b-47c1-acdc-4de19f08de69",
+          "correlation_id": "c30c0ad6-8042-4c47-b306-cfe9f49780b0",
+          "created_at": "2026-11-19T03:26:15.315Z",
+          "done_at": "2026-11-19T03:26:21.315Z"
+        },
+        {
+          "id": 12,
+          "video_id": "V4",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "daeaafa5-d304-4e8e-b8ab-db2cf57156fc",
+          "correlation_id": "30c54017-e55d-4b55-871b-63ca450a642a",
+          "created_at": "2026-11-19T03:26:15.322Z",
+          "done_at": "2026-11-19T03:26:21.316Z"
+        },
+        {
+          "id": 13,
+          "video_id": "V5",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "bc6e8bad-ad01-46c4-b347-a2049a223ea4",
+          "correlation_id": "de401c4a-9726-42b2-a9e1-ed5e6e685e2e",
+          "created_at": "2026-11-19T03:26:15.330Z",
+          "done_at": "2026-11-19T03:26:22.335Z"
+        },
+        {
+          "id": 14,
+          "video_id": "V6",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "39585140-7985-40d4-93ab-8e69f15fbfd7",
+          "correlation_id": "9a16eeb1-8e9a-417d-9cf6-0fa0fc6625ee",
+          "created_at": "2026-11-19T03:26:15.338Z",
+          "done_at": "2026-11-19T03:26:22.331Z"
+        },
+        {
+          "id": 15,
+          "video_id": "V7",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "85f7cc92-db76-4ed7-bbd5-38a45dabd416",
+          "correlation_id": "be02da6a-8e9b-4c4b-8f71-d6548924b0d0",
+          "created_at": "2026-11-19T03:26:15.345Z",
+          "done_at": "2026-11-19T03:26:23.355Z"
+        },
+        {
+          "id": 16,
+          "video_id": "V8",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "6cedb4cf-320d-41e8-bd6a-55a2b67629b2",
+          "correlation_id": "bbe43f86-6bd9-4388-b3db-3e49d93f64c2",
+          "created_at": "2026-11-19T03:26:15.354Z",
+          "done_at": "2026-11-19T03:26:23.356Z"
+        },
+        {
+          "id": 17,
+          "video_id": "V1",
+          "version": 3,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "2ff2e72c-6d3a-4466-8d50-c93142becedd",
+          "correlation_id": "e8f2d0a6-d4da-4513-aa25-22e6805cf158",
+          "created_at": "2026-11-19T03:26:15.361Z",
+          "done_at": "2026-11-19T03:26:24.368Z"
+        },
+        {
+          "id": 18,
+          "video_id": "V2",
+          "version": 3,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "a7241f05-fed0-4b61-91c2-a10e6d617de5",
+          "correlation_id": "2f68bab5-976e-4090-8a07-aa67dc7d68e3",
+          "created_at": "2026-11-19T03:26:15.369Z",
+          "done_at": "2026-11-19T03:26:24.368Z"
+        },
+        {
+          "id": 19,
+          "video_id": "V3",
+          "version": 3,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "61dce538-da03-4b9f-9205-7c651d564873",
+          "correlation_id": "ab15963b-1ad6-4561-91d6-4ef720708bfe",
+          "created_at": "2026-11-19T03:26:15.376Z",
+          "done_at": "2026-11-19T03:26:25.389Z"
+        },
+        {
+          "id": 20,
+          "video_id": "V4",
+          "version": 3,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "86b85876-b60d-45ba-8d16-b367e7250b97",
+          "correlation_id": "3151e588-712c-4be5-aa97-0b683524da8b",
+          "created_at": "2026-11-19T03:26:15.384Z",
+          "done_at": "2026-11-19T03:26:25.390Z"
+        }
+      ],
+      "summaries": [
+        {
+          "job_id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V1 (version 1): Bài giảng giới thiệu message broker"
+        },
+        {
+          "job_id": 2,
+          "video_id": "V2",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V2 (version 1): Video giải thích ack, auto-ack, vì "
+        },
+        {
+          "job_id": 3,
+          "video_id": "V3",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V3 (version 1): Nội dung về lỗi tạm thời, lỗi vĩnh "
+        },
+        {
+          "job_id": 4,
+          "video_id": "V4",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V4 (version 1): Hướng dẫn dùng dead letter queue để"
+        },
+        {
+          "job_id": 5,
+          "video_id": "V5",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V5 (version 1): Nhiều worker cùng đọc một queue, mỗ"
+        },
+        {
+          "job_id": 6,
+          "video_id": "V6",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V6 (version 1): Thứ tự giao khác thứ tự commit; giữ"
+        },
+        {
+          "job_id": 7,
+          "video_id": "V7",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V7 (version 1): Seminar về kiến trúc hướng sự kiện,"
+        },
+        {
+          "job_id": 8,
+          "video_id": "V8",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V8 (version 1): Tổng kết tám quy tắc và ba khoảng h"
+        },
+        {
+          "job_id": 9,
+          "video_id": "V1",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V1 (version 2): Bài giảng giới thiệu message broker"
+        },
+        {
+          "job_id": 10,
+          "video_id": "V2",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V2 (version 2): Video giải thích ack, auto-ack, vì "
+        },
+        {
+          "job_id": 11,
+          "video_id": "V3",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V3 (version 2): Nội dung về lỗi tạm thời, lỗi vĩnh "
+        },
+        {
+          "job_id": 12,
+          "video_id": "V4",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V4 (version 2): Hướng dẫn dùng dead letter queue để"
+        },
+        {
+          "job_id": 13,
+          "video_id": "V5",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V5 (version 2): Nhiều worker cùng đọc một queue, mỗ"
+        },
+        {
+          "job_id": 14,
+          "video_id": "V6",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V6 (version 2): Thứ tự giao khác thứ tự commit; giữ"
+        },
+        {
+          "job_id": 15,
+          "video_id": "V7",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V7 (version 2): Seminar về kiến trúc hướng sự kiện,"
+        },
+        {
+          "job_id": 16,
+          "video_id": "V8",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V8 (version 2): Tổng kết tám quy tắc và ba khoảng h"
+        },
+        {
+          "job_id": 17,
+          "video_id": "V1",
+          "version": 3,
+          "content": "[mock-llm] Tóm tắt V1 (version 3): Bài giảng giới thiệu message broker"
+        },
+        {
+          "job_id": 18,
+          "video_id": "V2",
+          "version": 3,
+          "content": "[mock-llm] Tóm tắt V2 (version 3): Video giải thích ack, auto-ack, vì "
+        },
+        {
+          "job_id": 19,
+          "video_id": "V3",
+          "version": 3,
+          "content": "[mock-llm] Tóm tắt V3 (version 3): Nội dung về lỗi tạm thời, lỗi vĩnh "
+        },
+        {
+          "job_id": 20,
+          "video_id": "V4",
+          "version": 3,
+          "content": "[mock-llm] Tóm tắt V4 (version 3): Hướng dẫn dùng dead letter queue để"
+        }
+      ],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "6fdcf4ce-65e5-4cac-b6ef-d4c77b302326",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:15.237Z",
+          "finished_at": "2026-11-19T03:26:16.248Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 2,
+          "message_id": "4a4af809-c4ca-49b2-8d0f-3c07d09cffdb",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:15.248Z",
+          "finished_at": "2026-11-19T03:26:16.257Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 3,
+          "message_id": "2edbf8df-dd6f-44c3-b9dd-99ae03a91aaa",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:16.253Z",
+          "finished_at": "2026-11-19T03:26:17.261Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 4,
+          "message_id": "982c87d5-3ea2-4f48-87d2-05cda6ab4aad",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:16.260Z",
+          "finished_at": "2026-11-19T03:26:17.271Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 5,
+          "message_id": "5c04ca77-4700-4ba3-a4bc-5832deae412b",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:17.264Z",
+          "finished_at": "2026-11-19T03:26:18.273Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 6,
+          "message_id": "ca394074-e4e1-49f5-bccb-471d963c5429",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:17.275Z",
+          "finished_at": "2026-11-19T03:26:18.282Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 7,
+          "message_id": "1b937804-bb0e-4653-8d94-f5f61b00cf54",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:18.279Z",
+          "finished_at": "2026-11-19T03:26:19.285Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 8,
+          "message_id": "fdc69ff9-57a6-49ce-95f4-5fdb21559b27",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:18.287Z",
+          "finished_at": "2026-11-19T03:26:19.295Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 9,
+          "message_id": "aa258079-c883-48a1-a171-84e42ef9b220",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:19.293Z",
+          "finished_at": "2026-11-19T03:26:20.305Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 10,
+          "message_id": "c5a40dde-d520-4f42-b0a5-85973f3a7d4d",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:19.299Z",
+          "finished_at": "2026-11-19T03:26:20.307Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 11,
+          "message_id": "34f577e9-9c0b-47c1-acdc-4de19f08de69",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:20.309Z",
+          "finished_at": "2026-11-19T03:26:21.316Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 12,
+          "message_id": "daeaafa5-d304-4e8e-b8ab-db2cf57156fc",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:20.311Z",
+          "finished_at": "2026-11-19T03:26:21.318Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 13,
+          "message_id": "bc6e8bad-ad01-46c4-b347-a2049a223ea4",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:21.323Z",
+          "finished_at": "2026-11-19T03:26:22.338Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 14,
+          "message_id": "39585140-7985-40d4-93ab-8e69f15fbfd7",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:21.323Z",
+          "finished_at": "2026-11-19T03:26:22.336Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 15,
+          "message_id": "85f7cc92-db76-4ed7-bbd5-38a45dabd416",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:22.345Z",
+          "finished_at": "2026-11-19T03:26:23.356Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 16,
+          "message_id": "6cedb4cf-320d-41e8-bd6a-55a2b67629b2",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:22.347Z",
+          "finished_at": "2026-11-19T03:26:23.357Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 17,
+          "message_id": "2ff2e72c-6d3a-4466-8d50-c93142becedd",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:23.360Z",
+          "finished_at": "2026-11-19T03:26:24.371Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 18,
+          "message_id": "a7241f05-fed0-4b61-91c2-a10e6d617de5",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:23.360Z",
+          "finished_at": "2026-11-19T03:26:24.371Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 19,
+          "message_id": "61dce538-da03-4b9f-9205-7c651d564873",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:24.380Z",
+          "finished_at": "2026-11-19T03:26:25.391Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 20,
+          "message_id": "86b85876-b60d-45ba-8d16-b367e7250b97",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:26:24.381Z",
+          "finished_at": "2026-11-19T03:26:25.391Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 3,
+          "current_version": 3,
+          "current_job_id": 17
+        },
+        {
+          "id": "V2",
+          "last_version": 3,
+          "current_version": 3,
+          "current_job_id": 18
+        },
+        {
+          "id": "V3",
+          "last_version": 3,
+          "current_version": 3,
+          "current_job_id": 19
+        },
+        {
+          "id": "V4",
+          "last_version": 3,
+          "current_version": 3,
+          "current_job_id": 20
+        },
+        {
+          "id": "V5",
+          "last_version": 2,
+          "current_version": 2,
+          "current_job_id": 13
+        },
+        {
+          "id": "V6",
+          "last_version": 2,
+          "current_version": 2,
+          "current_job_id": 14
+        },
+        {
+          "id": "V7",
+          "last_version": 2,
+          "current_version": 2,
+          "current_job_id": 15
+        },
+        {
+          "id": "V8",
+          "last_version": 2,
+          "current_version": 2,
+          "current_job_id": 16
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 20,
+        "by_job": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1
+        }
+      }
+    }
+  ],
+  "passed": true
+}

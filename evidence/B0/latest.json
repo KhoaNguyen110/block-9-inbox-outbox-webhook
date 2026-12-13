@@ -3,27 +3,27 @@
   "title": "Bản đồng bộ để so sánh",
   "kind": "Đo",
   "expected": "Thời gian phản hồi của POST /summaries ở bản đồng bộ và bản dùng queue; thời điểm job chuyển sang DONE ở bản dùng queue.",
-  "started_at": "2026-11-17T17:20:21.286Z",
-  "finished_at": "2026-11-17T17:20:44.717Z",
+  "started_at": "2026-11-19T03:59:43.763Z",
+  "finished_at": "2026-11-19T04:00:04.284Z",
   "steps": [
     {
-      "at": "2026-11-17T17:20:21.288Z",
+      "at": "2026-11-19T03:59:43.767Z",
       "text": "Bước 1: Chuẩn bị: dữ liệu mới, mock-llm trả lời sau 2000 ms"
     },
     {
-      "at": "2026-11-17T17:20:26.655Z",
+      "at": "2026-11-19T03:59:46.598Z",
       "text": "Bước 2: V0 đồng bộ: 5 request POST /v0/summaries liên tiếp"
     },
     {
-      "at": "2026-11-17T17:20:36.810Z",
+      "at": "2026-11-19T03:59:56.735Z",
       "text": "Bước 3: V1 dùng queue: 5 request POST /summaries liên tiếp"
     },
     {
-      "at": "2026-11-17T17:20:36.876Z",
+      "at": "2026-11-19T03:59:56.814Z",
       "text": "Bước 4: Chờ 5 job của bản queue DONE, đo thời gian từ lúc tạo job đến lúc DONE"
     },
     {
-      "at": "2026-11-17T17:20:44.708Z",
+      "at": "2026-11-19T04:00:04.277Z",
       "text": "Bước 5: Trả độ trễ mock-llm về mặc định"
     }
   ],
@@ -31,28 +31,28 @@
   "metrics": {
     "latency_ms": 2000,
     "sync_response_ms": [
-      2051,
-      2033,
-      2026,
-      2021,
-      2023
+      2020,
+      2019,
+      2019,
+      2037,
+      2041
     ],
     "queue_response_ms": [
-      14.1,
-      15.3,
-      15.1,
-      11.1,
-      9
+      18.5,
+      17.2,
+      13.8,
+      9.7,
+      17.7
     ],
     "queue_created_to_done_ms": [
-      2027,
-      2026,
-      4022,
-      4016,
-      6020
+      2023,
+      2017,
+      4005,
+      4004,
+      5991
     ],
-    "sync_avg_ms": 2031,
-    "queue_avg_ms": 12.9
+    "sync_avg_ms": 2027,
+    "queue_avg_ms": 15.4
   },
   "checks": [
     {
@@ -77,7 +77,7 @@
   "snapshots": [
     {
       "label": "cuối cùng",
-      "at": "2026-11-17T17:20:44.707Z",
+      "at": "2026-11-19T04:00:04.276Z",
       "jobs": [
         {
           "id": 1,
@@ -85,10 +85,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "7a18069a-5ef5-4c31-9ea1-980277e6424b",
-          "correlation_id": "d95e3097-ba86-4c70-b77d-a89ab9252651",
-          "created_at": "2026-11-17T17:20:26.671Z",
-          "done_at": "2026-11-17T17:20:28.703Z"
+          "message_id": "6f276182-3fce-4fcc-b5cd-6452312a8bdf",
+          "correlation_id": "86261212-138b-49e3-a1dd-6f35777bdfb1",
+          "created_at": "2026-11-19T03:59:46.602Z",
+          "done_at": "2026-11-19T03:59:48.615Z"
         },
         {
           "id": 2,
@@ -96,10 +96,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "36aba984-d263-4fbd-9442-14f8948d24b9",
-          "correlation_id": "c9b38fd9-4fb0-4c42-9b6e-09848531d1aa",
-          "created_at": "2026-11-17T17:20:28.726Z",
-          "done_at": "2026-11-17T17:20:30.738Z"
+          "message_id": "b7085442-9e04-4190-8eda-5118d1507d49",
+          "correlation_id": "960de730-1b9b-46fa-92d6-e433ed29131e",
+          "created_at": "2026-11-19T03:59:48.625Z",
+          "done_at": "2026-11-19T03:59:50.633Z"
         },
         {
           "id": 3,
@@ -107,10 +107,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "eee77c26-cd96-4cbe-82a6-dd8b05aebab8",
-          "correlation_id": "fe7f3436-c990-48de-b99e-2189ce3470c8",
-          "created_at": "2026-11-17T17:20:30.753Z",
-          "done_at": "2026-11-17T17:20:32.765Z"
+          "message_id": "a8d45f45-905e-4586-a984-aeaf3fa1b9a9",
+          "correlation_id": "20702d08-d183-4fae-ae6f-9cc1e538a0c6",
+          "created_at": "2026-11-19T03:59:50.641Z",
+          "done_at": "2026-11-19T03:59:52.650Z"
         },
         {
           "id": 4,
@@ -118,10 +118,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "bd941d6e-7a7a-4404-93dc-906d1ddbf372",
-          "correlation_id": "60092d90-e652-4a71-a58c-bbcadb081f24",
-          "created_at": "2026-11-17T17:20:32.778Z",
-          "done_at": "2026-11-17T17:20:34.789Z"
+          "message_id": "fc56dd3f-4e38-4aab-9da0-013a533ff54d",
+          "correlation_id": "25de6875-a285-49a9-ae19-47ffbe695b0a",
+          "created_at": "2026-11-19T03:59:52.669Z",
+          "done_at": "2026-11-19T03:59:54.682Z"
         },
         {
           "id": 5,
@@ -129,10 +129,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "51dcc00e-ccf8-45e8-a857-c152f58df9a1",
-          "correlation_id": "11797dbb-c1e3-4588-a9b2-2700de3717ea",
-          "created_at": "2026-11-17T17:20:34.798Z",
-          "done_at": "2026-11-17T17:20:36.809Z"
+          "message_id": "a139c9f1-d83c-4621-b139-4d5561fb378c",
+          "correlation_id": "72162e1e-b620-475b-bc04-d2ed3f94be2f",
+          "created_at": "2026-11-19T03:59:54.708Z",
+          "done_at": "2026-11-19T03:59:56.728Z"
         },
         {
           "id": 6,
@@ -140,10 +140,10 @@
           "version": 2,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "2310b65a-406b-4043-abc5-daa154c104d2",
-          "correlation_id": "0e126268-ed39-4b84-bcbe-046c9e83d773",
-          "created_at": "2026-11-17T17:20:36.823Z",
-          "done_at": "2026-11-17T17:20:38.850Z"
+          "message_id": "78fe18bd-e22e-4582-ae36-c82aa518512b",
+          "correlation_id": "00dd7b37-876d-4868-9587-f19e0c81318c",
+          "created_at": "2026-11-19T03:59:56.743Z",
+          "done_at": "2026-11-19T03:59:58.766Z"
         },
         {
           "id": 7,
@@ -151,10 +151,10 @@
           "version": 2,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "ad363120-754b-4308-839f-09d32719eca2",
-          "correlation_id": "84d94edd-4d15-472e-bbb5-d70cacb32b08",
-          "created_at": "2026-11-17T17:20:36.839Z",
-          "done_at": "2026-11-17T17:20:38.864Z"
+          "message_id": "26fcf0b8-de1f-431e-8bbc-b826b1fcf81f",
+          "correlation_id": "217d508f-2d9c-44fd-b0e2-b4f6c0b06958",
+          "created_at": "2026-11-19T03:59:56.764Z",
+          "done_at": "2026-11-19T03:59:58.782Z"
         },
         {
           "id": 8,
@@ -162,10 +162,10 @@
           "version": 2,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "a87411b0-d8b3-4716-b34e-88eb77356a2e",
-          "correlation_id": "d9ef1234-f550-40dd-a3f1-4524d358992c",
-          "created_at": "2026-11-17T17:20:36.855Z",
-          "done_at": "2026-11-17T17:20:40.877Z"
+          "message_id": "7f5ab35c-fd2b-4500-b95c-1f334a7667d2",
+          "correlation_id": "1f1cfdc8-85c3-43ed-9108-d3c5d80d2afc",
+          "created_at": "2026-11-19T03:59:56.778Z",
+          "done_at": "2026-11-19T04:00:00.784Z"
         },
         {
           "id": 9,
@@ -173,10 +173,10 @@
           "version": 2,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "be0d5b66-3e7a-4088-a045-59e11e763c6b",
-          "correlation_id": "d95cadca-1f83-4d85-a9b3-5803ffd18864",
-          "created_at": "2026-11-17T17:20:36.868Z",
-          "done_at": "2026-11-17T17:20:40.884Z"
+          "message_id": "a8681db3-8d43-4751-ad6f-4f2729fe3eae",
+          "correlation_id": "2ffb5a80-2f87-44a2-b089-8f243078d1ca",
+          "created_at": "2026-11-19T03:59:56.791Z",
+          "done_at": "2026-11-19T04:00:00.796Z"
         },
         {
           "id": 10,
@@ -184,10 +184,10 @@
           "version": 2,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "8fbf8cda-ec13-4d4b-991b-fe0998f33ca9",
-          "correlation_id": "9614b393-6923-4068-b257-af36303966e6",
-          "created_at": "2026-11-17T17:20:36.878Z",
-          "done_at": "2026-11-17T17:20:42.898Z"
+          "message_id": "945e9f4a-4e9d-4142-acda-963a5e23beb3",
+          "correlation_id": "b1bf607e-0348-4f91-8952-f87d0ccff01a",
+          "created_at": "2026-11-19T03:59:56.806Z",
+          "done_at": "2026-11-19T04:00:02.797Z"
         }
       ],
       "summaries": [
@@ -255,56 +255,56 @@
       "attempts": [
         {
           "job_id": 6,
-          "message_id": "2310b65a-406b-4043-abc5-daa154c104d2",
+          "message_id": "78fe18bd-e22e-4582-ae36-c82aa518512b",
           "attempt_no": 1,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:20:36.833Z",
-          "finished_at": "2026-11-17T17:20:38.853Z",
+          "started_at": "2026-11-19T03:59:56.753Z",
+          "finished_at": "2026-11-19T03:59:58.768Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 7,
-          "message_id": "ad363120-754b-4308-839f-09d32719eca2",
+          "message_id": "26fcf0b8-de1f-431e-8bbc-b826b1fcf81f",
           "attempt_no": 1,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-17T17:20:36.849Z",
-          "finished_at": "2026-11-17T17:20:38.867Z",
+          "started_at": "2026-11-19T03:59:56.770Z",
+          "finished_at": "2026-11-19T03:59:58.783Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 8,
-          "message_id": "a87411b0-d8b3-4716-b34e-88eb77356a2e",
+          "message_id": "7f5ab35c-fd2b-4500-b95c-1f334a7667d2",
           "attempt_no": 1,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:20:38.864Z",
-          "finished_at": "2026-11-17T17:20:40.879Z",
+          "started_at": "2026-11-19T03:59:58.776Z",
+          "finished_at": "2026-11-19T04:00:00.785Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 9,
-          "message_id": "be0d5b66-3e7a-4088-a045-59e11e763c6b",
+          "message_id": "a8681db3-8d43-4751-ad6f-4f2729fe3eae",
           "attempt_no": 1,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-17T17:20:38.875Z",
-          "finished_at": "2026-11-17T17:20:40.887Z",
+          "started_at": "2026-11-19T03:59:58.787Z",
+          "finished_at": "2026-11-19T04:00:00.799Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         },
         {
           "job_id": 10,
-          "message_id": "8fbf8cda-ec13-4d4b-991b-fe0998f33ca9",
+          "message_id": "945e9f4a-4e9d-4142-acda-963a5e23beb3",
           "attempt_no": 1,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:20:40.887Z",
-          "finished_at": "2026-11-17T17:20:42.901Z",
+          "started_at": "2026-11-19T04:00:00.789Z",
+          "finished_at": "2026-11-19T04:00:02.800Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         }

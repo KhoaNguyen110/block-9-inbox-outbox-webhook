@@ -25,8 +25,72 @@ tags:
     description: Tình trạng hệ thống
   - name: v0
     description: Bản đồng bộ để đo B0 (không dùng queue)
+  - name: videos
+    description: Thư viện link video và lịch sử version đọc từ DB
 
 paths:
+  /capabilities:
+    get:
+      tags: [videos]
+      operationId: getCapabilities
+      summary: Chế độ mock/real và tình trạng cấu hình LLM (không chứa secret)
+      responses:
+        '200':
+          description: Mock luôn sẵn có; real_configured chỉ đúng khi server đã cấu hình provider, model và API key
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  default_mode: { type: string, const: mock }
+                  real_configured: { type: boolean }
+                  provider: { type: string, enum: [gemini, openai] }
+                  model: { type: [string, 'null'] }
+                  supports_youtube_url: { type: boolean }
+                  requires_transcript: { type: boolean }
+  /videos:
+    post:
+      tags: [videos]
+      operationId: registerVideo
+      summary: Đăng ký link video, chưa tạo job tóm tắt
+      description: Canonical URL và video_id ổn định; đăng ký lại cùng URL trả video đã có, không xóa version và không sửa nội dung nguồn. Không tự tải URL. Bản chép lời tùy chọn được lưu riêng trong DB.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source_url]
+              properties:
+                source_url: { type: string, format: uri, maxLength: 2048 }
+                title: { type: string, maxLength: 300 }
+                transcript: { type: string, maxLength: 50000 }
+      responses:
+        '201': { description: Đã lưu link mới, trả created=true và video }
+        '200': { description: Link đã có, trả created=false và cùng video_id }
+        '400': { description: URL hoặc kiểu dữ liệu không hợp lệ }
+    get:
+      tags: [videos]
+      operationId: listVideos
+      summary: Danh sách video, version hiện tại và trạng thái mới nhất từ DB
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 200 } }
+        - { name: summarized, in: query, schema: { type: boolean }, description: Chỉ lấy video đã có bản tóm tắt DONE }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: items gồm URL, tiêu đề, source_kind, latest_mode, has_transcript, last_version/current_version, latest_job_id, status, latest_summary và version_count
+  /videos/{video_id}/versions:
+    get:
+      tags: [videos]
+      operationId: listVideoVersions
+      summary: Mọi version của video, bao gồm QUEUED/DONE/DEAD_LETTERED
+      parameters:
+        - { name: video_id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: video và versions giảm dần theo version; mỗi dòng có job_id, status, llm_mode, source_url, summary và thời điểm }
+        '404': { description: Video không tồn tại }
   /summaries:
     post:
       tags: [summaries]
@@ -65,7 +129,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
-          description: Broker không xác nhận (mất kết nối hoặc quá 5 s). Job đã ghi ở `QUEUED` nhưng chưa có message.
+          description: Broker không xác nhận (job QUEUED vẫn giữ lại), hoặc chọn real khi server chưa cấu hình LLM (chưa tạo job).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BrokerUnavailable' }
@@ -307,7 +371,13 @@ components:
           type: object
           additionalProperties: true
           description: Tùy chọn tóm tắt, đi kèm message
+          properties:
+            mode: { type: string, enum: [mock, real], default: mock }
           example: { length: short }
+        transcript:
+          type: string
+          maxLength: 50000
+          description: Bản chép lời thật cho riêng version này; lưu trong DB, không đưa vào message RabbitMQ. Gemini real hỗ trợ link YouTube công khai; provider OpenAI-compatible cần transcript.
 
     Accepted:
       type: object
@@ -345,6 +415,8 @@ components:
         created_at: { type: string, format: date-time }
         done_at: { type: [string, 'null'], format: date-time }
         summary: { type: [string, 'null'] }
+        llm_mode: { type: string, enum: [mock, real] }
+        source_url: { type: [string, 'null'], format: uri }
 
     Attempt:
       type: object

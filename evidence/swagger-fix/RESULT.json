@@ -1,0 +1,210 @@
+{
+  "at": "2026-11-19T03:28:00.061Z",
+  "passed": true,
+  "commands": [
+    "npm run up",
+    "npm run evidence:all"
+  ],
+  "test_environment": "isolated Docker Compose project; independent database, broker, mock-llm and host ports; no test POST to the active stack",
+  "project": "block8-swagger-check-1795058664591",
+  "ports": {
+    "api": 51473,
+    "mock": 51474,
+    "db": 51475,
+    "amqp": 51476,
+    "mgmt": 51477
+  },
+  "cases": [
+    {
+      "id": "B0",
+      "passed": true,
+      "checks": 3,
+      "finished_at": "2026-11-19T03:26:11.893Z"
+    },
+    {
+      "id": "H0",
+      "passed": true,
+      "checks": 8,
+      "finished_at": "2026-11-19T03:25:49.843Z"
+    },
+    {
+      "id": "H1",
+      "passed": true,
+      "checks": 8,
+      "finished_at": "2026-11-19T03:26:26.994Z"
+    },
+    {
+      "id": "F1",
+      "passed": true,
+      "checks": 11,
+      "finished_at": "2026-11-19T03:26:42.245Z"
+    },
+    {
+      "id": "F2",
+      "passed": true,
+      "checks": 9,
+      "finished_at": "2026-11-19T03:25:11.963Z"
+    },
+    {
+      "id": "F3",
+      "passed": true,
+      "checks": 12,
+      "finished_at": "2026-11-19T03:25:17.188Z"
+    },
+    {
+      "id": "F4",
+      "passed": true,
+      "checks": 14,
+      "finished_at": "2026-11-19T03:25:36.888Z"
+    },
+    {
+      "id": "F5",
+      "passed": true,
+      "checks": 11,
+      "finished_at": "2026-11-19T03:26:57.146Z"
+    },
+    {
+      "id": "F6",
+      "passed": true,
+      "checks": 15,
+      "finished_at": "2026-11-19T03:27:39.319Z"
+    },
+    {
+      "id": "F7",
+      "passed": true,
+      "checks": 8,
+      "finished_at": "2026-11-19T03:25:44.771Z"
+    },
+    {
+      "id": "F8",
+      "passed": true,
+      "checks": 10,
+      "finished_at": "2026-11-19T03:27:12.860Z"
+    }
+  ],
+  "tests": {
+    "pass": 22,
+    "fail": 0
+  },
+  "live_docs": {
+    "initializer_status": 200,
+    "url": "/openapi.json",
+    "documents": [
+      {
+        "url": "/openapi.json",
+        "status": 200,
+        "openapi": "3.1.0"
+      },
+      {
+        "url": "/openapi-mock-llm.json",
+        "status": 200,
+        "openapi": "3.1.0"
+      }
+    ]
+  },
+  "active_data_unchanged": false,
+  "before": {
+    "summary": {
+      "jobs": {
+        "rows": 10,
+        "sha256": "16bf37fbaae81f0d0d106775525158adafccd3ab576aa7a166aaaca4a64262cb"
+      },
+      "summaries": {
+        "rows": 9,
+        "sha256": "d37a7df3548f01c4f8dca29cbfeaa95a1d98d12867d1318afba80d4ab6514ff4"
+      },
+      "processing_attempts": {
+        "rows": 9,
+        "sha256": "3ff49ea0f793ceb357bfc8690fb3dbd87c58f3d64badf0efc47242040a12b973"
+      },
+      "replays": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "videos": {
+        "rows": 9,
+        "sha256": "0637684d1c2f9b628f8b5546b371db2a64330512e21e57c1ac8686a1193fff2e"
+      }
+    },
+    "sender": {
+      "jobs": {
+        "rows": 3,
+        "sha256": "8589de34b922dd10cd3c145da5ddfbf711691757af2a7519a33a471da5befae7"
+      },
+      "outbox": {
+        "rows": 3,
+        "sha256": "8ab2737890b8aa6910835c30b23cf6ea49d55f960220af7d28406fffe261c751"
+      },
+      "delivery_attempts": {
+        "rows": 3,
+        "sha256": "3e8d0df204b7ae13d62d04f981c555749ba2aa90783a88a042f9c045db20fd05"
+      },
+      "event_replays": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "receiver": {
+      "inbox": {
+        "rows": 3,
+        "sha256": "4d33650d4faf7af6bfa03bbb96d358e82b627596026098d7116bcf9da7a24f99"
+      },
+      "video_summaries": {
+        "rows": 1,
+        "sha256": "7528e8fd438731e9a52efb17d73d315266bd9cc845831d464afc863836e62ff1"
+      }
+    }
+  },
+  "after": {
+    "summary": {
+      "jobs": {
+        "rows": 11,
+        "sha256": "b3faf59ae576131f60e513ca75b0e1dc9f4e398d31e680ccb2c4d57dab9457c2"
+      },
+      "summaries": {
+        "rows": 10,
+        "sha256": "de742c36e32b4862f25633b2404347e7eb5f426803198c91f718b5f6d4f7e138"
+      },
+      "processing_attempts": {
+        "rows": 10,
+        "sha256": "1bdd797f01e2b14ce4b5c67bcdece00047e0d52e19ffaee4db798f4b7793ce7d"
+      },
+      "replays": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "videos": {
+        "rows": 9,
+        "sha256": "1da2dcb3281fa7c2091da42257788412993f6c5a698903622a9e293280db9ad4"
+      }
+    },
+    "sender": {
+      "jobs": {
+        "rows": 3,
+        "sha256": "8589de34b922dd10cd3c145da5ddfbf711691757af2a7519a33a471da5befae7"
+      },
+      "outbox": {
+        "rows": 3,
+        "sha256": "8ab2737890b8aa6910835c30b23cf6ea49d55f960220af7d28406fffe261c751"
+      },
+      "delivery_attempts": {
+        "rows": 3,
+        "sha256": "3e8d0df204b7ae13d62d04f981c555749ba2aa90783a88a042f9c045db20fd05"
+      },
+      "event_replays": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "receiver": {
+      "inbox": {
+        "rows": 3,
+        "sha256": "4d33650d4faf7af6bfa03bbb96d358e82b627596026098d7116bcf9da7a24f99"
+      },
+      "video_summaries": {
+        "rows": 1,
+        "sha256": "7528e8fd438731e9a52efb17d73d315266bd9cc845831d464afc863836e62ff1"
+      }
+    }
+  }
+}

@@ -1,5 +1,17 @@
 # Nhóm 07 · Block 8: Message broker và xử lý bất đồng bộ
 
+> **Giao diện thao tác:** http://127.0.0.1:3100 — dán link, chọn Mock/LLM thật, xem từng version từ DB. Trong **Phòng demo**, chọn chạy H0–F10 tự động hoặc **Điều khiển thủ công** để Start/Kill bốn service trên DB demo riêng. [Hướng dẫn thao tác và kết quả kiểm tra](docs/UI-GUIDE.md).
+
+> **Bài thực hành tiếp theo đã bổ sung: giao kết quả qua webhook.** Có sender/outbox, relay ký HMAC-SHA256, receiver/inbox và worker, hai DB độc lập, harness kill process thật H0–F10 và dashboard local. Mã ở `webhook/`; bài RabbitMQ bên dưới giữ nguyên.
+>
+> Chạy `npm ci`, `npm run up`, `npm run webhook:up`, rồi mở **http://127.0.0.1:3100**. Dashboard cho phép dán link video, tạo tóm tắt bằng mock LLM, xem thư viện và từng version trong DB, rồi giao bản đã hoàn tất qua webhook.
+>
+> Kiểm tra bằng `npm run webhook:test`, `npm run webhook:test:contract`, `npm run webhook:evidence` (tuần tự).
+>
+> [Đặc tả và kiến trúc webhook](docs/WEBHOOK-SPEC.md) · [Hướng dẫn chạy/demo](docs/WEBHOOK-DEMO.md) · [Bằng chứng H0–F10](evidence/webhook/SUMMARY.md)
+>
+> Demo nối tiếp: chạy cả hai stack rồi `npm run demo:pipeline` để tóm tắt video qua API cũ và quan sát outbox PENDING → DELIVERED, inbox RECEIVED → PROCESSED. Có thể chạy liền bằng `npm run demo:pipeline -- --auto`.
+
 **Dịch vụ tóm tắt video bằng LLM qua message queue.** API nhận yêu cầu, trả `202` sau khi RabbitMQ xác nhận đã lưu message; hai worker xử lý nền, gọi một LLM giả (`mock-llm`); có retry chờ 1 s / 3 s / 9 s, dead letter queue, replay; chứng minh 11 tình huống của đề bằng dữ liệu, kể cả khi worker và broker bị tắt thật.
 
 Nhóm 07 · 23127045 · 23127102 · 23127159 · 23127183 · 23127393
@@ -42,9 +54,9 @@ npm run evidence:all
 
 - `npm ci`: cài thư viện trên máy (dùng cho test và script).
 - `npm run up` (= `docker compose up -d --build --wait`): build một image Node dùng chung, chạy 6 service, chờ tất cả healthy. Lần đầu mất vài phút để tải image.
-- `npm run evidence:all`: chạy 16 unit test, 5 test tích hợp, đo B0 và 5 demo ở chế độ tự động (khoảng 3 phút); ghi bằng chứng vào `evidence/`, rồi cập nhật số liệu trong `docs/slides.html` và `REPORT.html`.
+- `npm run evidence:all`: chạy 17 unit test, 5 test tích hợp, đo B0 và 5 demo ở chế độ tự động (khoảng 3 phút); ghi bằng chứng vào `evidence/`, rồi cập nhật số liệu trong `docs/slides.html` và `REPORT.html`.
 
-Kết quả đúng: cuối `evidence:all` hiện **11 dòng ✔** và `evidence/test-output.txt` có `ℹ pass 21`, `ℹ fail 0`.
+Kết quả đúng: cuối `evidence:all` hiện **11 dòng ✔** và `evidence/test-output.txt` có `ℹ pass 22`, `ℹ fail 0`.
 
 ### 2.2 Kiểm tra sau khi triển khai
 
@@ -117,7 +129,7 @@ Chạy từng tình huống:
 
 | Lệnh | Tình huống |
 | --- | --- |
-| `npm run test:unit` | 16 unit test, **không cần Docker** |
+| `npm run test:unit` | 17 unit test, **không cần Docker** |
 | `npm test` | Unit test + 5 test tích hợp H0, F2, F3, F4, F7 |
 | `npm run test:h0` · `npm run test:retry` · `npm run test:f7` | Riêng H0 · F2 + F3 + F4 · F7 |
 | `npm run b0` | Đo B0: bản đồng bộ so với bản dùng queue |
@@ -177,7 +189,7 @@ shared/               config, db, amqp (nối lại + publisher confirm), topolo
 services/api/         API, replay DLQ, Swagger UI
 services/worker/      worker 7 bước, marker
 services/mock-llm/    LLM giả: độ trễ, luật lỗi, bộ đếm
-tests/unit/           16 unit test, không cần Docker
+tests/unit/           17 unit test, không cần Docker
 tests/integration/    H0, F2, F3, F4, F7 trên stack thật
 tests/helpers/        reset, snapshot, evidence
 scripts/              b0-measure, demo/ (H1, F1, F5, F6, F8), run-all, build-slides-data, build-report

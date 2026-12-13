@@ -26,7 +26,18 @@
     "demo:f6": "node scripts/demo/f6.js",
     "demo:f8": "node scripts/demo/f8.js",
     "evidence:all": "node scripts/run-all.js",
-    "report": "node scripts/build-slides-data.js && node scripts/build-report.js"
+    "report": "node scripts/build-slides-data.js && node scripts/build-report.js",
+    "webhook:up": "node scripts/webhook/control.js up",
+    "webhook:down": "node scripts/webhook/control.js down",
+    "webhook:start": "node scripts/webhook/control.js start",
+    "webhook:stop": "node scripts/webhook/control.js stop",
+    "webhook:status": "node scripts/webhook/control.js status",
+    "webhook:migrate": "node scripts/webhook/control.js migrate",
+    "webhook:test": "node --test tests/webhook/unit.test.js tests/webhook/app-api.test.js tests/webhook/ui-state.test.js",
+    "webhook:evidence": "node scripts/webhook/evidence.js",
+    "webhook:test:contract": "node --test --test-concurrency=1 tests/webhook/contract.test.js",
+    "checksums": "node scripts/build-checksums.js",
+    "demo:pipeline": "node scripts/webhook/pipeline.js"
   },
   "dependencies": {
     "amqplib": "^0.10.5",

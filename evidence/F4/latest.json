@@ -3,40 +3,40 @@
   "title": "LLM trả 503 kéo dài, rồi replay",
   "kind": "Test tự động",
   "expected": "Bốn lần TRANSIENT_ERROR, job DEAD_LETTERED, message nằm trong DLQ. Gỡ fault rồi replay cùng message_id: job DONE, một bản tóm tắt, DLQ trống.",
-  "started_at": "2026-11-17T17:19:34.169Z",
-  "finished_at": "2026-11-17T17:20:02.354Z",
+  "started_at": "2026-11-19T03:59:09.064Z",
+  "finished_at": "2026-11-19T03:59:28.593Z",
   "steps": [
     {
-      "at": "2026-11-17T17:19:34.171Z",
+      "at": "2026-11-19T03:59:09.065Z",
       "text": "Reset"
     },
     {
-      "at": "2026-11-17T17:19:42.895Z",
+      "at": "2026-11-19T03:59:12.079Z",
       "text": "Cài lỗi ở mock-llm: video V1 luôn trả 503"
     },
     {
-      "at": "2026-11-17T17:19:43.042Z",
+      "at": "2026-11-19T03:59:12.086Z",
       "text": "POST /summaries {video_id: \"V1\"}"
     },
     {
-      "at": "2026-11-17T17:19:43.138Z",
+      "at": "2026-11-19T03:59:12.096Z",
       "text": "Chờ 4 lần thử (chờ 1 s, 3 s, 9 s ở giữa) rồi job DEAD_LETTERED"
     },
     {
-      "at": "2026-11-17T17:19:59.139Z",
+      "at": "2026-11-19T03:59:26.480Z",
       "text": "Gỡ lỗi ở mock-llm (nhà cung cấp hoạt động lại)"
     },
     {
-      "at": "2026-11-17T17:19:59.145Z",
-      "text": "Replay: POST /admin/dlq/b3f7e685-f279-4226-91e2-f3aafa0b2399/replay"
+      "at": "2026-11-19T03:59:26.483Z",
+      "text": "Replay: POST /admin/dlq/b3587b98-fe73-43de-a42f-e58e10af0881/replay"
     }
   ],
   "commands": [],
   "metrics": {
     "retry_gaps_s": [
-      1.02,
-      3.05,
-      9.02
+      1.01,
+      3.01,
+      9.01
     ]
   },
   "checks": [
@@ -133,10 +133,10 @@
     {
       "desc": "Cả 5 lần cùng một message_id (replay giữ nguyên message_id)",
       "actual": [
-        "b3f7e685-f279-4226-91e2-f3aafa0b2399"
+        "b3587b98-fe73-43de-a42f-e58e10af0881"
       ],
       "expected": [
-        "b3f7e685-f279-4226-91e2-f3aafa0b2399"
+        "b3587b98-fe73-43de-a42f-e58e10af0881"
       ],
       "ok": true
     },
@@ -174,7 +174,7 @@
   "snapshots": [
     {
       "label": "trước khi replay",
-      "at": "2026-11-17T17:19:59.072Z",
+      "at": "2026-11-19T03:59:26.430Z",
       "jobs": [
         {
           "id": 1,
@@ -182,9 +182,9 @@
           "version": 1,
           "status": "DEAD_LETTERED",
           "last_error_type": "LLM_503",
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
-          "correlation_id": "aeecd1a0-aee4-4d46-a0b7-482563d97b65",
-          "created_at": "2026-11-17T17:19:43.097Z",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
+          "correlation_id": "e4a461d4-f4bb-4578-8074-9cb2bd1dcd2b",
+          "created_at": "2026-11-19T03:59:12.091Z",
           "done_at": null
         }
       ],
@@ -192,45 +192,45 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 1,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:43.141Z",
-          "finished_at": "2026-11-17T17:19:43.180Z",
+          "started_at": "2026-11-19T03:59:12.096Z",
+          "finished_at": "2026-11-19T03:59:12.102Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_503"
         },
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 2,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:44.195Z",
-          "finished_at": "2026-11-17T17:19:44.276Z",
+          "started_at": "2026-11-19T03:59:13.115Z",
+          "finished_at": "2026-11-19T03:59:13.138Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_503"
         },
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 3,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:47.330Z",
-          "finished_at": "2026-11-17T17:19:47.353Z",
+          "started_at": "2026-11-19T03:59:16.145Z",
+          "finished_at": "2026-11-19T03:59:16.154Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_503"
         },
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 4,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:56.368Z",
-          "finished_at": "2026-11-17T17:19:56.382Z",
+          "started_at": "2026-11-19T03:59:25.161Z",
+          "finished_at": "2026-11-19T03:59:25.170Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_503"
         }
@@ -280,7 +280,7 @@
     },
     {
       "label": "cuối cùng (sau replay)",
-      "at": "2026-11-17T17:20:02.353Z",
+      "at": "2026-11-19T03:59:28.592Z",
       "jobs": [
         {
           "id": 1,
@@ -288,10 +288,10 @@
           "version": 1,
           "status": "DONE",
           "last_error_type": null,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
-          "correlation_id": "aeecd1a0-aee4-4d46-a0b7-482563d97b65",
-          "created_at": "2026-11-17T17:19:43.097Z",
-          "done_at": "2026-11-17T17:19:59.537Z"
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
+          "correlation_id": "e4a461d4-f4bb-4578-8074-9cb2bd1dcd2b",
+          "created_at": "2026-11-19T03:59:12.091Z",
+          "done_at": "2026-11-19T03:59:26.815Z"
         }
       ],
       "summaries": [
@@ -305,65 +305,65 @@
       "attempts": [
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 1,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:43.141Z",
-          "finished_at": "2026-11-17T17:19:43.180Z",
+          "started_at": "2026-11-19T03:59:12.096Z",
+          "finished_at": "2026-11-19T03:59:12.102Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_503"
         },
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 2,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:44.195Z",
-          "finished_at": "2026-11-17T17:19:44.276Z",
+          "started_at": "2026-11-19T03:59:13.115Z",
+          "finished_at": "2026-11-19T03:59:13.138Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_503"
         },
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 3,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:47.330Z",
-          "finished_at": "2026-11-17T17:19:47.353Z",
+          "started_at": "2026-11-19T03:59:16.145Z",
+          "finished_at": "2026-11-19T03:59:16.154Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_503"
         },
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 4,
           "worker_id": "W1",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:56.368Z",
-          "finished_at": "2026-11-17T17:19:56.382Z",
+          "started_at": "2026-11-19T03:59:25.161Z",
+          "finished_at": "2026-11-19T03:59:25.170Z",
           "outcome": "TRANSIENT_ERROR",
           "error_code": "LLM_503"
         },
         {
           "job_id": 1,
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "attempt_no": 5,
           "worker_id": "W2",
           "redelivered": false,
-          "started_at": "2026-11-17T17:19:59.211Z",
-          "finished_at": "2026-11-17T17:19:59.542Z",
+          "started_at": "2026-11-19T03:59:26.503Z",
+          "finished_at": "2026-11-19T03:59:26.817Z",
           "outcome": "SUCCEEDED",
           "error_code": null
         }
       ],
       "replays": [
         {
-          "message_id": "b3f7e685-f279-4226-91e2-f3aafa0b2399",
+          "message_id": "b3587b98-fe73-43de-a42f-e58e10af0881",
           "job_id": 1,
-          "replayed_at": "2026-11-17T17:19:59.189Z"
+          "replayed_at": "2026-11-19T03:59:26.498Z"
         }
       ],
       "videos": [

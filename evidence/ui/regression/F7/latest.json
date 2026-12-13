@@ -1,0 +1,209 @@
+{
+  "id": "F7",
+  "title": "Hai yêu cầu tóm tắt lại video V7",
+  "kind": "Test tự động",
+  "expected": "Version 1 xong sau version 2. Cả hai job DONE; GET /videos/V7/summary trả bản của version 2.",
+  "started_at": "2026-11-19T10:44:54.096Z",
+  "finished_at": "2026-11-19T10:45:01.429Z",
+  "steps": [
+    {
+      "at": "2026-11-19T10:44:54.097Z",
+      "text": "Reset, 2 worker"
+    },
+    {
+      "at": "2026-11-19T10:44:56.844Z",
+      "text": "Cài độ trễ ở mock-llm: V7 version 1 chậm 3000 ms, version 2 nhanh 1000 ms"
+    },
+    {
+      "at": "2026-11-19T10:44:56.856Z",
+      "text": "POST /summaries V7 (version 1), rồi ngay sau đó POST /summaries V7 (version 2, đổi tùy chọn)"
+    }
+  ],
+  "commands": [],
+  "metrics": {
+    "done_at_version_1": "2026-11-19T10:44:59.877Z",
+    "done_at_version_2": "2026-11-19T10:44:57.884Z",
+    "workers": {
+      "version_1": "W2",
+      "version_2": "W1"
+    }
+  },
+  "checks": [
+    {
+      "desc": "Hai lần đều 202, version 1 và 2",
+      "actual": [
+        202,
+        1,
+        202,
+        2
+      ],
+      "expected": [
+        202,
+        1,
+        202,
+        2
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Hai job do hai worker khác nhau xử lý song song",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "Version 1 commit SAU version 2 (thứ tự hoàn tất đảo ngược)",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "Cả hai job DONE",
+      "actual": [
+        "DONE",
+        "DONE"
+      ],
+      "expected": [
+        "DONE",
+        "DONE"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Mỗi job có bản tóm tắt riêng (2 bản)",
+      "actual": 2,
+      "expected": 2,
+      "ok": true
+    },
+    {
+      "desc": "GET /videos/V7/summary trả version 2",
+      "actual": 2,
+      "expected": 2,
+      "ok": true
+    },
+    {
+      "desc": "Khớp với truy vấn \"version lớn nhất đã DONE\"",
+      "actual": 2,
+      "expected": 2,
+      "ok": true
+    },
+    {
+      "desc": "mock-llm được gọi 2 lần",
+      "actual": 2,
+      "expected": 2,
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "cuối cùng",
+      "at": "2026-11-19T10:45:01.420Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V7",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "e0c6a74e-6943-4fb3-9b95-f1b68849ac72",
+          "correlation_id": "6f97cd6c-0697-4959-b19c-5be826e89003",
+          "created_at": "2026-11-19T10:44:56.860Z",
+          "done_at": "2026-11-19T10:44:59.877Z"
+        },
+        {
+          "id": 2,
+          "video_id": "V7",
+          "version": 2,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "fc888dd5-37ba-437d-9847-d2bc071939ba",
+          "correlation_id": "3971aab5-7ca0-436d-8829-6ef512fd02ea",
+          "created_at": "2026-11-19T10:44:56.871Z",
+          "done_at": "2026-11-19T10:44:57.884Z"
+        }
+      ],
+      "summaries": [
+        {
+          "job_id": 1,
+          "video_id": "V7",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V7 (version 1): Seminar về kiến trúc hướng sự kiện,"
+        },
+        {
+          "job_id": 2,
+          "video_id": "V7",
+          "version": 2,
+          "content": "[mock-llm] Tóm tắt V7 (version 2): Seminar về kiến trúc hướng sự kiện,"
+        }
+      ],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "e0c6a74e-6943-4fb3-9b95-f1b68849ac72",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T10:44:56.865Z",
+          "finished_at": "2026-11-19T10:44:59.882Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        },
+        {
+          "job_id": 2,
+          "message_id": "fc888dd5-37ba-437d-9847-d2bc071939ba",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T10:44:56.876Z",
+          "finished_at": "2026-11-19T10:44:57.886Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V7",
+          "last_version": 2,
+          "current_version": 2,
+          "current_job_id": 2
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 2,
+        "by_job": {
+          "1": 1,
+          "2": 1
+        }
+      }
+    }
+  ],
+  "passed": true
+}

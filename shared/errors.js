@@ -16,8 +16,8 @@ export class PermanentError extends AppError {
 
 // Lỗi HTTP khi gọi mock-llm.
 export class LlmHttpError extends Error {
-  constructor(status, body) {
-    super(`mock-llm trả HTTP ${status}`);
+  constructor(status, body, provider = 'mock-llm') {
+    super(`${provider} trả HTTP ${status}`);
     this.name = 'LlmHttpError';
     this.status = status;
     this.body = body;

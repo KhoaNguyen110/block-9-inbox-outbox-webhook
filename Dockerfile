@@ -6,5 +6,6 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 COPY shared ./shared
 COPY services ./services
+COPY db/002_video_library.sql ./db/
 # Đặc tả OpenAPI: API phục vụ ở /openapi.json và Swagger UI ở /docs
 COPY docs/openapi.yaml docs/openapi-mock-llm.yaml ./docs/

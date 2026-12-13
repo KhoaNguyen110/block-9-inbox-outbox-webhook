@@ -1,0 +1,30 @@
+✔ F2 · LLM trả 429 hai lần đầu (8906.8204ms)
+✔ F3 · video V9 không có âm thanh (5079.4305ms)
+✔ F4 · LLM trả 503 kéo dài, rồi replay (19503.3871ms)
+✔ F7 · hai yêu cầu tóm tắt lại video V7 (7699.3427ms)
+✔ H0 · chạy bình thường (4817.6625ms)
+✔ Lỗi tạm thời từ LLM: 429, 502, 503, 504 → TRANSIENT, giữ mã HTTP (2.0402ms)
+✔ Lỗi vĩnh viễn từ LLM: 400, 422 → PERMANENT (0.2618ms)
+✔ Timeout khi gọi LLM (AbortSignal.timeout) → TRANSIENT LLM_TIMEOUT (1.0209ms)
+✔ Lỗi mạng (fetch failed, cause ECONNREFUSED) → TRANSIENT (0.38ms)
+✔ Postgres deadlock 40P01, serialization 40001 → TRANSIENT (0.4936ms)
+✔ Lỗi nghiệp vụ do worker ném: NO_AUDIO, INVALID_MESSAGE → PERMANENT; TransientError → TRANSIENT (0.3262ms)
+✔ Phân loại theo mã, KHÔNG theo nội dung thông báo (0.6002ms)
+✔ Lỗi không nhận ra → TRANSIENT UNKNOWN (có trần 4 lần nên cuối cùng vẫn vào DLQ) (0.3706ms)
+✔ OpenAPI · mọi route của API có trong openapi.yaml và ngược lại (51.7424ms)
+✔ OpenAPI · mọi operation của API có operationId, summary, responses (28.5351ms)
+✔ OpenAPI · mọi route của mock-llm có trong openapi-mock-llm.yaml và ngược lại (10.7798ms)
+✔ OpenAPI · mọi operation của mock-llm có operationId, summary, responses (8.5629ms)
+✔ OpenAPI · schema SummarizeVideo khớp đúng các trường message mà API publish (18.842ms)
+✔ Swagger UI · generated initializer loads both OpenAPI documents instead of an object URL (159.7278ms)
+✔ Cấu hình mặc định đúng policy của đề: prefetch 1, retry 1/3/9 s, tối đa 4 lần, confirm 5 s (2.0725ms)
+✔ Năm queue, tất cả durable; ba queue retry có TTL cố định và dead-letter về queue chính (0.6143ms)
+✔ Ba marker để tắt worker đúng như đề (0.1325ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48270.2791

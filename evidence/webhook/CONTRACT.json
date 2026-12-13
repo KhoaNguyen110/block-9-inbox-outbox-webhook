@@ -1,0 +1,202 @@
+{
+  "at": "2026-11-19T04:10:42.142Z",
+  "records": [
+    {
+      "name": "redirect",
+      "passed": true,
+      "observations": {
+        "redirectsFollowed": 0,
+        "attempts": [
+          {
+            "attempt_id": "a7f90ec7-879e-4d97-86ad-acdbfade3328",
+            "event_id": "E42",
+            "replay_round": 1,
+            "attempt_no": 1,
+            "started_at": "2026-11-19T04:10:35.351Z",
+            "finished_at": "2026-11-19T04:10:35.393Z",
+            "http_status": 302,
+            "request_timestamp": "1795061435",
+            "body_sha256": "5bfa73e60ad29d5d9e3d5d2f30343c334d626bfed52d91078c6ef9566438a642",
+            "outcome": "REJECTED",
+            "detail": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "terminal-401-and-replay",
+      "passed": true,
+      "observations": {
+        "statuses": [
+          200,
+          409
+        ],
+        "replay_round": 2,
+        "attempts": [
+          {
+            "attempt_id": "e809d7f5-bde1-4041-b9aa-cb5c24521864",
+            "event_id": "E42",
+            "replay_round": 1,
+            "attempt_no": 1,
+            "started_at": "2026-11-19T04:10:35.628Z",
+            "finished_at": "2026-11-19T04:10:35.666Z",
+            "http_status": 401,
+            "request_timestamp": "1795061435",
+            "body_sha256": "3c9480f24a8ba09085aa783ec9ee4def952f5c6bec7934cb101f6d7965795eb4",
+            "outcome": "REJECTED",
+            "detail": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "retry-after",
+      "passed": true,
+      "observations": {
+        "calls": 2,
+        "gap_ms": 2030,
+        "attempts": [
+          {
+            "attempt_id": "ba83b0ef-4dba-4a1f-8936-753a3994155a",
+            "event_id": "E42",
+            "replay_round": 1,
+            "attempt_no": 1,
+            "started_at": "2026-11-19T04:10:35.929Z",
+            "finished_at": "2026-11-19T04:10:35.980Z",
+            "http_status": 429,
+            "request_timestamp": "1795061435",
+            "body_sha256": "ff5003604aae245c185932cfa3154ef1404a9f7c65668741a5d8428caa706e59",
+            "outcome": "RETRYABLE",
+            "detail": null
+          },
+          {
+            "attempt_id": "85985cff-b479-4b9c-8baf-f1722f820cd0",
+            "event_id": "E42",
+            "replay_round": 1,
+            "attempt_no": 2,
+            "started_at": "2026-11-19T04:10:38.010Z",
+            "finished_at": "2026-11-19T04:10:38.020Z",
+            "http_status": 202,
+            "request_timestamp": "1795061438",
+            "body_sha256": "ff5003604aae245c185932cfa3154ef1404a9f7c65668741a5d8428caa706e59",
+            "outcome": "ACKNOWLEDGED",
+            "detail": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "timeout",
+      "passed": true,
+      "observations": {
+        "elapsed_ms": 2026,
+        "attempt": {
+          "attempt_id": "1411b4cc-e7da-4bbe-a83c-56ee10aeadc0",
+          "event_id": "E42",
+          "replay_round": 1,
+          "attempt_no": 1,
+          "started_at": "2026-11-19T04:10:38.359Z",
+          "finished_at": "2026-11-19T04:10:40.385Z",
+          "http_status": null,
+          "request_timestamp": "1795061438",
+          "body_sha256": "22f9260e79e8b887b7c28d6e18c459a451c615b4abaccd5f40438f55d1271830",
+          "outcome": "RETRYABLE",
+          "detail": "TimeoutError: The operation was aborted due to timeout"
+        }
+      }
+    },
+    {
+      "name": "connection-failure",
+      "passed": true,
+      "observations": {
+        "attempts": [
+          {
+            "attempt_id": "661c11a5-ef76-4197-afa9-9d34de1fd21e",
+            "event_id": "E42",
+            "replay_round": 1,
+            "attempt_no": 1,
+            "started_at": "2026-11-19T04:10:40.771Z",
+            "finished_at": "2026-11-19T04:10:40.813Z",
+            "http_status": null,
+            "request_timestamp": "1795061440",
+            "body_sha256": "f6bd39ce9642752ac0f5d2d7dbd44c48f51e67c9492eb781d9b2ac837bc43a38",
+            "outcome": "RETRYABLE",
+            "detail": "TypeError: fetch failed"
+          },
+          {
+            "attempt_id": "e1d75ee2-d7b4-45c4-9b39-8c833e1c4399",
+            "event_id": "E42",
+            "replay_round": 1,
+            "attempt_no": 2,
+            "started_at": "2026-11-19T04:10:41.860Z",
+            "finished_at": "2026-11-19T04:10:41.909Z",
+            "http_status": 202,
+            "request_timestamp": "1795061441",
+            "body_sha256": "f6bd39ce9642752ac0f5d2d7dbd44c48f51e67c9492eb781d9b2ac837bc43a38",
+            "outcome": "ACKNOWLEDGED",
+            "detail": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "concurrent-complete",
+      "passed": true,
+      "observations": {
+        "responses": [
+          {
+            "status": 200,
+            "body": {
+              "job_id": "J42",
+              "event_id": "E42"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "job_id": "J42",
+              "event_id": "E42"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "job_id": "J42",
+              "event_id": "E42"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "job_id": "J42",
+              "event_id": "E42"
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "job_id": "J42",
+              "event_id": "E42"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "db-isolation",
+      "passed": true,
+      "observations": {
+        "webhook_receiver": "42501",
+        "webhook_sender": "42501"
+      }
+    },
+    {
+      "name": "local-admin-boundary",
+      "passed": true,
+      "observations": {
+        "host_status": 403,
+        "origin_status": 403
+      }
+    }
+  ]
+}

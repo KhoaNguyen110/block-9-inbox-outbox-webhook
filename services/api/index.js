@@ -1,9 +1,7 @@
 // API của dịch vụ tóm tắt video.
 import express from 'express';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import swaggerUi from 'swagger-ui-express';
-import YAML from 'yaml';
+import { mountDocs } from './docs.js';
 import { config } from '../../shared/config.js';
 import { pool, tx } from '../../shared/db.js';
 import { Broker } from '../../shared/amqp.js';
@@ -11,25 +9,41 @@ import { MAIN_QUEUE } from '../../shared/topology.js';
 import { createLogger } from '../../shared/log.js';
 import { summarize } from '../../shared/llm.js';
 import { peekDlq, replay } from './replay.js';
+import { migrateVideoLibrary, mountVideoLibrary } from './library.js';
+import { VideoInputError, readTranscript, youtubeVideoId } from '../../shared/video-url.js';
+import { llmCapabilities } from '../../shared/llm.js';
 
 const log = createLogger('api');
+await migrateVideoLibrary(tx);
 const broker = new Broker({ url: config.amqpUrl, name: 'api', delays: config.retryDelaysMs, log });
 broker.start();
 
 const app = express();
 app.use(express.json({ limit: '100kb' }));
+mountVideoLibrary(app, { pool, transact: tx });
 
 // Tạo job trong MỘT transaction: tăng videos.last_version rồi insert job với version đó (QĐ-06).
 // Hai request cùng video đến cùng lúc không thể nhận trùng version (UPDATE khóa dòng video).
-async function createJob({ videoId, options, correlationId, mode }) {
+async function createJob({ videoId, options, correlationId, mode, transcript }) {
   return tx(async (c) => {
+    const { rows: [video] } = await c.query('SELECT * FROM videos WHERE id=$1 FOR UPDATE', [videoId]);
+    if (!video) return null;
+    const real = options?.mode === 'real';
+    let inputTranscript = transcript || video.transcript;
+    if (real) {
+      // Only human-supplied text or the provider's supported YouTube input is real content.
+      inputTranscript = transcript || (video.source_kind === 'transcript' ? video.transcript : '');
+      if (!inputTranscript && !(llmCapabilities().supports_youtube_url && youtubeVideoId(video.source_url))) {
+        throw new VideoInputError('transcript_required', 'Video này cần bản chép lời để tóm tắt thật.');
+      }
+    }
     const v = await c.query('UPDATE videos SET last_version = last_version + 1 WHERE id = $1 RETURNING last_version', [videoId]);
     if (v.rowCount === 0) return null;
     const messageId = randomUUID(); // QĐ-08: API sinh message_id một lần, không bao giờ đổi
     const { rows } = await c.query(
-      `INSERT INTO jobs (video_id, version, message_id, correlation_id, options, mode, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'QUEUED') RETURNING id, video_id, version, message_id, correlation_id, options, created_at`,
-      [videoId, v.rows[0].last_version, messageId, correlationId, options ?? {}, mode],
+      `INSERT INTO jobs (video_id, version, message_id, correlation_id, options, mode, status, input_transcript, input_source_url)
+       VALUES ($1, $2, $3, $4, $5, $6, 'QUEUED', $7, $8) RETURNING id, video_id, version, message_id, correlation_id, options, created_at`,
+      [videoId, v.rows[0].last_version, messageId, correlationId, options ?? {}, mode, inputTranscript, video.source_url],
     );
     return rows[0];
   });
@@ -42,8 +56,17 @@ function readInput(req, res) {
     return null;
   }
   const options = req.body?.options && typeof req.body.options === 'object' ? req.body.options : {};
+  if (Array.isArray(options) || !['mock', 'real'].includes(options.mode || 'mock')) {
+    res.status(400).json({ error: 'invalid_mode', detail: 'Chọn chế độ mock hoặc real.' });
+    return null;
+  }
+  if (options.mode === 'real' && !llmCapabilities().real_configured) {
+    res.status(503).json({ error: 'real_llm_not_configured', detail: 'LLM thật chưa được cấu hình trên server.' });
+    return null;
+  }
+  const transcript = readTranscript(req.body?.transcript);
   const correlationId = req.get('x-correlation-id') || randomUUID();
-  return { videoId, options, correlationId };
+  return { videoId, options, correlationId, transcript };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -103,12 +126,15 @@ app.post('/v0/summaries', async (req, res) => {
   if (!input) return;
   const job = await createJob({ ...input, mode: 'sync' });
   if (!job) return res.status(404).json({ error: 'video_not_found', video_id: input.videoId });
-  const { rows: [video] } = await pool.query('SELECT has_audio, transcript FROM videos WHERE id = $1', [job.video_id]);
+  const { rows: [video] } = await pool.query(`SELECT v.has_audio,
+    COALESCE(to_jsonb(j)->>'input_transcript',v.transcript) AS transcript,
+    COALESCE(to_jsonb(j)->>'input_source_url',to_jsonb(v)->>'source_url') AS source_url
+    FROM jobs j JOIN videos v ON v.id=j.video_id WHERE j.id=$1`, [job.id]);
   if (!video.has_audio) {
     await pool.query(`UPDATE jobs SET status = 'DEAD_LETTERED', last_error_type = 'NO_AUDIO' WHERE id = $1`, [job.id]);
     return res.status(422).json({ error: 'no_audio', job_id: job.id });
   }
-  const summary = await summarize({ job_id: job.id, video_id: job.video_id, version: job.version, text: video.transcript, options: job.options });
+  const summary = await summarize({ job_id: job.id, video_id: job.video_id, version: job.version, text: video.transcript, source_url: video.source_url, options: job.options });
   await tx(async (c) => {
     await c.query('INSERT INTO summaries (job_id, content) VALUES ($1, $2)', [job.id, summary]);
     await c.query(`UPDATE jobs SET status = 'DONE', done_at = clock_timestamp() WHERE id = $1`, [job.id]);
@@ -123,7 +149,8 @@ app.post('/v0/summaries', async (req, res) => {
 app.get('/summaries/:job_id', async (req, res) => {
   const { rows: [job] } = await pool.query(
     `SELECT j.id AS job_id, j.video_id, j.version, j.message_id, j.correlation_id, j.status, j.last_error_type,
-            j.created_at, j.done_at, s.content AS summary
+            j.created_at, j.done_at, s.content AS summary, COALESCE(j.options->>'mode','mock') AS llm_mode,
+            j.input_source_url AS source_url
        FROM jobs j LEFT JOIN summaries s ON s.job_id = j.id WHERE j.id = $1`, [Number(req.params.job_id) || 0]);
   if (!job) return res.status(404).json({ error: 'job_not_found' });
   res.json(job);
@@ -187,19 +214,11 @@ app.get('/health', async (_req, res) => {
 // ---------------------------------------------------------------------------------------------
 // Tài liệu API: OpenAPI 3.1 viết tay (docs/openapi*.yaml) + Swagger UI tại /docs
 // ---------------------------------------------------------------------------------------------
-const loadSpec = (file) => YAML.parse(readFileSync(new URL(`../../docs/${file}`, import.meta.url), 'utf8'));
-const apiSpec = loadSpec('openapi.yaml');
-const mockSpec = loadSpec('openapi-mock-llm.yaml');
-app.get('/openapi.json', (_req, res) => res.json(apiSpec));
-app.get('/openapi-mock-llm.json', (_req, res) => res.json(mockSpec));
-app.use('/docs', swaggerUi.serveFiles(null, {}), swaggerUi.setup(null, {
-  customSiteTitle: 'Block 8 · API docs',
-  explorer: true,
-  swaggerOptions: { urls: [{ url: '/openapi.json', name: 'API (cổng 3000)' }, { url: '/openapi-mock-llm.json', name: 'mock-llm (cổng 4000)' }] },
-}));
+mountDocs(app);
 
 app.use((err, _req, res, _next) => {
   log('ERROR', { error: err.message });
+  if (err instanceof VideoInputError) return res.status(err.status).json({ error: err.code, detail: err.message });
   res.status(500).json({ error: 'internal_error', detail: err.message });
 });
 

@@ -1,0 +1,208 @@
+{
+  "id": "F2",
+  "title": "LLM trả 429 hai lần đầu",
+  "kind": "Test tự động",
+  "expected": "Ba lần xử lý: hai TRANSIENT_ERROR, một SUCCEEDED. Khoảng cách giữa các lần đúng policy (1 s, 3 s). Một bản tóm tắt; LLM được gọi 3 lần.",
+  "started_at": "2026-11-19T10:44:20.389Z",
+  "finished_at": "2026-11-19T10:44:29.278Z",
+  "steps": [
+    {
+      "at": "2026-11-19T10:44:20.390Z",
+      "text": "Reset"
+    },
+    {
+      "at": "2026-11-19T10:44:23.354Z",
+      "text": "Cài lỗi ở mock-llm: video V1 trả 429 cho 2 lời gọi đầu"
+    },
+    {
+      "at": "2026-11-19T10:44:23.362Z",
+      "text": "POST /summaries {video_id: \"V1\"}"
+    },
+    {
+      "at": "2026-11-19T10:44:23.383Z",
+      "text": "Chờ job DONE (sau 2 lần thử lại có khoảng chờ)"
+    }
+  ],
+  "commands": [],
+  "metrics": {
+    "retry_gaps_s": [
+      1.02,
+      3.01
+    ]
+  },
+  "checks": [
+    {
+      "desc": "POST /summaries trả 202",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "Thứ tự kết quả các lần xử lý",
+      "actual": [
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "SUCCEEDED"
+      ],
+      "expected": [
+        "TRANSIENT_ERROR",
+        "TRANSIENT_ERROR",
+        "SUCCEEDED"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Mã lỗi của hai lần đầu",
+      "actual": [
+        "LLM_429",
+        "LLM_429"
+      ],
+      "expected": [
+        "LLM_429",
+        "LLM_429"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Cùng một message_id cho cả 3 lần",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "Khoảng chờ lần 1→2 trong [1.0 s, 1.8 s]",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "Khoảng chờ lần 2→3 trong [3.0 s, 3.8 s]",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "Đúng 1 bản tóm tắt",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "mock-llm được gọi 3 lần (mỗi lần thử là một lời gọi)",
+      "actual": 3,
+      "expected": 3,
+      "ok": true
+    },
+    {
+      "desc": "Mọi queue trống",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "cuối cùng",
+      "at": "2026-11-19T10:44:29.278Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "94dae6fe-f0ae-4644-b4ab-7b6918d6b796",
+          "correlation_id": "8cf07af6-1251-4af2-9c07-f27ab6f57a72",
+          "created_at": "2026-11-19T10:44:23.375Z",
+          "done_at": "2026-11-19T10:44:27.826Z"
+        }
+      ],
+      "summaries": [
+        {
+          "job_id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V1 (version 1): Bài giảng giới thiệu message broker"
+        }
+      ],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "94dae6fe-f0ae-4644-b4ab-7b6918d6b796",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T10:44:23.387Z",
+          "finished_at": "2026-11-19T10:44:23.433Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_429"
+        },
+        {
+          "job_id": 1,
+          "message_id": "94dae6fe-f0ae-4644-b4ab-7b6918d6b796",
+          "attempt_no": 2,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T10:44:24.449Z",
+          "finished_at": "2026-11-19T10:44:24.502Z",
+          "outcome": "TRANSIENT_ERROR",
+          "error_code": "LLM_429"
+        },
+        {
+          "job_id": 1,
+          "message_id": "94dae6fe-f0ae-4644-b4ab-7b6918d6b796",
+          "attempt_no": 3,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T10:44:27.509Z",
+          "finished_at": "2026-11-19T10:44:27.827Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 1
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 3,
+        "by_job": {
+          "1": 3
+        }
+      }
+    }
+  ],
+  "passed": true
+}

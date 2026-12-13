@@ -1,21 +1,21 @@
 # F3: Video V9 không có âm thanh
 
 - Loại: Test tự động
-- Bắt đầu: 2026-11-17T17:19:25.003Z
-- Kết thúc: 2026-11-17T17:19:33.858Z
+- Bắt đầu: 2026-11-19T03:59:03.831Z
+- Kết thúc: 2026-11-19T03:59:08.860Z
 - Kết quả: **ĐẠT** (12/12 phép kiểm)
 - Kết quả mong đợi (theo đề): Một lần PERMANENT_ERROR, không thử lại, LLM không được gọi. Job DEAD_LETTERED. Message trong DLQ có message_id, loại lỗi, số lần xử lý, correlation_id.
 
 ## Các bước
 
-- `17:19:25.005` Reset
-- `17:19:31.217` POST /summaries {video_id: "V9"} kèm header X-Correlation-Id
+- `03:59:03.832` Reset
+- `03:59:07.163` POST /summaries {video_id: "V9"} kèm header X-Correlation-Id
 
 ## Số đo
 
 | chỉ số | giá trị |
 | --- | --- |
-| dlq_headers | {"x-attempts":1,"x-attempts-since-replay":1,"x-correlation-id":"demo-f3-1794935971217","x-dead-lettered-at":"2026-11-17T17:19:31.267Z","x-error-code":"NO_AUDIO","x-error-detail":"Video V9 không có âm thanh, không tách được audio","x-error-type":"PERMANENT","x-reason":"PERMANENT_ERROR","x-worker-id":"W1"} |
+| dlq_headers | {"x-attempts":1,"x-attempts-since-replay":1,"x-correlation-id":"demo-f3-1795060747163","x-dead-lettered-at":"2026-11-19T03:59:07.181Z","x-error-code":"NO_AUDIO","x-error-detail":"Video V9 không có âm thanh, không tách được audio","x-error-type":"PERMANENT","x-reason":"PERMANENT_ERROR","x-worker-id":"W1"} |
 
 ## Phép kiểm
 
@@ -29,18 +29,18 @@
 | ✅ | Không có bản tóm tắt | 0 | 0 |
 | ✅ | DLQ có 1 message | 1 | 1 |
 | ✅ | Không có message nào ở queue retry | [0,0,0] | [0,0,0] |
-| ✅ | Message trong DLQ giữ đúng message_id | "8c37a4c1-4e11-41bd-9b71-5f2e5a1f2b55" | "8c37a4c1-4e11-41bd-9b71-5f2e5a1f2b55" |
+| ✅ | Message trong DLQ giữ đúng message_id | "571f6888-b69b-43ce-9892-7f51a5c7e426" | "571f6888-b69b-43ce-9892-7f51a5c7e426" |
 | ✅ | Header DLQ: loại lỗi | ["PERMANENT","NO_AUDIO"] | ["PERMANENT","NO_AUDIO"] |
 | ✅ | Header DLQ: số lần xử lý | 1 | 1 |
-| ✅ | Header DLQ: correlation_id | "demo-f3-1794935971217" | "demo-f3-1794935971217" |
+| ✅ | Header DLQ: correlation_id | "demo-f3-1795060747163" | "demo-f3-1795060747163" |
 
-## Snapshot: cuối cùng (17:19:33.793)
+## Snapshot: cuối cùng (03:59:08.807)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V9 | 1 | DEAD_LETTERED | NO_AUDIO | 8c37a4c1… | 17:19:31.242 |  |
+| 1 | V9 | 1 | DEAD_LETTERED | NO_AUDIO | 571f6888… | 03:59:07.170 |  |
 
 **summaries**: 0 bản
 
@@ -50,7 +50,7 @@ _(trống)_
 
 | job | lần | worker | giao lại | bắt đầu | kết thúc | kết quả | mã lỗi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | W1 |  | 17:19:31.254 | 17:19:31.262 | PERMANENT_ERROR | NO_AUDIO |
+| 1 | 1 | W1 |  | 03:59:07.176 | 03:59:07.179 | PERMANENT_ERROR | NO_AUDIO |
 
 **videos (bản hiện tại)**
 

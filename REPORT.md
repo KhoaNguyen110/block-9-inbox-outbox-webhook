@@ -1,5 +1,7 @@
 # REPORT · Block 8: Message broker và xử lý bất đồng bộ (tóm tắt video bằng LLM qua queue)
 
+> **Phần thực hành tiếp theo: webhook.** Báo cáo triển khai sender/outbox → relay HMAC → receiver/inbox → worker, sơ đồ hai DB và transaction, contract, retry/replay, marker và giới hạn tại [WEBHOOK-SPEC.md](docs/WEBHOOK-SPEC.md). Cách chạy và kịch bản thuyết trình tại [WEBHOOK-DEMO.md](docs/WEBHOOK-DEMO.md); expected/observed và snapshot tại [evidence/webhook/SUMMARY.md](evidence/webhook/SUMMARY.md). Phần còn lại của báo cáo này mô tả bài RabbitMQ trước đó.
+
 Nhóm 07 · 23127045 · 23127102 · 23127159 · 23127183 · 23127393
 
 Báo cáo này giải thích **các lựa chọn của nhóm dẫn tới kết quả cuối cùng**: chọn gì, không chọn gì, vì sao, và chấp nhận đánh đổi nào.

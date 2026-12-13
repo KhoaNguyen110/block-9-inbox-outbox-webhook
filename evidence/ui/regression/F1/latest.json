@@ -1,0 +1,398 @@
+{
+  "id": "F1",
+  "title": "Tắt worker tại before_llm_call",
+  "kind": "Demo, tắt process thật",
+  "expected": "Khi worker đang tắt: job còn QUEUED, message chờ giao lại, LLM chưa được gọi. Sau khi bật lại: message có cờ redelivered, job DONE, một bản tóm tắt, LLM được gọi 1 lần.",
+  "started_at": "2026-11-19T10:45:42.953Z",
+  "finished_at": "2026-11-19T10:45:57.005Z",
+  "steps": [
+    {
+      "at": "2026-11-19T10:45:42.954Z",
+      "text": "Bước 1: Chuẩn bị: dữ liệu mới, mọi queue trống; dừng W2 để message chắc chắn đến W1"
+    },
+    {
+      "at": "2026-11-19T10:45:46.291Z",
+      "text": "Bước 2: Chạy lại W1 với marker PAUSE_AT=before_llm_call"
+    },
+    {
+      "at": "2026-11-19T10:45:48.503Z",
+      "text": "Bước 3: Gửi yêu cầu: POST /summaries {video_id: \"V1\"}"
+    },
+    {
+      "at": "2026-11-19T10:45:48.516Z",
+      "text": "Bước 4: Chờ W1 chạy tới marker before_llm_call"
+    },
+    {
+      "at": "2026-11-19T10:45:49.935Z",
+      "text": "Bước 5: Tắt W1 THẬT: docker compose kill worker1 (SIGKILL, không chạy catch/finally nào)"
+    },
+    {
+      "at": "2026-11-19T10:45:50.365Z",
+      "text": "Bước 6: Snapshot khi W1 đang tắt: broker đưa message về ready"
+    },
+    {
+      "at": "2026-11-19T10:45:52.899Z",
+      "text": "Bước 7: Bật lại W1: docker compose start worker1 (marker chỉ dừng ở lần xử lý đầu, nên lần giao lại chạy thẳng)"
+    },
+    {
+      "at": "2026-11-19T10:45:54.444Z",
+      "text": "Bước 8: Snapshot cuối cùng"
+    },
+    {
+      "at": "2026-11-19T10:45:56.015Z",
+      "text": "Bước 9: Đưa hệ thống về cấu hình chuẩn (bỏ marker, bật lại W2)"
+    }
+  ],
+  "commands": [
+    {
+      "at": "2026-11-19T10:45:46.291Z",
+      "cmd": "docker compose stop worker2",
+      "output": "Container block8-swagger-check-1795085018952-worker2-1 Stopping \n Container block8-swagger-check-1795085018952-worker2-1 Stopped"
+    },
+    {
+      "at": "2026-11-19T10:45:47.222Z",
+      "cmd": "W1_PAUSE_AT=before_llm_call docker compose up -d --no-deps worker1",
+      "output": "Container block8-swagger-check-1795085018952-worker1-1 Recreate \n Container block8-swagger-check-1795085018952-worker1-1 Recreated \n Container block8-swagger-check-1795085018952-worker1-1 Starting \n Container block8-swagger-check-1795085018952-worker1-1 Started"
+    },
+    {
+      "at": "2026-11-19T10:45:50.365Z",
+      "cmd": "docker compose kill worker1",
+      "output": "Container block8-swagger-check-1795085018952-worker1-1 Killing \n Container block8-swagger-check-1795085018952-worker1-1 Killed"
+    },
+    {
+      "at": "2026-11-19T10:45:53.796Z",
+      "cmd": "docker compose start worker1",
+      "output": "Container block8-swagger-check-1795085018952-rabbitmq-1 Waiting \n Container block8-swagger-check-1795085018952-mock-llm-1 Waiting \n Container block8-swagger-check-1795085018952-postgres-1 Waiting \n Container block8-swagger-check-1795085018952-rabbitmq-1 Healthy \n Container block8-swagger-check-1795085018952-postgres-1 Healthy \n Container block8-swagger-check-1795085018952-mock-llm-1 Healthy \n Container block8-swagger-check-1795085018952-worker1-1 Starting \n Container block8-swagger-check-1795085018952-worker1-1 Started"
+    },
+    {
+      "at": "2026-11-19T10:45:57.005Z",
+      "cmd": "W1_PAUSE_AT= docker compose up -d --no-deps worker1 worker2",
+      "output": "Container block8-swagger-check-1795085018952-worker1-1 Recreate \n Container block8-swagger-check-1795085018952-worker1-1 Recreated \n Container block8-swagger-check-1795085018952-worker2-1 Starting \n Container block8-swagger-check-1795085018952-worker1-1 Starting \n Container block8-swagger-check-1795085018952-worker2-1 Started \n Container block8-swagger-check-1795085018952-worker1-1 Started"
+    }
+  ],
+  "metrics": {
+    "marker_line": "{\"ts\":\"2026-11-19T10:45:48.522Z\",\"svc\":\"worker-W1\",\"event\":\"MARKER_REACHED\",\"marker\":\"before_llm_call\",\"job_id\":1,\"message_id\":\"a0e1c9f5-9346-4c79-ab3e-b18db7c8a5dc\",\"correlation_id\":\"a2c4f482-24ed-4f66-bf87-9b510c64dc81\",\"attempt_no\":1}"
+  },
+  "checks": [
+    {
+      "desc": "POST /summaries trả 202",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "Lúc W1 đứng tại marker: message ở trạng thái unacked (W1 đang giữ)",
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Job còn QUEUED",
+      "actual": "QUEUED",
+      "expected": "QUEUED",
+      "ok": true
+    },
+    {
+      "desc": "Message quay về ready, chờ giao lại",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "LLM chưa được gọi",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "desc": "Chưa có bản tóm tắt",
+      "actual": 0,
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "desc": "Lần 1 CRASHED, lần 2 SUCCEEDED",
+      "actual": [
+        "CRASHED",
+        "SUCCEEDED"
+      ],
+      "expected": [
+        "CRASHED",
+        "SUCCEEDED"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "Lần 2 có cờ redelivered",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    },
+    {
+      "desc": "Job DONE, 1 bản tóm tắt",
+      "actual": [
+        "DONE",
+        1
+      ],
+      "expected": [
+        "DONE",
+        1
+      ],
+      "ok": true
+    },
+    {
+      "desc": "LLM được gọi 1 lần",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "Mọi queue trống",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "W1 đang dừng tại marker before_llm_call",
+      "at": "2026-11-19T10:45:49.934Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "a0e1c9f5-9346-4c79-ab3e-b18db7c8a5dc",
+          "correlation_id": "a2c4f482-24ed-4f66-bf87-9b510c64dc81",
+          "created_at": "2026-11-19T10:45:48.511Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "a0e1c9f5-9346-4c79-ab3e-b18db7c8a5dc",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T10:45:48.518Z",
+          "finished_at": null,
+          "outcome": null,
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 1,
+          "consumers": 1
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 0,
+        "by_job": {}
+      }
+    },
+    {
+      "label": "khi W1 đang tắt",
+      "at": "2026-11-19T10:45:52.899Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "QUEUED",
+          "last_error_type": null,
+          "message_id": "a0e1c9f5-9346-4c79-ab3e-b18db7c8a5dc",
+          "correlation_id": "a2c4f482-24ed-4f66-bf87-9b510c64dc81",
+          "created_at": "2026-11-19T10:45:48.511Z",
+          "done_at": null
+        }
+      ],
+      "summaries": [],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "a0e1c9f5-9346-4c79-ab3e-b18db7c8a5dc",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T10:45:48.518Z",
+          "finished_at": null,
+          "outcome": null,
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 0,
+          "current_job_id": null
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 1,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 0,
+        "by_job": {}
+      }
+    },
+    {
+      "label": "cuối cùng",
+      "at": "2026-11-19T10:45:56.014Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "a0e1c9f5-9346-4c79-ab3e-b18db7c8a5dc",
+          "correlation_id": "a2c4f482-24ed-4f66-bf87-9b510c64dc81",
+          "created_at": "2026-11-19T10:45:48.511Z",
+          "done_at": "2026-11-19T10:45:54.257Z"
+        }
+      ],
+      "summaries": [
+        {
+          "job_id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V1 (version 1): Bài giảng giới thiệu message broker"
+        }
+      ],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "a0e1c9f5-9346-4c79-ab3e-b18db7c8a5dc",
+          "attempt_no": 1,
+          "worker_id": "W1",
+          "redelivered": false,
+          "started_at": "2026-11-19T10:45:48.518Z",
+          "finished_at": "2026-11-19T10:45:53.907Z",
+          "outcome": "CRASHED",
+          "error_code": null
+        },
+        {
+          "job_id": 1,
+          "message_id": "a0e1c9f5-9346-4c79-ab3e-b18db7c8a5dc",
+          "attempt_no": 2,
+          "worker_id": "W1",
+          "redelivered": true,
+          "started_at": "2026-11-19T10:45:53.909Z",
+          "finished_at": "2026-11-19T10:45:54.259Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 1
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 1
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 1,
+        "by_job": {
+          "1": 1
+        }
+      }
+    }
+  ],
+  "passed": true
+}

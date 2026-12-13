@@ -1,23 +1,23 @@
 # F7: Hai yêu cầu tóm tắt lại video V7
 
 - Loại: Test tự động
-- Bắt đầu: 2026-11-17T17:20:02.667Z
-- Kết thúc: 2026-11-17T17:20:12.877Z
+- Bắt đầu: 2026-11-19T03:59:28.779Z
+- Kết thúc: 2026-11-19T03:59:36.854Z
 - Kết quả: **ĐẠT** (8/8 phép kiểm)
 - Kết quả mong đợi (theo đề): Version 1 xong sau version 2. Cả hai job DONE; GET /videos/V7/summary trả bản của version 2.
 
 ## Các bước
 
-- `17:20:02.669` Reset, 2 worker
-- `17:20:07.725` Cài độ trễ ở mock-llm: V7 version 1 chậm 3000 ms, version 2 nhanh 1000 ms
-- `17:20:07.745` POST /summaries V7 (version 1), rồi ngay sau đó POST /summaries V7 (version 2, đổi tùy chọn)
+- `03:59:28.780` Reset, 2 worker
+- `03:59:32.184` Cài độ trễ ở mock-llm: V7 version 1 chậm 3000 ms, version 2 nhanh 1000 ms
+- `03:59:32.202` POST /summaries V7 (version 1), rồi ngay sau đó POST /summaries V7 (version 2, đổi tùy chọn)
 
 ## Số đo
 
 | chỉ số | giá trị |
 | --- | --- |
-| done_at_version_1 | "2026-11-17T17:20:10.778Z" |
-| done_at_version_2 | "2026-11-17T17:20:08.798Z" |
+| done_at_version_1 | "2026-11-19T03:59:35.223Z" |
+| done_at_version_2 | "2026-11-19T03:59:33.239Z" |
 | workers | {"version_1":"W1","version_2":"W2"} |
 
 ## Phép kiểm
@@ -33,14 +33,14 @@
 | ✅ | Khớp với truy vấn "version lớn nhất đã DONE" | 2 | 2 |
 | ✅ | mock-llm được gọi 2 lần | 2 | 2 |
 
-## Snapshot: cuối cùng (17:20:12.857)
+## Snapshot: cuối cùng (03:59:36.846)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V7 | 1 | DONE |  | 56596fcd… | 17:20:07.751 | 17:20:10.778 |
-| 2 | V7 | 2 | DONE |  | 3e4a0390… | 17:20:07.775 | 17:20:08.798 |
+| 1 | V7 | 1 | DONE |  | 5e27490f… | 03:59:32.209 | 03:59:35.223 |
+| 2 | V7 | 2 | DONE |  | 4759fa94… | 03:59:32.224 | 03:59:33.239 |
 
 **summaries**: 2 bản
 
@@ -53,8 +53,8 @@
 
 | job | lần | worker | giao lại | bắt đầu | kết thúc | kết quả | mã lỗi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | W1 |  | 17:20:07.763 | 17:20:10.780 | SUCCEEDED |  |
-| 2 | 1 | W2 |  | 17:20:07.784 | 17:20:08.803 | SUCCEEDED |  |
+| 1 | 1 | W1 |  | 03:59:32.215 | 03:59:35.225 | SUCCEEDED |  |
+| 2 | 1 | W2 |  | 03:59:32.229 | 03:59:33.241 | SUCCEEDED |  |
 
 **videos (bản hiện tại)**
 

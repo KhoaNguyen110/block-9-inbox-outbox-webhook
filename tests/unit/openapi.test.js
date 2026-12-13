@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import YAML from 'yaml';
+import express from 'express';
+import { runInNewContext } from 'node:vm';
+import { mountDocs } from '../../services/api/docs.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const spec = (file) => YAML.parse(read(`docs/${file}`));
@@ -14,6 +17,7 @@ function routesInCode(file) {
     if (path.startsWith('/openapi')) continue;
     out.add(`${method.toUpperCase()} ${path.replace(/:(\w+)/g, '{$1}')}`);
   }
+  if (file === 'services/api/index.js') for (const route of routesInCode('services/api/library.js')) out.add(route);
   return out;
 }
 function routesInSpec(doc) {
@@ -55,4 +59,41 @@ test('OpenAPI · schema SummarizeVideo khớp đúng các trường message mà 
   const fieldsInCode = [...block.matchAll(/^\s*(\w+):/gm)].map((m) => m[1]).sort();
   const fieldsInSpec = Object.keys(spec('openapi.yaml').components.schemas.SummarizeVideo.properties).sort();
   assert.deepEqual(fieldsInCode, fieldsInSpec);
+});
+
+test('Swagger UI · generated initializer loads both OpenAPI documents instead of an object URL', async (t) => {
+  const app = express();
+  mountDocs(app);
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => new Promise((resolve, reject) => {
+    server.closeAllConnections();
+    server.close((error) => error ? reject(error) : resolve());
+  }));
+  await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  for (const route of ['/docs', '/docs/']) {
+    const response = await fetch(base + route);
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /swagger-ui-init\.js/);
+  }
+  const response = await fetch(base + '/docs/swagger-ui-init.js');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /javascript/);
+  let generated;
+  const bundle = (options) => { generated = options; return {}; };
+  bundle.presets = { apis: {} };
+  bundle.plugins = { DownloadUrl: {} };
+  const window = { location: { search: '', origin: base } };
+  runInNewContext(await response.text(), { window, SwaggerUIBundle: bundle, SwaggerUIStandalonePreset: {} });
+  window.onload();
+  assert.equal(generated.url, '/openapi.json');
+  const urls = JSON.parse(JSON.stringify(generated.urls));
+  assert.deepEqual(urls.map((entry) => entry.url), ['/openapi.json', '/openapi-mock-llm.json']);
+  for (const entry of urls) {
+    const specResponse = await fetch(base + entry.url);
+    assert.equal(specResponse.status, 200);
+    const document = await specResponse.json();
+    assert.equal(document.openapi, '3.1.0');
+    assert.ok(Object.keys(document.paths).length > 0);
+  }
 });

@@ -110,7 +110,9 @@ async function processMessage(ctx, msg, attemptId) {
   if (!msg || !Number.isInteger(msg.job_id)) throw new PermanentError('INVALID_MESSAGE', 'Message không phải JSON hợp lệ hoặc thiếu job_id');
 
   const { rows: [job] } = await pool.query(
-    `SELECT j.id, j.video_id, j.version, j.status, j.options, v.has_audio, v.transcript
+    `SELECT j.id, j.video_id, j.version, j.status, j.options, v.has_audio,
+            COALESCE(to_jsonb(j)->>'input_transcript',v.transcript) AS transcript,
+            COALESCE(to_jsonb(j)->>'input_source_url',to_jsonb(v)->>'source_url') AS source_url
        FROM jobs j JOIN videos v ON v.id = j.video_id WHERE j.id = $1`, [msg.job_id]);
   if (!job) throw new PermanentError('JOB_NOT_FOUND', `Không có job ${msg.job_id}`);
 
@@ -123,7 +125,7 @@ async function processMessage(ctx, msg, attemptId) {
 
   // Bước 5
   await marker('before_llm_call', ctx);
-  const summary = await summarize({ job_id: job.id, video_id: job.video_id, version: job.version, text, options: job.options });
+  const summary = await summarize({ job_id: job.id, video_id: job.video_id, version: job.version, text, source_url: job.source_url, options: job.options });
   await marker('after_llm_before_commit', ctx);
 
   // Bước 6: một transaction duy nhất, DB không bao giờ ở trạng thái nửa vời.

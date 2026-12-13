@@ -1,17 +1,17 @@
 // Chạy trọn bộ 11 ca (5 test tự động + B0 + 5 demo ở chế độ --auto), rồi tổng hợp bằng chứng và dữ liệu cho slide.
 // Dùng: npm run evidence:all   (stack phải đang chạy: npm run up)
 import { spawn } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { ROOT } from '../tests/helpers/stack.js';
 
 const node = process.execPath;
-const UNIT = ['openapi', 'errors', 'topology'].map((n) => `tests/unit/${n}.test.js`);
+const UNIT = (await readdir(path.join(ROOT, 'tests', 'unit'))).filter((n) => n.endsWith('.test.js')).map((n) => `tests/unit/${n}`);
 const INTEGRATION = ['h0', 'f2', 'f3', 'f4', 'f7'].map((n) => `tests/integration/${n}.test.js`);
 // Kết quả test ghi cả ra màn hình lẫn evidence/test-output.txt (để nộp kèm).
 const REPORTERS = ['--test-reporter=spec', '--test-reporter-destination=stdout', '--test-reporter=spec', '--test-reporter-destination=evidence/test-output.txt'];
 const PLAN = [
-  ['Test: 16 unit test (không cần Docker) + 5 test tích hợp H0, F2, F3, F4, F7', [node, '--test', '--test-concurrency=1', ...REPORTERS, ...UNIT, ...INTEGRATION]],
+  ['Unit test + 5 test tích hợp H0, F2, F3, F4, F7', [node, '--test', '--test-concurrency=1', ...REPORTERS, ...UNIT, ...INTEGRATION]],
   ['B0: đo bản đồng bộ và bản queue', [node, 'scripts/b0-measure.js', '--auto']],
   ['H1: 20 job, hai worker', [node, 'scripts/demo/h1.js', '--auto']],
   ['F1: tắt worker tại before_llm_call', [node, 'scripts/demo/f1.js', '--auto']],
@@ -29,16 +29,18 @@ function run([cmd, ...args]) {
 }
 
 const started = Date.now();
+let commandFailed = false;
 for (const [label, cmd] of PLAN) {
   console.log(`\n\x1b[1m\x1b[35m▶▶ ${label}\x1b[0m`);
   const code = await run(cmd);
-  if (code !== 0) console.log(`\x1b[31m   (kết thúc với mã ${code})\x1b[0m`);
+  if (code !== 0) { commandFailed = true; console.log(`\x1b[31m   (kết thúc với mã ${code})\x1b[0m`); }
 }
 
 const rows = [];
 for (const id of ORDER) {
   try {
     const d = JSON.parse(await readFile(path.join(ROOT, 'evidence', id, 'latest.json'), 'utf8'));
+    if (Date.parse(d.finished_at) < started || !Number.isFinite(Date.parse(d.finished_at))) throw new Error('Stale evidence');
     rows.push([id, d.title, d.kind, d.passed ? 'ĐẠT' : 'CHƯA ĐẠT', `${d.checks.filter((c) => c.ok).length}/${d.checks.length}`, d.finished_at]);
   } catch {
     rows.push([id, '(chưa có bằng chứng)', '', 'THIẾU', '', '']);
@@ -54,5 +56,6 @@ for (const r of rows) console.log(`  ${r[3] === 'ĐẠT' ? '\x1b[32m✔' : '\x1b
 console.log('\nĐã ghi evidence/SUMMARY.md');
 
 console.log('\n\x1b[1m\x1b[35m▶▶ Cập nhật số liệu cho slide và REPORT.html\x1b[0m');
-await run([node, 'scripts/build-slides-data.js']);
-await run([node, 'scripts/build-report.js']);
+if (await run([node, 'scripts/build-slides-data.js']) !== 0) commandFailed = true;
+if (await run([node, 'scripts/build-report.js']) !== 0) commandFailed = true;
+process.exitCode = commandFailed || rows.some((row) => row[3] !== 'ĐẠT') ? 1 : 0;

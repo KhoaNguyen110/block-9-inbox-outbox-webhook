@@ -1,23 +1,23 @@
 # H0: Chạy bình thường
 
 - Loại: Test tự động
-- Bắt đầu: 2026-11-17T17:20:13.140Z
-- Kết thúc: 2026-11-17T17:20:20.124Z
+- Bắt đầu: 2026-11-19T03:59:37.088Z
+- Kết thúc: 2026-11-19T03:59:42.429Z
 - Kết quả: **ĐẠT** (8/8 phép kiểm)
 - Kết quả mong đợi (theo đề): Client nhận 202 trước khi xử lý xong. Job DONE, 1 bản tóm tắt, 1 lần SUCCEEDED, LLM 1 lần; queue chính và DLQ trống.
 
 ## Các bước
 
-- `17:20:13.141` Reset: dữ liệu mới, mọi queue trống, mock-llm không có lỗi, 2 worker đang chạy
-- `17:20:17.882` POST /summaries {video_id: "V1"}
-- `17:20:17.909` Chờ worker xử lý xong
+- `03:59:37.089` Reset: dữ liệu mới, mọi queue trống, mock-llm không có lỗi, 2 worker đang chạy
+- `03:59:40.358` POST /summaries {video_id: "V1"}
+- `03:59:40.379` Chờ worker xử lý xong
 
 ## Số đo
 
 | chỉ số | giá trị |
 | --- | --- |
-| response_ms | 17.8 |
-| created_to_done_ms | 323 |
+| response_ms | 15.4 |
+| created_to_done_ms | 314 |
 
 ## Phép kiểm
 
@@ -32,13 +32,13 @@
 | ✅ | mock-llm được gọi 1 lần | 1 | 1 |
 | ✅ | Mọi queue trống (ready = 0, unacked = 0) | true | true |
 
-## Snapshot: cuối cùng (17:20:20.121)
+## Snapshot: cuối cùng (03:59:42.428)
 
 **jobs**
 
 | id | video | version | status | lỗi | message_id | created | done |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | V1 | 1 | DONE |  | 0023c9b5… | 17:20:17.891 | 17:20:18.214 |
+| 1 | V1 | 1 | DONE |  | 40e18942… | 03:59:40.365 | 03:59:40.679 |
 
 **summaries**: 1 bản
 
@@ -50,7 +50,7 @@
 
 | job | lần | worker | giao lại | bắt đầu | kết thúc | kết quả | mã lỗi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | W1 |  | 17:20:17.901 | 17:20:18.220 | SUCCEEDED |  |
+| 1 | 1 | W1 |  | 03:59:40.371 | 03:59:40.682 | SUCCEEDED |  |
 
 **videos (bản hiện tại)**
 

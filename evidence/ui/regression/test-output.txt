@@ -1,0 +1,40 @@
+✔ F2 · LLM trả 429 hai lần đầu (8895.6985ms)
+✔ F3 · video V9 không có âm thanh (4697.2444ms)
+✔ F4 · LLM trả 503 kéo dài, rồi replay (19554.5891ms)
+✔ F7 · hai yêu cầu tóm tắt lại video V7 (7341.131ms)
+✔ H0 · chạy bình thường (4751.7118ms)
+✔ Lỗi tạm thời từ LLM: 429, 502, 503, 504 → TRANSIENT, giữ mã HTTP (1.1184ms)
+✔ Lỗi vĩnh viễn từ LLM: 400, 422 → PERMANENT (0.2594ms)
+✔ Timeout khi gọi LLM (AbortSignal.timeout) → TRANSIENT LLM_TIMEOUT (0.8073ms)
+✔ Lỗi mạng (fetch failed, cause ECONNREFUSED) → TRANSIENT (0.1889ms)
+✔ Postgres deadlock 40P01, serialization 40001 → TRANSIENT (0.2474ms)
+✔ Lỗi nghiệp vụ do worker ném: NO_AUDIO, INVALID_MESSAGE → PERMANENT; TransientError → TRANSIENT (0.1864ms)
+✔ Phân loại theo mã, KHÔNG theo nội dung thông báo (0.2118ms)
+✔ Lỗi không nhận ra → TRANSIENT UNKNOWN (có trần 4 lần nên cuối cùng vẫn vào DLQ) (0.1376ms)
+✔ default mock jobs keep using the existing mock endpoint even when real credentials exist (19.9322ms)
+✔ Gemini real mode passes only canonical public YouTube input and excludes thought steps from stored summary (1.5215ms)
+✔ unconfigured real mode fails without making any network call or falling back to mock (0.6045ms)
+✔ OpenAI-compatible mode requires actual transcript and sends server-side credentials only to its configured endpoint (0.7252ms)
+✔ real HTTP failure retains retry policy while credentials errors remain permanent (1.9029ms)
+✔ real incomplete or empty provider responses are never stored as successful summaries (1.9857ms)
+✔ OpenAPI · mọi route của API có trong openapi.yaml và ngược lại (36.1887ms)
+✔ OpenAPI · mọi operation của API có operationId, summary, responses (21.5396ms)
+✔ OpenAPI · mọi route của mock-llm có trong openapi-mock-llm.yaml và ngược lại (8.0015ms)
+✔ OpenAPI · mọi operation của mock-llm có operationId, summary, responses (6.8306ms)
+✔ OpenAPI · schema SummarizeVideo khớp đúng các trường message mà API publish (16.8415ms)
+✔ Swagger UI · generated initializer loads both OpenAPI documents instead of an object URL (99.7212ms)
+✔ Cấu hình mặc định đúng policy của đề: prefetch 1, retry 1/3/9 s, tối đa 4 lần, confirm 5 s (1.4805ms)
+✔ Năm queue, tất cả durable; ba queue retry có TTL cố định và dead-letter về queue chính (0.6914ms)
+✔ Ba marker để tắt worker đúng như đề (0.1451ms)
+✔ different public YouTube URL shapes share one identity and version history (6.7687ms)
+✔ tracking parameters do not create a second video; content query and path remain meaningful (0.6454ms)
+✔ video links reject executable schemes, credentials and internal destinations without fetching them (1.3541ms)
+✔ registration labels absent content as simulated and never claims URL extraction (0.6634ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47209.0678

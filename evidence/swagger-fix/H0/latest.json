@@ -1,0 +1,164 @@
+{
+  "id": "H0",
+  "title": "Chạy bình thường",
+  "kind": "Test tự động",
+  "expected": "Client nhận 202 trước khi xử lý xong. Job DONE, 1 bản tóm tắt, 1 lần SUCCEEDED, LLM 1 lần; queue chính và DLQ trống.",
+  "started_at": "2026-11-19T03:25:45.038Z",
+  "finished_at": "2026-11-19T03:25:49.843Z",
+  "steps": [
+    {
+      "at": "2026-11-19T03:25:45.039Z",
+      "text": "Reset: dữ liệu mới, mọi queue trống, mock-llm không có lỗi, 2 worker đang chạy"
+    },
+    {
+      "at": "2026-11-19T03:25:47.908Z",
+      "text": "POST /summaries {video_id: \"V1\"}"
+    },
+    {
+      "at": "2026-11-19T03:25:47.941Z",
+      "text": "Chờ worker xử lý xong"
+    }
+  ],
+  "commands": [],
+  "metrics": {
+    "response_ms": 25.7,
+    "created_to_done_ms": 316
+  },
+  "checks": [
+    {
+      "desc": "POST /summaries trả 202",
+      "actual": 202,
+      "expected": 202,
+      "ok": true
+    },
+    {
+      "desc": "Có status_url để hỏi lại",
+      "actual": "/summaries/1",
+      "expected": "/summaries/1",
+      "ok": true
+    },
+    {
+      "desc": "Hỏi ngay sau 202: job vẫn QUEUED (client không phải chờ xử lý)",
+      "actual": "QUEUED",
+      "expected": "QUEUED",
+      "ok": true
+    },
+    {
+      "desc": "Job DONE",
+      "actual": "DONE",
+      "expected": "DONE",
+      "ok": true
+    },
+    {
+      "desc": "Đúng 1 bản tóm tắt",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "Một lần xử lý SUCCEEDED",
+      "actual": [
+        "SUCCEEDED"
+      ],
+      "expected": [
+        "SUCCEEDED"
+      ],
+      "ok": true
+    },
+    {
+      "desc": "mock-llm được gọi 1 lần",
+      "actual": 1,
+      "expected": 1,
+      "ok": true
+    },
+    {
+      "desc": "Mọi queue trống (ready = 0, unacked = 0)",
+      "actual": true,
+      "expected": true,
+      "ok": true
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "cuối cùng",
+      "at": "2026-11-19T03:25:49.842Z",
+      "jobs": [
+        {
+          "id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "status": "DONE",
+          "last_error_type": null,
+          "message_id": "6ad8b163-5636-487b-aca8-b11c3ea31d2c",
+          "correlation_id": "69ce2838-2dd1-4d70-adc0-9100bf353c3a",
+          "created_at": "2026-11-19T03:25:47.921Z",
+          "done_at": "2026-11-19T03:25:48.237Z"
+        }
+      ],
+      "summaries": [
+        {
+          "job_id": 1,
+          "video_id": "V1",
+          "version": 1,
+          "content": "[mock-llm] Tóm tắt V1 (version 1): Bài giảng giới thiệu message broker"
+        }
+      ],
+      "attempts": [
+        {
+          "job_id": 1,
+          "message_id": "6ad8b163-5636-487b-aca8-b11c3ea31d2c",
+          "attempt_no": 1,
+          "worker_id": "W2",
+          "redelivered": false,
+          "started_at": "2026-11-19T03:25:47.930Z",
+          "finished_at": "2026-11-19T03:25:48.239Z",
+          "outcome": "SUCCEEDED",
+          "error_code": null
+        }
+      ],
+      "replays": [],
+      "videos": [
+        {
+          "id": "V1",
+          "last_version": 1,
+          "current_version": 1,
+          "current_job_id": 1
+        }
+      ],
+      "queues": {
+        "summaries": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 2
+        },
+        "summaries.retry.1s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.3s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.retry.9s": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        },
+        "summaries.dlq": {
+          "ready": 0,
+          "unacked": 0,
+          "consumers": 0
+        }
+      },
+      "llm": {
+        "total": 1,
+        "by_job": {
+          "1": 1
+        }
+      }
+    }
+  ],
+  "passed": true
+}

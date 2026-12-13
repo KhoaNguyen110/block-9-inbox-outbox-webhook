@@ -1,0 +1,277 @@
+- generic [active] [ref=e1] [box=0,-1210,1021,3690]:
+  - link "Đến nội dung chính" [ref=e2] [cursor=pointer] [box=-1,-1211,1,1]:
+    - /url: "#main"
+  - banner [ref=e3] [box=0,-1210,1021,80]:
+    - link "Webhook Lab, trang chính" [ref=e4] [cursor=pointer] [box=32,-1188,165,34]:
+      - /url: /
+      - generic [aria-hidden] [ref=e5] [box=32,-1188,34,34]: W
+      - text: Webhook Lab
+    - navigation "Điều hướng" [ref=e6] [box=445,-1180,327,19]:
+      - link "Theo dõi trực tiếp" [ref=e7] [cursor=pointer] [box=445,-1180,113,19]:
+        - /url: "#live"
+      - link "Bằng chứng" [ref=e8] [cursor=pointer] [box=583,-1180,76,19]:
+        - /url: "#evidence"
+      - link "Hợp đồng API" [ref=e9] [cursor=pointer] [box=683,-1180,90,19]:
+        - /url: "#contract"
+  - main [ref=e10] [box=0,-1130,1021,3545]:
+    - generic [ref=e11] [box=32,-1098,957,257]:
+      - generic [ref=e12] [box=32,-1082,654,201]:
+        - paragraph [ref=e13] [box=32,-1082,654,23]: Thực hành giao kết quả tóm tắt
+        - heading "Một kết quả. Hai phía cùng bền vững." [level=1] [ref=e14] [box=32,-1045,654,90]: Một kết quả.Hai phía cùng bền vững.
+        - paragraph [ref=e15] [box=32,-936,620,54]: Theo dấu một sự kiện từ lúc hoàn tất job, qua webhook có chữ ký, đến bản tóm tắt được lưu ở receiver.
+      - complementary [ref=e16] [box=734,-1074,255,183]:
+        - generic [aria-hidden] [ref=e17] [box=762,-1053,24,24]: ✓
+        - strong [ref=e18] [box=794,-1053,121,22]: HMAC-SHA256
+        - paragraph [ref=e19] [box=762,-1016,201,71]: Chữ ký trên raw body bất biến.Timestamp lệch tối đa 5 phút.Secret chỉ nằm ở phía server.
+        - code [ref=e20] [box=762,-928,201,16]: timestamp + "." + raw_body
+    - region "Dán link để tạo bản tóm tắt mới" [ref=e21] [box=32,-810,957,393]:
+      - generic [ref=e22] [box=57,-785,907,69]:
+        - generic [ref=e23] [box=57,-785,416,69]:
+          - paragraph [ref=e24] [box=57,-785,416,23]: Tóm tắt video
+          - heading "Dán link để tạo bản tóm tắt mới" [level=2] [ref=e25] [box=57,-754,416,38]
+        - generic [ref=e26] [box=754,-734,210,18]: Đang kiểm tra chế độ mock/real…
+      - form "Dán link để tạo bản tóm tắt mới" [ref=e27] [box=57,-700,907,222]:
+        - generic [ref=e28] [box=57,-700,907,101]:
+          - generic [ref=e29] [box=57,-700,624,101]:
+            - generic [ref=e30] [box=57,-700,624,19]: Link video *
+            - textbox "Link video" [ref=e31] [box=57,-673,624,47]:
+              - /placeholder: https://www.youtube.com/watch?v=…
+            - paragraph [ref=e32] [box=57,-619,624,20]: YouTube hoặc link HTTP(S) công khai.
+          - generic [ref=e33] [box=697,-700,267,101]:
+            - generic [ref=e34] [box=697,-700,267,33]: Tên hiển thị (tùy chọn)
+            - textbox "Tên hiển thị (tùy chọn)" [ref=e35] [box=697,-659,267,61]:
+              - /placeholder: Tên video
+        - group [ref=e36] [box=57,-584,907,45]:
+          - generic "Thêm bản chép lời hoặc mô tả" [ref=e37] [cursor=pointer] [box=57,-571,907,32]
+        - generic [ref=e38] [box=57,-523,907,46]:
+          - button "Tạo tóm tắt" [ref=e39] [cursor=pointer] [box=57,-523,118,46]
+          - button "Xóa form" [ref=e40] [cursor=pointer] [box=186,-523,101,46]
+      - status [ref=e41] [box=57,-465,907,24]
+    - region "Video đã tóm tắt" [ref=e42] [box=32,-385,957,128]:
+      - generic [ref=e43] [box=32,-377,957,69]:
+        - generic [ref=e44] [box=32,-377,220,69]:
+          - paragraph [ref=e45] [box=32,-377,220,23]: Thư viện
+          - heading "Video đã tóm tắt" [level=2] [ref=e46] [box=32,-346,220,38]
+        - button "Làm mới danh sách" [ref=e47] [cursor=pointer] [box=815,-353,174,46]
+      - paragraph [ref=e49] [box=32,-286,471,24]: Đang tải thư viện…
+    - generic [ref=e50] [box=32,-225,957,46]:
+      - generic [ref=e51] [box=32,-225,425,46]:
+        - button "Hoàn tất J42 · v1" [ref=e52] [cursor=pointer] [box=32,-225,153,46]
+        - button "Hoàn tất J43 · v2" [ref=e53] [cursor=pointer] [box=195,-225,155,46]
+        - button "Làm mới" [ref=e54] [cursor=pointer] [box=361,-225,96,46]
+      - generic [ref=e55] [box=823,-211,166,18]: Cập nhật 11:16:48 19/11/26
+    - status [ref=e56] [box=32,-170,957,26]
+    - region "Trạng thái luồng xử lý" [ref=e57] [box=32,-135,957,182]:
+      - article [ref=e58] [box=33,-134,239,180]:
+        - generic [ref=e59] [box=49,-118,207,19]: Sender API
+        - strong [ref=e60] [box=49,-86,207,29]: 2 job DONE
+        - paragraph [ref=e61] [box=49,-47,207,45]: Job DONE và outbox cùng commit
+        - code [ref=e62] [box=49,10,78,23]: DB sender
+      - article [ref=e63] [box=272,-134,239,180]:
+        - generic [ref=e64] [box=288,-118,206,19]: Relay
+        - strong [ref=e65] [box=288,-86,206,29]: 2 DELIVERED
+        - paragraph [ref=e66] [box=288,-47,206,45]: POST có chữ ký · timeout 2 giây
+        - code [ref=e67] [box=288,10,99,23]: 4 lần / vòng
+      - article [ref=e68] [box=510,-134,239,180]:
+        - generic [ref=e69] [box=527,-118,206,19]: Receiver API
+        - strong [ref=e70] [box=527,-86,206,29]: 2 đã nhận
+        - paragraph [ref=e71] [box=527,-47,206,45]: Commit inbox trước khi trả 202
+        - code [ref=e72] [box=527,10,92,23]: DB receiver
+      - article [ref=e73] [box=749,-134,239,180]:
+        - generic [ref=e74] [box=766,-118,206,19]: Receiver worker
+        - strong [ref=e75] [box=766,-86,206,29]: 2 PROCESSED
+        - paragraph [ref=e76] [box=766,-47,206,45]: Projection và PROCESSED cùng commit
+        - code [ref=e77] [box=766,10,127,23]: Version chỉ tăng
+    - paragraph [ref=e78] [box=32,63,957,22]: DELIVERED xác nhận receiver đã nhận bền vững. PROCESSED xác nhận worker đã xử lý. Hai DB không có transaction chung.
+    - region "Dữ liệu đang lưu" [ref=e79] [box=32,112,957,564]:
+      - article [ref=e80] [box=32,112,470,341]:
+        - generic [ref=e81] [box=55,135,424,22]:
+          - heading "Sender / Outbox" [level=2] [ref=e82] [box=55,135,120,22]
+          - generic [ref=e83] [box=438,137,42,17]: 2 event
+        - generic [ref=e84] [box=55,173,424,257]:
+          - generic [ref=e85] [box=55,173,424,120]:
+            - generic [ref=e86] [box=55,173,424,26]:
+              - strong [ref=e87] [box=55,175,68,22]: E42 / J42
+              - generic [ref=e88] [box=402,173,77,26]: DELIVERED
+            - paragraph [ref=e89] [box=55,206,424,23]: Vòng 1 · 11:10:43 19/11/26
+            - group [ref=e90] [box=55,245,424,32]:
+              - generic "Xem raw body bất biến" [ref=e91] [cursor=pointer] [box=55,245,424,32]
+          - generic [ref=e92] [box=55,293,424,137]:
+            - generic [ref=e93] [box=55,310,424,26]:
+              - strong [ref=e94] [box=55,312,68,22]: E43 / J43
+              - generic [ref=e95] [box=402,310,77,26]: DELIVERED
+            - paragraph [ref=e96] [box=55,343,424,23]: Vòng 1 · 11:11:45 19/11/26
+            - group [ref=e97] [box=55,382,424,32]:
+              - generic "Xem raw body bất biến" [ref=e98] [cursor=pointer] [box=55,382,424,32]
+      - article [ref=e99] [box=518,112,470,341]:
+        - generic [ref=e100] [box=542,135,424,22]:
+          - heading "Receiver / Inbox" [level=2] [ref=e101] [box=542,135,117,22]
+          - generic [ref=e102] [box=924,137,42,17]: 2 event
+        - generic [ref=e103] [box=542,173,424,238]:
+          - generic [ref=e104] [box=542,173,424,111]:
+            - generic [ref=e105] [box=542,173,424,26]:
+              - strong [ref=e106] [box=542,175,27,22]: E42
+              - generic [ref=e107] [box=884,173,81,26]: PROCESSED
+            - paragraph [ref=e108] [box=542,206,424,23]: "Nhận: 11:10:43 19/11/26"
+            - paragraph [ref=e109] [box=542,237,424,23]: "Xử lý: 11:10:44 19/11/26"
+          - generic [ref=e110] [box=542,283,424,127]:
+            - generic [ref=e111] [box=542,300,424,26]:
+              - strong [ref=e112] [box=542,302,27,22]: E43
+              - generic [ref=e113] [box=884,300,81,26]: PROCESSED
+            - paragraph [ref=e114] [box=542,334,424,23]: "Nhận: 11:11:45 19/11/26"
+            - paragraph [ref=e115] [box=542,364,424,23]: "Xử lý: 11:11:45 19/11/26"
+      - article [ref=e116] [box=32,469,957,207]:
+        - generic [ref=e117] [box=55,492,910,22]:
+          - heading "Bản tóm tắt hiện tại" [level=2] [ref=e118] [box=55,492,143,22]
+          - generic [ref=e119] [box=951,494,15,17]: V7
+        - generic [ref=e120] [box=55,530,910,110]:
+          - generic [ref=e121] [box=55,530,910,34]: Version 2
+          - paragraph [ref=e122] [box=55,572,910,29]: Nội dung tóm tắt cập nhật của video V7, phiên bản 2.
+          - paragraph [ref=e123] [box=55,617,910,22]: 2 lần áp dụng · Event E43
+    - generic [ref=e124] [box=32,695,957,215]:
+      - generic [ref=e125] [box=55,718,910,22]:
+        - heading "Lịch sử gửi webhook" [level=2] [ref=e126] [box=55,718,149,22]
+        - generic [ref=e127] [box=714,720,252,18]: Mỗi lần gửi được ghi bền vững trong DB
+      - region "Các lần gửi webhook" [ref=e128] [box=55,756,910,131]:
+        - table "Các lần relay gửi webhook" [ref=e129] [box=55,756,910,131]:
+          - caption [ref=e130] [box=54,799,1,1]: Các lần relay gửi webhook
+          - rowgroup [ref=e131] [box=55,756,910,44]:
+            - row [ref=e132] [box=55,756,910,44]:
+              - columnheader "Event" [ref=e133] [box=55,756,69,44]
+              - columnheader "Vòng / lần" [ref=e134] [box=124,756,106,44]
+              - columnheader "Kết quả" [ref=e135] [box=230,756,167,44]
+              - columnheader "HTTP" [ref=e136] [box=398,756,68,44]
+              - columnheader "Bắt đầu" [ref=e137] [box=466,756,161,44]
+              - columnheader "Attempt ID" [ref=e138] [box=627,756,339,44]
+          - rowgroup [ref=e139] [box=55,800,910,87]:
+            - row [ref=e140] [box=55,800,910,44]:
+              - rowheader "E42" [ref=e141] [box=55,800,69,44]
+              - cell "1 / 1" [ref=e142] [box=124,800,106,44]
+              - cell "ACKNOWLEDGED" [ref=e143] [box=230,800,167,44]
+              - cell "202" [ref=e144] [box=398,800,68,44]
+              - cell "11:10:43 19/11/26" [ref=e145] [box=466,800,161,44]
+              - cell [ref=e146] [box=627,800,339,44]:
+                - code [ref=e147] [box=638,815,253,15]: dcb297b0-5e6d-4d0c-9d98-732d25e69cd1
+            - row [ref=e148] [box=55,844,910,43]:
+              - rowheader "E43" [ref=e149] [box=55,844,69,43]
+              - cell "1 / 1" [ref=e150] [box=124,844,106,43]
+              - cell "ACKNOWLEDGED" [ref=e151] [box=230,844,167,43]
+              - cell "202" [ref=e152] [box=398,844,68,43]
+              - cell "11:11:45 19/11/26" [ref=e153] [box=466,844,161,43]
+              - cell [ref=e154] [box=627,844,339,43]:
+                - code [ref=e155] [box=638,859,253,15]: c746918c-ba02-4310-8dbe-b9e1847ae09e
+    - generic [ref=e156] [box=32,910,957,1016]:
+      - generic [ref=e157] [box=32,958,957,69]:
+        - generic [ref=e158] [box=32,958,313,69]:
+          - paragraph [ref=e159] [box=32,958,313,23]: Demo từng tình huống
+          - heading "Bắt đầu từ đầu đến cuối" [level=2] [ref=e160] [box=32,989,313,38]
+        - generic [ref=e161] [box=895,989,93,38]: Chưa chạy
+      - generic [ref=e162] [box=32,1044,957,174]:
+        - generic [ref=e163] [box=52,1064,220,72]:
+          - generic [ref=e164] [box=52,1064,220,19]: Tình huống
+          - combobox "Tình huống" [ref=e165] [box=52,1090,220,46]:
+            - option "H0 — Hoàn tất J42, không lỗi" [selected] [box=0,0,0,0]
+        - generic [ref=e166] [box=288,1072,681,64]:
+          - strong [ref=e167] [box=288,1072,681,20]: Không tạo lỗi.
+          - paragraph [ref=e168] [box=288,1097,681,22]: DONE → DELIVERED → PROCESSED; V7 version 1, applied_count = 1.
+        - generic [ref=e169] [box=52,1152,917,46]:
+          - button "Chạy tình huống" [ref=e170] [cursor=pointer] [box=52,1152,154,46]
+          - button "Chạy lại" [disabled] [ref=e171] [box=215,1152,90,46]
+      - generic "Luồng xử lý webhook" [ref=e172] [box=32,1237,957,306]:
+        - article [ref=e173] [box=32,1237,231,148]:
+          - generic [ref=e174] [box=130,1249,34,34]: ◎
+          - strong [ref=e175] [box=45,1291,205,17]: Client
+          - generic [ref=e176] [box=45,1313,205,38]: Yêu cầu gửi
+          - generic [ref=e177] [box=45,1357,205,14]: ○ Chưa chạy
+        - article [ref=e178] [box=274,1237,231,148]:
+          - generic [ref=e179] [box=372,1249,34,34]: S
+          - strong [ref=e180] [box=287,1291,205,17]: Sender API
+          - generic [ref=e181] [box=287,1313,205,38]: HTTP 200
+          - generic [ref=e182] [box=287,1357,205,14]: ○ Chưa chạy
+        - article [ref=e183] [box=516,1237,231,148]:
+          - generic [ref=e184] [box=614,1249,34,34]: O
+          - strong [ref=e185] [box=529,1291,205,17]: Outbox
+          - generic [ref=e186] [box=529,1313,205,38]: DB Sender
+          - generic [ref=e187] [box=529,1357,205,14]: ○ Chưa chạy
+        - article [ref=e188] [box=758,1237,231,148]:
+          - generic [ref=e189] [box=856,1249,34,34]: R
+          - strong [ref=e190] [box=771,1291,205,17]: Relay
+          - generic [ref=e191] [box=771,1313,205,38]: HMAC + attempt
+          - generic [ref=e192] [box=771,1357,205,14]: ○ Chưa chạy
+        - article [ref=e193] [box=32,1395,231,148]:
+          - generic [ref=e194] [box=130,1408,34,34]: A
+          - strong [ref=e195] [box=45,1449,205,17]: Receiver API
+          - generic [ref=e196] [box=45,1472,205,38]: HTTP 202 sau commit
+          - generic [ref=e197] [box=45,1516,205,14]: ○ Chưa chạy
+        - article [ref=e198] [box=274,1395,231,148]:
+          - generic [ref=e199] [box=372,1408,34,34]: I
+          - strong [ref=e200] [box=287,1449,205,17]: Inbox
+          - generic [ref=e201] [box=287,1472,205,38]: DB Receiver
+          - generic [ref=e202] [box=287,1516,205,14]: ○ Chưa chạy
+        - article [ref=e203] [box=516,1395,231,148]:
+          - generic [ref=e204] [box=614,1408,34,34]: W
+          - strong [ref=e205] [box=529,1449,205,17]: Worker
+          - generic [ref=e206] [box=529,1472,205,38]: Xử lý bền vững
+          - generic [ref=e207] [box=529,1516,205,14]: ○ Chưa chạy
+        - article [ref=e208] [box=758,1395,231,148]:
+          - generic [ref=e209] [box=856,1408,34,34]: V
+          - strong [ref=e210] [box=771,1449,205,17]: video_summaries
+          - generic [ref=e211] [box=771,1472,205,38]: DB Receiver
+          - generic [ref=e212] [box=771,1516,205,14]: ○ Chưa chạy
+      - generic [ref=e213] [box=32,1562,957,364]:
+        - generic [ref=e214] [box=32,1562,957,113]:
+          - generic [ref=e215] [box=55,1585,910,22]:
+            - heading "Timeline thực tế" [level=2] [ref=e216] [box=55,1585,117,22]
+            - generic [ref=e217] [box=889,1587,76,18]: Chờ bắt đầu
+          - list [ref=e218] [box=55,1623,910,24]:
+            - listitem [ref=e219] [box=55,1623,910,24]: Chọn tình huống rồi bấm “Chạy tình huống”.
+        - generic [ref=e220] [box=32,1691,957,235]:
+          - generic [ref=e221] [box=55,1715,910,22]:
+            - heading "Kết quả ca" [level=2] [ref=e222] [box=55,1715,75,22]
+            - generic [ref=e223] [box=901,1716,64,18]: Chưa chạy
+          - region "Bảng so sánh mong đợi và quan sát" [ref=e224] [box=55,1752,910,94]:
+            - table "Mong đợi và quan sát thực tế" [ref=e225] [box=55,1752,910,94]:
+              - caption [ref=e226] [box=54,1795,1,1]: Mong đợi và quan sát thực tế
+              - rowgroup [ref=e227] [box=55,1752,910,44]:
+                - row [ref=e228] [box=55,1752,910,44]:
+                  - columnheader "Mong đợi" [ref=e229] [box=55,1752,273,44]
+                  - columnheader "Quan sát thực tế" [ref=e230] [box=328,1752,409,44]
+                  - columnheader "Kết quả" [ref=e231] [box=737,1752,229,44]
+              - rowgroup [ref=e232] [box=55,1796,910,50]:
+                - row [ref=e233] [box=55,1796,910,50]:
+                  - cell "Chưa có bằng chứng." [ref=e234] [box=55,1796,910,50]
+          - button "Xem snapshot hai DB" [ref=e236] [cursor=pointer] [box=55,1859,165,44]
+    - generic [ref=e237] [box=32,1926,957,456]:
+      - generic [ref=e238] [box=32,1990,957,69]:
+        - generic [ref=e239] [box=32,1990,309,69]:
+          - paragraph [ref=e240] [box=32,1990,309,23]: Tra cứu khi demo
+          - heading "Hợp đồng giữa hai phía" [level=2] [ref=e241] [box=32,2021,309,38]
+        - generic [ref=e242] [box=808,2041,181,18]: Hai API chỉ mở trên loopback
+      - generic [ref=e243] [box=32,2076,957,307]:
+        - article [ref=e244] [box=32,2076,470,307]:
+          - heading "Sender · :3100" [level=3] [ref=e245] [box=55,2099,424,24]
+          - generic [ref=e246] [box=55,2142,424,194]:
+            - term [ref=e247] [box=55,2142,424,22]:
+              - code [ref=e248] [box=55,2147,209,16]: POST /jobs/:job_id/complete
+            - definition [ref=e249] [box=55,2171,424,23]: 200 sau commit. Gọi lại trả cùng event.
+            - term [ref=e250] [box=55,2213,424,22]:
+              - code [ref=e251] [box=55,2218,163,16]: GET /events/:event_id
+            - definition [ref=e252] [box=55,2242,424,23]: Outbox, attempts và lịch sử replay.
+            - term [ref=e253] [box=55,2284,424,22]:
+              - code [ref=e254] [box=55,2289,225,16]: POST /events/:event_id/replay
+            - definition [ref=e255] [box=55,2313,424,23]: Chỉ DEAD; giữ event ID và raw body, mở vòng mới tối đa 4 lần gửi.
+        - article [ref=e256] [box=518,2076,470,307]:
+          - heading "Receiver · :3200" [level=3] [ref=e257] [box=542,2099,424,24]
+          - generic [ref=e258] [box=542,2142,424,217]:
+            - term [ref=e259] [box=542,2142,424,22]:
+              - code [ref=e260] [box=542,2147,186,16]: POST /webhooks/summaries
+            - definition [ref=e261] [box=542,2171,424,46]: 202 sau commit; 409 khi cùng ID khác body; 401 khi chữ ký hoặc timestamp sai; 400 khi schema sai.
+            - term [ref=e262] [box=542,2236,424,22]:
+              - code [ref=e263] [box=542,2241,155,16]: GET /inbox/:event_id
+            - definition [ref=e264] [box=542,2265,424,23]: RECEIVED / PROCESSED và thời điểm.
+            - term [ref=e265] [box=542,2307,424,22]:
+              - code [ref=e266] [box=542,2312,225,16]: GET /videos/:video_id/summary
+            - definition [ref=e267] [box=542,2336,424,23]: Version, summary, applied_count; 404 nếu chưa có.
+  - contentinfo [ref=e268] [box=0,2414,1021,66]:
+    - generic [ref=e269] [box=32,2439,140,17]: Nhóm 07 · Webhook Lab
+    - generic [ref=e270] [box=503,2439,486,17]: Một relay · Retry hữu hạn · Chống lặp trong DB · Không cam kết exactly-once đầu cuối
